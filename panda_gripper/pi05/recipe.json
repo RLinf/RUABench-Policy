@@ -1,0 +1,53 @@
+{
+  "embodiment": "panda_gripper",
+  "model": "pi05",
+  "config": "pi05_rbench_panda",
+  "asset_id": "rbench-pi05-mixed-v2-h50",
+  "cameras": {
+    "main_rgb": "image",
+    "wrist_rgb": "wrist_image"
+  },
+  "action_dim": 8,
+  "horizon": 50,
+  "control_hz": 20,
+  "train": {
+    "nodes": 4,
+    "gpus_per_node": 8,
+    "num_train_steps": 60000,
+    "batch_size": 256,
+    "fsdp_devices": 8,
+    "num_workers": 8,
+    "save_interval": 1000,
+    "keep_period": 5000,
+    "log_interval": 100,
+    "ema_decay": 0.99,
+    "peak_lr": 2.5e-05,
+    "min_lr": 2.5e-06,
+    "warmup_steps": 1000,
+    "decay_steps": 30000,
+    "weight_decay": 1e-10,
+    "clip_grad": 1.0
+  },
+  "smoke": {
+    "num_train_steps": 2,
+    "batch_size": 1,
+    "fsdp_devices": 1,
+    "num_workers": 0,
+    "save_interval": 2,
+    "log_interval": 1
+  },
+  "inference": {
+    "backend": "openpi_jax",
+    "checkpoint_layout": [
+      "params/",
+      "assets/rbench-pi05-mixed-v2-h50/norm_stats.json"
+    ],
+    "action_horizon": 50,
+    "execute_steps": 50,
+    "action_representation": "relative_arm_delta_rad_plus_abs_gap_m",
+    "normalization": "mean_std_q01_q99",
+    "ruabench_policy": "pi05",
+    "ruabench_contract": "panda_8dof.yaml",
+    "default_port": 8780
+  }
+}

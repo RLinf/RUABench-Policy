@@ -1,0 +1,67 @@
+{
+  "embodiment": "fr3_sharpa",
+  "model": "gr00t",
+  "cameras": {
+    "main_rgb": "external",
+    "wrist_rgb": "wrist"
+  },
+  "action_dim": 29,
+  "horizon": 25,
+  "control_hz": 20,
+  "train": {
+    "nodes": 4,
+    "gpus_per_node": 8,
+    "training_steps": 42200,
+    "stop_after": 42000,
+    "global_batch": 512,
+    "learning_rate": 0.0001,
+    "save_from": 1500,
+    "save_every": 500,
+    "num_workers": 4,
+    "train_options": [
+      "--full-state-every",
+      "4000",
+      "--gradient-accumulation-steps",
+      "1",
+      "--warmup-ratio",
+      "0.05",
+      "--weight-decay",
+      "1e-5",
+      "--no-use-percentiles",
+      "--tune-llm",
+      "--tune-visual",
+      "--tune-projector",
+      "--tune-diffusion-model",
+      "--save-total-limit",
+      "0",
+      "--no-resume-from-checkpoint"
+    ]
+  },
+  "smoke": {
+    "nodes": 1,
+    "gpus_per_node": 1,
+    "steps": 2,
+    "global_batch": 1,
+    "num_workers": 1
+  },
+  "inference": {
+    "backend": "isaac_gr00t_pytorch",
+    "embodiment_tag": "NEW_EMBODIMENT",
+    "checkpoint_layout": [
+      "config.json",
+      "processor_config.json",
+      "statistics.json",
+      "embodiment_id.json",
+      "model*.safetensors",
+      "infer.py",
+      "wave01_config.py",
+      "joints.json"
+    ],
+    "action_horizon": 25,
+    "execute_steps": 8,
+    "action_representation": "absolute_joint_rad",
+    "normalization": "checkpoint_processor",
+    "ruabench_policy": "gr00t-wave01",
+    "default_port": 8786
+  }
+}

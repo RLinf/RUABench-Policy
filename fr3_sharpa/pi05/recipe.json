@@ -1,0 +1,48 @@
+{
+  "embodiment": "fr3_sharpa",
+  "model": "pi05",
+  "cameras": {
+    "main_rgb": "external",
+    "wrist_rgb": "wrist"
+  },
+  "action_dim": 29,
+  "horizon": 25,
+  "control_hz": 20,
+  "train": {
+    "nodes": 4,
+    "gpus_per_node": 8,
+    "training_steps": 14000,
+    "recommended_eval_step": 12000,
+    "global_batch": 512,
+    "microbatch": 16,
+    "learning_rate": 0.0001,
+    "save_from": 1500,
+    "save_every": 500
+  },
+  "smoke": {
+    "nodes": 1,
+    "gpus_per_node": 1,
+    "steps": 2,
+    "global_batch": 1,
+    "microbatch": 1
+  },
+  "inference": {
+    "backend": "rlinf_pi05_pytorch",
+    "checkpoint_layout": [
+      "contract.json",
+      "model.safetensors",
+      "rbench_cuda/infer.py",
+      "rbench_cuda/joints.json",
+      "validation/base/paligemma_tokenizer.model"
+    ],
+    "action_horizon": 25,
+    "execute_steps": 8,
+    "inference_steps": 5,
+    "token_horizon": 50,
+    "max_token_len": 384,
+    "action_representation": "absolute_joint_rad",
+    "normalization": "training_set_stats",
+    "ruabench_policy": "pi05-wave01",
+    "default_port": 8787
+  }
+}

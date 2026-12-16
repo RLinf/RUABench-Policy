@@ -1,0 +1,227 @@
+"""FastWAM training with RLinf FSDP2 and offline inference on recorded observations."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from contextlib import nullcontext
+from pathlib import Path
+
+from . import artifacts as shared
+
+
+def run(ctx):
+    shared.launch(ctx, "fastwam")
+
+
+def train_args(job, backbone):
+    """Launch real SFT in both profiles. The upstream smoke probe disables saves."""
+    datasets = [str(job.lerobot / task) for task in job.tasks]
+    command = [
+        sys.executable,
+        "-u",
+        str(job.rlinf / "examples/sft/train_vla_sft.py"),
+        "--config-name",
+        job.cfg["training_config"],
+        "data.train_data_paths=" + json.dumps(datasets, ensure_ascii=False),
+        "actor.model.fastwam.config_dir=" + json.dumps(str(job.work), ensure_ascii=False),
+        "actor.model.fastwam.config_name=resolved-config",
+        "actor.model.fastwam.overrides=[]",
+        "data.text_embedding_cache_dir=" + json.dumps(str(job.work / "text_cache"), ensure_ascii=False),
+        "runner.require_optimizer_step=true",
+        "hydra.run.dir=" + json.dumps(str(job.work), ensure_ascii=False),
+    ]
+    if job.smoke:
+        # RLinf assigns physical GPU IDs to workers and replaces CUDA_VISIBLE_DEVICES.
+        devices = os.getenv("CUDA_VISIBLE_DEVICES")
+        visible = [int(v) for v in devices.split(",")] if devices is not None else []
+        count = int(os.getenv("FASTWAM_GPUS", len(visible) or 1))
+        if count < 1 or (visible and count > len(visible)) or len(set(visible)) != len(visible):
+            raise ValueError("FASTWAM_GPUS must fit within the allocated devices")
+        selected = sorted(visible[:count]) if visible else list(range(count))
+        if selected[0] < 0:
+            raise ValueError("Select numeric GPU IDs for FastWAM training")
+        placement = ",".join(map(str, selected))
+        steps = job.cfg["smoke"]["steps"]
+        micro = job.cfg["smoke"]["micro_batch_size"]
+        command.extend(
+            [
+                "cluster.num_nodes=1",
+                "cluster.component_placement.actor=" + json.dumps(placement),
+                f"actor.micro_batch_size={micro}",
+                f"actor.global_batch_size={count * micro}",
+                "actor.fsdp_config.gradient_checkpointing=true",
+                "data.num_workers=0",
+                "runner.max_epochs=-1",
+                f"runner.max_steps={steps}",
+                f"runner.save_interval={steps}",
+            ]
+        )
+    arm = "SINGLE" if job.cfg["action_dim"] == 8 else "DUAL"
+    env = {
+        "EMBODIED_PATH": str(job.rlinf / "examples/sft"),
+        "RBENCH_FASTWAM_ROOT": str(job.repo),
+        f"RBENCH_{arm}_DATA_ROOT": str(job.lerobot),
+        f"RBENCH_{arm}_FASTWAM_ARTIFACTS": str(job.work),
+        f"RBENCH_{arm}_ACTION_DIT_PATH": str(backbone),
+        f"RBENCH_{arm}_RUN_DIR": str(job.work / "train"),
+        "RAY_USAGE_STATS_ENABLED": "0",
+    }
+    return command, env
+
+
+def dcp_directory(path):
+    if path.name != "dcp_checkpoint":
+        path = path / "actor/dcp_checkpoint"
+    if not (path / ".metadata").is_file() or not any(path.glob("*.distcp")):
+        raise FileNotFoundError(f"Expected FSDP2 metadata and checkpoint shards under {path}")
+    return path
+
+
+def train(job):
+    prepared = json.loads((job.work / "prepared.json").read_text())
+    inputs = {
+        **shared.identity(job),
+        **shared.manifest(job, list(shared.episodes(job))),
+    }
+    if any(prepared[k] != v for k, v in inputs.items()):
+        raise ValueError("Training inputs differ from prepare. Use a new work directory.")
+    destination = job.work / "train" / job.cfg["training_config"] / "checkpoints"
+    if destination.exists():
+        raise FileExistsError(f"Refusing to mix training runs in {destination}")
+    command, env = train_args(job, Path(prepared["backbone"]).resolve(strict=True))
+    # Smoke jobs must neither attach to an existing cluster nor replace its address file.
+    session = tempfile.TemporaryDirectory(dir=os.getenv("RAY_TMPDIR")) if job.smoke else nullcontext()
+    with session as directory:
+        if job.smoke:
+            env.update(RAY_ADDRESS="local", RAY_TMPDIR=directory)
+        subprocess.run(command, cwd=job.work, env={**os.environ, **env}, check=True)
+    steps = [int(p.name.removeprefix("global_step_")) for p in destination.glob("global_step_*")]
+    if not steps or (job.smoke and max(steps) != job.cfg["smoke"]["steps"]):
+        raise RuntimeError(f"Expected a completed RLinf checkpoint in {destination}")
+    dcp = dcp_directory(destination / f"global_step_{max(steps)}")
+    shared.trained(job, dcp, max(steps))
+
+
+def export(job, source):
+    from rbench_infer import export_checkpoint
+
+    dcp = dcp_directory(source)
+    step = dcp.parents[1].name
+    checkpoint = job.work.resolve() / f"fastwam_{step}.pt"
+    export_checkpoint(dcp, checkpoint)
+    digest = hashlib.sha256()
+    with checkpoint.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(chunk)
+    shared.write_json(
+        job.work / "export.json",
+        {
+            **shared.identity(job),
+            "checkpoint": str(checkpoint),
+            "dcp": str(dcp),
+            "steps": int(step.removeprefix("global_step_")) if step.startswith("global_step_") else None,
+            "sha256": digest.hexdigest(),
+            "bytes": checkpoint.stat().st_size,
+        },
+    )
+
+
+def infer(job, path):
+    import numpy as np
+    from rbench_infer import main as run_inference
+
+    origin, episode = next(shared.episodes(job))
+    tasks = job.lerobot / origin["task_id"] / "meta/tasks.jsonl"
+    actions = job.work / "actions.npy"
+    settings = job.cfg["inference"]
+    seed = int(os.environ.get("FASTWAM_INFERENCE_SEED", settings["default_seed"]))
+    args = [
+        "infer",
+        "--checkpoint",
+        str(path),
+        "--seed",
+        str(seed),
+        "--denoise-steps",
+        str(settings["denoise_steps"]),
+        "--episode",
+        str(episode),
+        "--tasks",
+        str(tasks),
+        "--output",
+        str(actions),
+    ]
+    # The pinned verifier compares the tensors, frozen VAE and both action chunks at zero tolerance.
+    source = job.work / "export.json"
+    exported = json.loads(source.read_text()) if source.exists() else {}
+    parity = exported.get("checkpoint") == str(path)
+    started = time.perf_counter()
+    if parity:
+        args.extend(["--dcp", str(dcp_directory(Path(exported["dcp"])))])
+    else:
+        from .fastwam_prepare import inference_cache
+
+        cache = inference_cache(job, path, origin["training_instruction"])
+        args.extend(["--text-cache", str(cache)])
+    run_inference(args)
+    elapsed = time.perf_counter() - started
+    predictions = np.load(actions, allow_pickle=False)
+    shape = (job.cfg["horizon"], job.cfg["action_dim"])
+    if predictions.shape != shape or not np.isfinite(predictions).all():
+        raise ValueError(f"Expected finite FastWAM actions with shape {shape}")
+    shared.write_json(
+        job.work / "inference.json",
+        {
+            **shared.identity(job),
+            "checkpoint": str(path),
+            "shape": shape,
+            "episode": f"{origin['task_id']}/{origin['episode_index']}",
+            "prompt": origin["training_instruction"],
+            "actions": predictions.tolist(),
+            "inference_seed": seed,
+            "model_inference_s": elapsed,
+            "exported_weights_match_dcp": True if parity else None,
+        },
+    )
+
+
+def main(job):
+    if job.stage != "export":
+        root = Path(os.environ.get("DIFFSYNTH_MODEL_BASE_PATH", "")).expanduser().resolve()
+        if not (root / "Wan-AI/Wan2.2-TI2V-5B/Wan2.2_VAE.pth").is_file():
+            raise FileNotFoundError("Set DIFFSYNTH_MODEL_BASE_PATH to the parent of Wan-AI/Wan2.2-TI2V-5B/")
+        os.environ["DIFFSYNTH_MODEL_BASE_PATH"] = str(root)
+    os.environ.update(
+        DIFFSYNTH_SKIP_DOWNLOAD="true",
+        HF_DATASETS_OFFLINE="1",
+        HF_HUB_OFFLINE="1",
+        HF_DATASETS_CACHE=str(job.work / "arrow_cache"),
+        RBENCH_SMOKE_EPISODES="",
+        OMP_NUM_THREADS="1",
+        OPENBLAS_NUM_THREADS="1",
+        TOKENIZERS_PARALLELISM="false",
+    )
+    if job.stage == "prepare":
+        from .fastwam_prepare import prepare
+
+        if any((job.work / f).exists() for f in ("trained.json", "export.json")):
+            raise FileExistsError(
+                "Choose a fresh output directory to preserve existing checkpoint statistics."
+            )
+        return prepare(job)
+    if job.stage == "train":
+        return train(job)
+
+    path = shared.checkpoint(job)
+    if job.stage == "export":
+        return export(job, path)
+    if not path.is_file() or path.suffix != ".pt":
+        raise ValueError("Use the exported FastWAM .pt file for infer.")
+    return infer(job, path)
+
+
+if __name__ == "__main__":
+    main(shared.arguments())

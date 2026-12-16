@@ -1,0 +1,60 @@
+{
+  "embodiment": "dual_arx5_gripper",
+  "model": "fastwam",
+  "task_config": "rbench_dual_arx5",
+  "training_config": "rbench_fastwam_arx5_dual",
+  "cameras": {
+    "main_rgb": "cam_high",
+    "left_wrist_rgb": "cam_left_wrist",
+    "right_wrist_rgb": "cam_right_wrist"
+  },
+  "action_dim": 14,
+  "horizon": 32,
+  "control_hz": 20,
+  "action_shift": 5.0,
+  "context_length": 160,
+  "train": {
+    "nodes": 4,
+    "gpus_per_node": 8,
+    "max_epochs": 3,
+    "global_batch_size": 256,
+    "micro_batch_size": 8,
+    "learning_rate": 0.0001,
+    "warmup_ratio": 0.05,
+    "weight_decay": 0.01,
+    "clip_grad": 1.0,
+    "save_interval": 2500,
+    "val_set_proportion": 0.05,
+    "precision": "bf16",
+    "strategy": "fsdp2"
+  },
+  "smoke": {
+    "nodes": 1,
+    "gpus_per_node": 1,
+    "steps": 3,
+    "micro_batch_size": 1,
+    "val_set_proportion": 0.0
+  },
+  "inference": {
+    "backend": "fastwam_pytorch",
+    "checkpoint_layout": [
+      "fastwam_<step>.pt",
+      "resolved-config.yaml",
+      "dataset_stats.json",
+      "text_cache/"
+    ],
+    "video_mosaic_hw": [
+      384,
+      320
+    ],
+    "action_horizon": 32,
+    "execute_steps": 32,
+    "action_representation": "absolute_joint_rad_plus_abs_gap_m",
+    "action_shift": 5.0,
+    "denoise_steps": 10,
+    "default_seed": 42,
+    "ruabench_policy": "fastwam",
+    "ruabench_contract": "arx5_dual_14dof.yaml",
+    "default_port": 8781
+  }
+}

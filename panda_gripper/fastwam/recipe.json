@@ -1,0 +1,59 @@
+{
+  "embodiment": "panda_gripper",
+  "model": "fastwam",
+  "task_config": "rbench_official",
+  "training_config": "rbench_fastwam_panda_single",
+  "cameras": {
+    "main_rgb": "image",
+    "wrist_rgb": "wrist_image"
+  },
+  "action_dim": 8,
+  "horizon": 32,
+  "control_hz": 20,
+  "action_shift": 1.0,
+  "context_length": 128,
+  "train": {
+    "nodes": 4,
+    "gpus_per_node": 8,
+    "max_epochs": 3,
+    "global_batch_size": 256,
+    "micro_batch_size": 8,
+    "learning_rate": 0.0001,
+    "warmup_ratio": 0.05,
+    "weight_decay": 0.01,
+    "clip_grad": 1.0,
+    "save_interval": 2500,
+    "val_set_proportion": 0.05,
+    "precision": "bf16",
+    "strategy": "fsdp2"
+  },
+  "smoke": {
+    "nodes": 1,
+    "gpus_per_node": 1,
+    "steps": 3,
+    "micro_batch_size": 1,
+    "val_set_proportion": 0.0
+  },
+  "inference": {
+    "backend": "fastwam_pytorch",
+    "checkpoint_layout": [
+      "fastwam_<step>.pt",
+      "resolved-config.yaml",
+      "dataset_stats.json",
+      "text_cache/"
+    ],
+    "video_mosaic_hw": [
+      192,
+      512
+    ],
+    "action_horizon": 32,
+    "execute_steps": 32,
+    "action_representation": "absolute_joint_rad_plus_abs_gap_m",
+    "action_shift": 1.0,
+    "denoise_steps": 10,
+    "default_seed": 42,
+    "ruabench_policy": "fastwam",
+    "ruabench_contract": "panda_8dof.yaml",
+    "default_port": 8781
+  }
+}

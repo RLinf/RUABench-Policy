@@ -1,0 +1,60 @@
+{
+  "embodiment": "dual_arx5_gripper",
+  "model": "gr00t",
+  "robot": "arx5_dual",
+  "template": "arx5_dual/meta-template",
+  "modality": "arx5_dual/dual_config.py",
+  "trainer": "arx5_dual/train.sh",
+  "cameras": {
+    "main_rgb": "cam_high",
+    "left_wrist_rgb": "cam_left_wrist",
+    "right_wrist_rgb": "cam_right_wrist"
+  },
+  "action_dim": 14,
+  "horizon": 16,
+  "control_hz": 20,
+  "train": {
+    "NNODES": 2,
+    "GPUS_PER_NODE": 8,
+    "GLOBAL_BATCH_SIZE": 640,
+    "GRADIENT_ACCUMULATION_STEPS": 1,
+    "MAX_STEPS": 100000,
+    "LEARNING_RATE": 0.0001,
+    "WARMUP_RATIO": 0.05,
+    "WEIGHT_DECAY": 1e-05,
+    "DATALOADER_NUM_WORKERS": 8,
+    "SAVE_STEPS": 5000,
+    "SAVE_TOTAL_LIMIT": 100
+  },
+  "smoke": {
+    "NNODES": 1,
+    "GPUS_PER_NODE": 1,
+    "GLOBAL_BATCH_SIZE": 1,
+    "GRADIENT_ACCUMULATION_STEPS": 1,
+    "MAX_STEPS": 2,
+    "LEARNING_RATE": 0.0001,
+    "WARMUP_RATIO": 0.05,
+    "WEIGHT_DECAY": 1e-05,
+    "DATALOADER_NUM_WORKERS": 1,
+    "SAVE_STEPS": 2,
+    "SAVE_TOTAL_LIMIT": 10
+  },
+  "inference": {
+    "backend": "gr00t_pytorch",
+    "embodiment_tag": "new_embodiment",
+    "checkpoint_layout": [
+      "config.json",
+      "processor_config.json",
+      "statistics.json",
+      "model*.safetensors"
+    ],
+    "action_horizon": 16,
+    "execute_steps": 16,
+    "action_representation": "relative_arm_delta_rad_plus_abs_gap_m",
+    "normalization": "min_max",
+    "default_seed": 0,
+    "ruabench_policy": "gr00t",
+    "ruabench_contract": "arx5_dual_14dof.yaml",
+    "default_port": 8779
+  }
+}
