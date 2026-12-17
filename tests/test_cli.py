@@ -6,9 +6,10 @@ from pathlib import Path
 import pytest
 
 from rua_policy import artifacts
-from rua_policy.__main__ import Run, main, parse
+from rua_policy.__main__ import main, parse
 from rua_policy.dataset import FOLDERS
 from rua_policy.download import patterns
+from rua_policy.runner import Run, stage_module
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,6 +35,8 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
             assert 0 < inf["execute_steps"] <= cfg["horizon"]
             assert inf["checkpoint_layout"] and inf["ruabench_policy"]
 
+            for stage in ("prepare", "train", "export", "infer"):
+                assert callable(getattr(stage_module(cfg, stage), stage))
             parsed = parse(cmd)
             task = parsed.task[0]
             assert patterns(body, None, True) == [f"data/{FOLDERS[body]}/{parsed.reference}/*"]
@@ -140,7 +143,7 @@ def test_inference_only_gripper_cache_and_checkpoint(tmp_path, monkeypatch):
     monkeypatch.setattr(Run, "repo", lambda self, name: tmp_path / name)
     monkeypatch.setattr(Run, "exec", lambda self, cmd, **kw: calls.append(cmd))
     main([*prepare, "--data-only"])
-    assert len(calls) == 1 and "rua_policy.gripper_data" in calls[0] and str(shared) in calls[0]
+    assert len(calls) == 1 and "shared.gripper.data" in calls[0] and str(shared) in calls[0]
     with pytest.raises(SystemExit, match="without --data-only"):
         main([*recipe, "train", *args])
 

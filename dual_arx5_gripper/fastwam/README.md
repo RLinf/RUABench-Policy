@@ -1,6 +1,8 @@
 # FastWAM · Dual ARX5 grippers
 
-[Recipe](recipe.json) · [Dual ARX5 overview](../README.md) · [Repository setup](../../README.md) · [Shared FastWAM guide](../../panda_gripper/fastwam/README.md)
+[Recipe](recipe.json) · [Training](train.py) · [Inference](infer.py) · [Shared implementation](../../shared/gripper/fastwam.py)
+
+[Dual ARX5 overview](../README.md) · [Repository setup](../../README.md) · [Shared FastWAM guide](../../panda_gripper/fastwam/README.md)
 
 [This recipe](recipe.json) places the external view above the two wrist views in a `384 × 320` mosaic, encodes instructions to 160 UMT5-XXL tokens, and uses an action shift of `5.0`. Each 20 Hz prediction returns **32 × 14** absolute targets ordered **physical left arm first, then right arm** (`6` joint angles in radians + `1` gripper width in metres per arm).
 
@@ -27,7 +29,7 @@ hf download EDuoLong/fastwam --revision 4f0e891df9148f7aa07f4f83e9e71abf5f18c760
   --include 'wan/*' --include 'dual_arm/global_step_17500/*' --local-dir "$FASTWAM_BUNDLE"
 python -m rua_policy.download dual_arx5_gripper --smoke
 python -m rua_policy dual_arx5_gripper fastwam prepare --data-only --smoke --output runs/released
-python -m rua_policy dual_arx5_gripper fastwam infer --smoke --output runs/released \
+python -m dual_arx5_gripper.fastwam.infer --smoke --output runs/released \
   --checkpoint "$FASTWAM_BUNDLE/dual_arm/global_step_17500/fastwam_17500.pt"
 ```
 

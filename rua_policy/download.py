@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .artifacts import write_json
-from .dataset import DATASET, FOLDERS, REVISION, SMOKE_EPISODES, body_root, input_files, release_files
+from .dataset import BODIES, DATASET, FOLDERS, REVISION, SMOKE_EPISODES, body_root, release_files
 
 
 def patterns(body, tasks, smoke):
@@ -24,7 +24,7 @@ def fetch(root, body, include):
 
     manifest = root / f"{FOLDERS[body]}.json"
     rows = release_files(manifest) if manifest.exists() else {}
-    inputs = tuple("/" + name for name in input_files(body))
+    inputs = tuple("/" + name for name in BODIES[body].INPUT_FILES)
     repo = {"repo_id": DATASET, "repo_type": "dataset", "revision": REVISION}
     api = HfApi()
 

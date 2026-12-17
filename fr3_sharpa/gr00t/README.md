@@ -1,6 +1,8 @@
 # FR3 + Wave01 · GR00T N1.7
 
-[Recipe](recipe.json) · [FR3 + Wave01 overview](../README.md) · [Repository setup](../../README.md) · [Recording format](../../data/fr3_sharpa/README.md)
+[Recipe](recipe.json) · [Training](train.py) · [Inference](infer.py) · [Wave01 SDK](../sdk.py)
+
+[FR3 + Wave01 overview](../README.md) · [Repository setup](../../README.md) · [Recording format](../README.md#recording-format)
 
 ## Configuration summary
 
@@ -44,7 +46,7 @@ hf download Nuoya/sft-ckpt "$name/config.json" "$name/processor_config.json" \
 weights="/models/sft-ckpt/$name"
 python -m rua_policy fr3_sharpa gr00t prepare --smoke --output runs/published
 python -m rua_policy fr3_sharpa gr00t export --smoke --output runs/published --checkpoint "$weights"
-python -m rua_policy fr3_sharpa gr00t infer --smoke --output runs/published
+python -m fr3_sharpa.gr00t.infer --smoke --output runs/published
 ```
 
 The [Wave01 modality configuration](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/gr00t_book/wave01_config.py) maps the cameras to `external` and `right_wrist` and selects 25 absolute targets from the 40-step padded model output. Pass the SDK directory in `runs/published/smoke/fr3_sharpa/gr00t/export.json` to the RUABench server. Keep the original model, Cosmos and source directories in place.
@@ -60,9 +62,9 @@ export RUA_WAVE_GR00T_BASE=/models/sft-ckpt/gr00t-n17-dexhand-8tasks-42k
 python -m rua_policy fr3_sharpa gr00t prepare --smoke --output runs/demo
 CUDA_VISIBLE_DEVICES=0,3,4,5,6,7 NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1 \
   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-  python -m rua_policy fr3_sharpa gr00t train --smoke --smoke-gpus 6 --output runs/demo
+  python -m fr3_sharpa.gr00t.train --smoke --smoke-gpus 6 --output runs/demo
 python -m rua_policy fr3_sharpa gr00t export --smoke --output runs/demo
-CUDA_VISIBLE_DEVICES=0 python -m rua_policy fr3_sharpa gr00t infer --smoke --output runs/demo
+CUDA_VISIBLE_DEVICES=0 python -m fr3_sharpa.gr00t.infer --smoke --output runs/demo
 ```
 
 The override is recorded in `runs/demo/smoke/fr3_sharpa/gr00t/train-recipe.json`. The 42,200-step learning-rate schedule stays in effect and the trainer stops at update 2. Check `training/checkpoint-2/EVAL_READY` and `trained.json` before using the exported SDK. For a single GPU with enough memory, omit `--smoke-gpus 6` and expose one device.

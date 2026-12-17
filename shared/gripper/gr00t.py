@@ -12,18 +12,25 @@ import time
 from contextlib import chdir, nullcontext
 from pathlib import Path
 
-from . import artifacts as shared
+from rua_policy import artifacts, sources
+from shared.gr00t import gr00t_files
+from shared.gripper import data as gripper_data
 
 EMBODIMENT_TAG = "new_embodiment"
 LANGUAGE_KEY = "annotation.human.task_description"
-GROUPS = {
-    "panda": (("arm", 7), ("gripper", 1)),
-    "arx5_dual": (("left_arm", 6), ("left_gripper", 1), ("right_arm", 6), ("right_gripper", 1)),
-}
 
 
-def run(ctx):
-    shared.launch(ctx, "gr00t")
+def launch(ctx):
+    repo = ctx.repo("gr00t")
+    ctx.launch("gr00t", paths=[repo, sources.ROOT], lerobot=ctx.lerobot, repo=repo, tasks=ctx.tasks)
+
+
+def scale_smoke(profile, count, env):
+    profile.update(NNODES=1, GPUS_PER_NODE=count, GLOBAL_BATCH_SIZE=count)
+
+
+def _video_key(name):
+    return "front" if name == "main_rgb" else name.removesuffix("_rgb")
 
 
 def _converter(source, cfg):
@@ -32,10 +39,7 @@ def _converter(source, cfg):
     spec = importlib.util.spec_from_file_location("gr00t_video", source / "arx5_dual/convert.py")
     encoder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(encoder)
-    encoder.CAM = [
-        ("front" if key == "main_rgb" else key.removesuffix("_rgb"), col)
-        for key, col in cfg["cameras"].items()
-    ]
+    encoder.CAM = [(_video_key(key), col) for key, col in cfg["cameras"].items()]
     return encoder
 
 
@@ -157,9 +161,10 @@ def verify_loader(job, dataset, rows):
         checked.add(pair)
 
 
-def prepare(job, dataset):
-    rows = list(shared.episodes(job))
-    selected = shared.manifest(job, rows)
+def prepare(job):
+    dataset = job.work / "mixed"
+    rows = list(gripper_data.episodes(job))
+    selected = gripper_data.manifest(job, rows)
     if dataset.exists():
         if selected != json.loads((dataset / "prepared.json").read_text()):
             raise ValueError("GR00T input changed. Use a fresh work directory.")
@@ -168,14 +173,14 @@ def prepare(job, dataset):
         output = Path(temporary) / "mixed"
         mix(job, rows, output)
         verify_loader(job, output, rows)
-        shared.write_json(output / "prepared.json", selected)
+        artifacts.write_json(output / "prepared.json", selected)
         output.rename(dataset)
 
 
 def training_model(source, work):
     """The pinned processor ignores --no-use-percentiles when restoring its config."""
     source = Path(source).expanduser().resolve(strict=True)
-    files = shared.gr00t_files(source)
+    files = gr00t_files(source)
     config = json.loads((source / "processor_config.json").read_text())
     if config["processor_kwargs"].get("use_percentiles") is False:
         return source
@@ -185,13 +190,14 @@ def training_model(source, work):
         if file.name != "processor_config.json":
             (model / file.name).symlink_to(file)
     config["processor_kwargs"]["use_percentiles"] = False
-    shared.write_json(model / "processor_config.json", config)
+    artifacts.write_json(model / "processor_config.json", config)
     print(f"Using min/max normalization with unmodified weights from {source}", flush=True)
     return model
 
 
-def train(job, dataset):
-    if shared.manifest(job, list(shared.episodes(job))) != json.loads(
+def train(job):
+    dataset = job.work / "mixed"
+    if gripper_data.manifest(job, list(gripper_data.episodes(job))) != json.loads(
         (dataset / "prepared.json").read_text()
     ):
         raise ValueError("GR00T input changed. Run prepare in a fresh work directory.")
@@ -236,10 +242,12 @@ def train(job, dataset):
         path = output / f"checkpoint-{steps}"
         if json.loads((path / "trainer_state.json").read_text())["global_step"] != steps:
             raise ValueError(f"GR00T did not complete {steps} optimizer steps")
-        shared.trained(job, path, steps)
+        artifacts.trained(job, path, steps)
 
 
-def infer(job, path):
+def infer(job, groups):
+    path, _ = checkpoint_files(job)
+
     import numpy as np
     import torch
     from gr00t.policy.gr00t_policy import Gr00tPolicy
@@ -253,55 +261,52 @@ def infer(job, path):
         policy = Gr00tPolicy(EMBODIMENT_TAG, str(path), device="cuda:0", strict=True)
     if not policy.processor.use_relative_action or policy.processor.use_percentiles:
         raise ValueError("GR00T checkpoint must enable relative action decoding with min/max normalization")
-    groups = GROUPS[job.cfg["robot"]]
-    views = [(key, "front" if key == "main_rgb" else key.removesuffix("_rgb")) for key in job.cfg["cameras"]]
 
-    def backend(obs):
-        # Loading the model may consume random numbers before action sampling.
-        torch.manual_seed(seed)
-        videos = {view: obs[src][None, None] for src, view in views}
-        state = obs["state"]
-        state_fields = {}
-        offset = 0
-        for name, size in groups:
-            state_fields[name] = state[None, None, offset : offset + size]
-            offset += size
-        inputs = {
-            "video": videos,
-            "state": state_fields,
-            "language": {LANGUAGE_KEY: [[obs["prompt"]]]},
-        }
-        start = time.perf_counter()
-        decoded, _ = policy.get_action(inputs)
-        # GR00T has already converted the relative arm targets to absolute joint angles.
-        parts = []
-        for name, size in groups:
-            values = np.asarray(decoded[name])
-            if values.shape != (1, job.cfg["horizon"], size):
-                raise ValueError(f"Unexpected GR00T {name} action shape {values.shape}")
-            parts.append(values[0])
-        actions = np.concatenate(parts, axis=-1)
-        return {"actions": actions, "model_inference_s": time.perf_counter() - start}
+    obs = gripper_data.observation(job)
+    # Loading the model may consume random numbers before action sampling.
+    torch.manual_seed(seed)
+    videos = {_video_key(key): obs[key][None, None] for key in job.cfg["cameras"]}
+    state = obs["state"]
+    state_fields = {}
+    offset = 0
+    for name, size in groups:
+        state_fields[name] = state[None, None, offset : offset + size]
+        offset += size
+    inputs = {
+        "video": videos,
+        "state": state_fields,
+        "language": {LANGUAGE_KEY: [[obs["prompt"]]]},
+    }
+    start = time.perf_counter()
+    decoded, _ = policy.get_action(inputs)
+    # GR00T has already converted the relative arm targets to absolute joint angles.
+    parts = []
+    for name, size in groups:
+        values = np.asarray(decoded[name])
+        if values.shape != (1, job.cfg["horizon"], size):
+            raise ValueError(f"Unexpected GR00T {name} action shape {values.shape}")
+        parts.append(values[0])
+    actions = np.concatenate(parts, axis=-1)
+    artifacts.write_prediction(
+        job,
+        path,
+        episode=obs["episode_id"],
+        prompt=obs["prompt"],
+        actions=actions,
+        model_inference_s=time.perf_counter() - start,
+    )
 
-    return shared.predict(job, path, backend)
 
-
-def main(job):
-    dataset = job.work / "mixed"
-    if job.stage == "prepare":
-        return prepare(job, dataset)
-    if job.stage == "train":
-        return train(job, dataset)
-    path = shared.checkpoint(job)
-    files = shared.gr00t_files(path)
+def checkpoint_files(job):
+    path = artifacts.checkpoint(job)
+    files = gr00t_files(path)
     verify = runpy.run_path(str(job.repo / "rbench_training/verify_checkpoint.py"))["verify_checkpoint"]
     report = verify(path, embodiment=job.cfg["robot"])
     if not report["ok"]:
         raise ValueError(f"Invalid GR00T checkpoint: {report['errors']}")
-    if job.stage == "export":
-        return shared.export(job, path, files)
-    return infer(job, path)
+    return path, files
 
 
-if __name__ == "__main__":
-    main(shared.arguments())
+def export(job):
+    path, files = checkpoint_files(job)
+    artifacts.export(job, path, files)

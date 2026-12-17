@@ -7,15 +7,26 @@ import runpy
 import time
 from dataclasses import replace
 
-from . import artifacts as shared
+from rua_policy import artifacts, sources
+from shared.gripper import data as gripper_data
+
+RANK_ENV = "OPENPI_JAX_PROCESS_ID"
 
 
-def run(ctx):
-    shared.launch(ctx, "openpi")
+def launch(ctx):
+    repo = ctx.repo("openpi")
+    ctx.launch("openpi", paths=[repo / "src", sources.ROOT], lerobot=ctx.lerobot, repo=repo, tasks=ctx.tasks)
 
 
-def configure(job, base):
+def scale_smoke(profile, count, env):
+    profile.update(nodes=1, gpus_per_node=count, batch_size=count, fsdp_devices=count)
+
+
+def configure(job):
     """Use the exact same tasks, transforms and asset ID for stats and training."""
+    from openpi.training.config import get_config
+
+    base = get_config(job.cfg["config"])
     profile = job.cfg["train"].copy()
     if job.smoke:
         profile.update(job.cfg["smoke"])
@@ -48,12 +59,14 @@ def configure(job, base):
     )
 
 
-def prepare(job, config):
+def prepare(job):
+    config = configure(job)
+
     import numpy as np
     from openpi.training import data_loader
     from openpi.training.rbench import stats
 
-    selected = shared.manifest(job, list(shared.episodes(job)))
+    selected = gripper_data.manifest(job, list(gripper_data.episodes(job)))
     stats.compute(config)
     data = config.data.create(config.assets_dirs, config.model)
     data.validate_training_inputs()
@@ -67,7 +80,7 @@ def prepare(job, config):
         if sample["actions"].shape != expected or not np.isfinite(sample["actions"]).all():
             raise ValueError(f"Invalid OpenPI action block at row {offset}")
         offset += len(part)
-    shared.write_json(job.work / "prepared.json", selected)
+    artifacts.write_json(job.work / "prepared.json", selected)
 
 
 def training_rank(job):
@@ -81,7 +94,7 @@ def training_rank(job):
         raise ValueError("Set OPENPI_JAX_COORDINATOR=host:port for multi-host OpenPI training")
     if int(os.getenv("OPENPI_JAX_PROCESS_COUNT", "1")) != nodes:
         raise ValueError(f"Expected OPENPI_JAX_PROCESS_COUNT={nodes} for this recipe")
-    rank = int(os.getenv("OPENPI_JAX_PROCESS_ID", "0" if nodes == 1 else "-1"))
+    rank = int(os.getenv(RANK_ENV, "0" if nodes == 1 else "-1"))
     if not 0 <= rank < nodes:
         raise ValueError(f"Set OPENPI_JAX_PROCESS_ID to a rank between 0 and {nodes - 1}")
     visible = os.getenv("CUDA_VISIBLE_DEVICES")
@@ -90,9 +103,10 @@ def training_rank(job):
     return rank
 
 
-def train(job, config):
+def train(job):
+    config = configure(job)
     rank = training_rank(job)
-    selected = shared.manifest(job, list(shared.episodes(job)))
+    selected = gripper_data.manifest(job, list(gripper_data.episodes(job)))
     if selected != json.loads((job.work / "prepared.json").read_text()):
         raise ValueError("Selected data changed. Run prepare again in a fresh work directory.")
     logging.basicConfig(level=logging.INFO)
@@ -100,10 +114,12 @@ def train(job, config):
     if rank == 0:
         # This trainer indexes saves by the zero-based loop index, not optimizer_step.
         path = config.checkpoint_dir / str(config.num_train_steps - 1)
-        shared.trained(job, path, config.num_train_steps)
+        artifacts.trained(job, path, config.num_train_steps)
 
 
-def infer(job, path):
+def infer(job, inputs):
+    path, _, _ = checkpoint_files(job)
+
     import numpy as np
     from openpi.policies.policy_config import create_trained_policy
     from openpi.training.config import get_config
@@ -111,59 +127,45 @@ def infer(job, path):
     # A fresh JAX policy starts at seed zero for this single observation.
     policy = create_trained_policy(get_config(job.cfg["config"]), path)
 
-    def backend(obs):
-        if job.cfg["embodiment"] == "panda_gripper":
-            payload = {
-                "observation/image": obs["main_rgb"],
-                "observation/wrist_image": obs["wrist_rgb"],
-                "observation/state": obs["state"],
-                "prompt": obs["prompt"],
-            }
-        else:
-            payload = {
-                "images": {col: np.moveaxis(obs[view], -1, 0) for view, col in job.cfg["cameras"].items()},
-                "state": obs["state"],
-                "prompt": obs["prompt"],
-            }
-        started = time.monotonic()
-        actions = np.asarray(policy.infer(payload)["actions"])
-        return {"actions": actions, "model_inference_s": time.monotonic() - started}
-
-    return shared.predict(job, path, backend)
+    obs = gripper_data.observation(job)
+    payload = inputs(obs)
+    started = time.monotonic()
+    actions = np.asarray(policy.infer(payload)["actions"])
+    artifacts.write_prediction(
+        job,
+        path,
+        episode=obs["episode_id"],
+        prompt=obs["prompt"],
+        actions=actions,
+        model_inference_s=time.monotonic() - started,
+    )
 
 
-def main(job):
-    if job.stage in ("prepare", "train"):
-        from openpi.training.config import get_config
-
-        config = configure(job, get_config(job.cfg["config"]))
-        return (prepare if job.stage == "prepare" else train)(job, config)
-
-    path = shared.checkpoint(job)
+def checkpoint_files(job):
+    path = artifacts.checkpoint(job)
     stats = path / "assets" / job.cfg["asset_id"] / "norm_stats.json"
     params = path / "params"
     if not stats.is_file() or not params.is_dir():
         raise ValueError(f"Missing JAX params or {stats}")
     if (path / "model.safetensors").exists():
         raise ValueError("A PyTorch checkpoint would override the indexed JAX parameters")
-    if job.stage == "export":
-        import numpy as np
-
-        groups = json.loads(stats.read_text())["norm_stats"]
-        for group in ("state", "actions"):
-            for key in ("mean", "std", "q01", "q99"):
-                value = np.asarray(groups[group][key], dtype=float)
-                if value.shape != (job.cfg["action_dim"],) or not np.isfinite(value).all():
-                    raise ValueError(f"Invalid OpenPI {group} {key} in {stats}")
-        weights = [p for p in params.rglob("*") if p.is_file()]
-        required = [params / "_METADATA", params / "manifest.ocdbt"]
-        shards = [p for p in weights if p.parent.name == "d"]
-        if not shards or any(not p.is_file() or not p.stat().st_size for p in [*required, *shards]):
-            raise ValueError(f"Incomplete Orbax parameter directory at {params}")
-        return shared.export(job, path, [stats, *weights])
-
-    return infer(job, path)
+    return path, stats, params
 
 
-if __name__ == "__main__":
-    main(shared.arguments())
+def export(job):
+    path, stats, params = checkpoint_files(job)
+
+    import numpy as np
+
+    groups = json.loads(stats.read_text())["norm_stats"]
+    for group in ("state", "actions"):
+        for key in ("mean", "std", "q01", "q99"):
+            value = np.asarray(groups[group][key], dtype=float)
+            if value.shape != (job.cfg["action_dim"],) or not np.isfinite(value).all():
+                raise ValueError(f"Invalid OpenPI {group} {key} in {stats}")
+    weights = [p for p in params.rglob("*") if p.is_file()]
+    required = [params / "_METADATA", params / "manifest.ocdbt"]
+    shards = [p for p in weights if p.parent.name == "d"]
+    if not shards or any(not p.is_file() or not p.stat().st_size for p in [*required, *shards]):
+        raise ValueError(f"Incomplete Orbax parameter directory at {params}")
+    return artifacts.export(job, path, [stats, *weights])

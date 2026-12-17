@@ -8,44 +8,11 @@ import json
 import tempfile
 from pathlib import Path
 
-from . import artifacts
-from .dataset import selected_episodes
+from rua_policy.dataset import BODIES, selected_episodes
 
 SHAPE = (480, 640, 3)
 FPS = 20
-ROBOT = {"panda_gripper": "panda", "dual_arx5_gripper": "arx5_dual"}
-CAMERAS = {
-    "panda": {"image": "agentview", "wrist_image": "wrist"},
-    "arx5_dual": {"cam_high": "agentview", "cam_left_wrist": "wrist_left", "cam_right_wrist": "wrist_right"},
-}
-EMBODIMENT = {"panda": "single_arm_panda_gripper", "arx5_dual": "dual_arm_arx5_gripper"}
 SEMANTICS = "absolute position setpoint last applied before next_timestamp"
-
-
-def run(ctx):
-    command = [
-        ctx.python("data"),
-        "-m",
-        "rua_policy.gripper_data",
-        ctx.embodiment,
-        "--raw",
-        str(ctx.raw),
-        "--episodes",
-        str(ctx.episodes),
-        "--output",
-        str(ctx.lerobot),
-    ]
-    ctx.exec(
-        command,
-        cwd=Path(__file__).resolve().parents[1],
-        env={
-            "CUDA_VISIBLE_DEVICES": "",
-            "HF_HUB_OFFLINE": "1",
-            "HF_DATASETS_OFFLINE": "1",
-            "HF_DATASETS_DISABLE_PROGRESS_BARS": "1",
-            "PYTHONDONTWRITEBYTECODE": "1",
-        },
-    )
 
 
 def sources(raw, selection):
@@ -75,13 +42,13 @@ def sources(raw, selection):
     return tasks
 
 
-def read_episode(hdf, origin, robot):
+def read_episode(hdf, origin, body):
     import numpy as np
 
     attrs = hdf.attrs
     file = origin["source"]
     if (
-        attrs.get("embodiment") != EMBODIMENT[robot]
+        attrs.get("embodiment") != body.EMBODIMENT
         or attrs.get("action_semantics") != SEMANTICS
         or attrs.get("state_semantics") != "measured arm joint radians + full finger gap meters"
         or attrs.get("fps") != FPS
@@ -105,16 +72,9 @@ def read_episode(hdf, origin, robot):
     if done.shape != (n,) or not done[-1] or done[:-1].any():
         raise ValueError(f"Expected one terminal frame at the end: {file}")
     names = json.loads(attrs["joint_names"])
-    joints = artifacts.joint_names(robot)
-    if robot == "arx5_dual":
-        arms = json.loads(attrs["arm_names"])
-        if sorted(arms) != ["left", "right"]:
-            raise ValueError(f"Expected left and right ARX5 arms: {file}")
-        if arms[0] == "right":
-            joints = joints[7:] + joints[:7]
-    if names != joints:
+    if names != body.joint_order(attrs):
         raise ValueError(f"Joint names disagree with arm layout: {file}")
-    order = [names.index(j) for j in artifacts.joint_names(robot)]
+    order = [names.index(j) for j in body.JOINTS]
     arrays = {}
     for key, column in (("state", "observations/qpos"), ("actions", "action")):
         x = np.asarray(hdf[column][:], dtype=np.float32)
@@ -124,9 +84,9 @@ def read_episode(hdf, origin, robot):
     return text.strip(), arrays
 
 
-def images(hdf, robot, n):
+def images(hdf, body, n):
     """Read the lossless images aligned with the 20 Hz state and action rows."""
-    cameras = CAMERAS[robot]
+    cameras = body.CAMERAS
     group = hdf["observations/images"]
     for camera in cameras.values():
         if camera not in group or group[camera].shape != (n, *SHAPE) or group[camera].dtype != "uint8":
@@ -137,16 +97,16 @@ def images(hdf, robot, n):
             yield dict(zip(cameras, frames, strict=True))
 
 
-def append_episode(dataset, raw, origin, robot):
+def append_episode(dataset, raw, origin, body):
     import h5py
     import numpy as np
     import pyarrow.parquet as pq
 
     index = dataset.meta.total_episodes
     with h5py.File(raw / origin["source"], "r") as hdf:
-        text, values = read_episode(hdf, origin, robot)
+        text, values = read_episode(hdf, origin, body)
         n = len(values["state"])
-        for i, frame in enumerate(images(hdf, robot, n)):
+        for i, frame in enumerate(images(hdf, body, n)):
             dataset.add_frame(
                 {**frame, "state": values["state"][i], "actions": values["actions"][i], "task": text}
             )
@@ -179,12 +139,12 @@ def convert(raw, selection, output, embodiment):
 
     if CODEBASE_VERSION != "v2.1":
         raise RuntimeError(f"Expected the pinned LeRobot v2.1 writer, got {CODEBASE_VERSION}")
-    robot = ROBOT[embodiment]
-    joints = artifacts.joint_names(robot)
+    body = BODIES[embodiment]
+    joints = body.JOINTS
     features = {
         k: {"dtype": "float32", "shape": (len(joints),), "names": joints} for k in ("state", "actions")
     }
-    for key in CAMERAS[robot]:
+    for key in body.CAMERAS:
         features[key] = {"dtype": "image", "shape": SHAPE, "names": ["height", "width", "channel"]}
     output.mkdir(parents=True, exist_ok=True)
     for task, origins in sources(raw, selection).items():
@@ -208,7 +168,7 @@ def convert(raw, selection, output, embodiment):
                 repo_id=f"ruabench/{task}",
                 root=root,
                 fps=FPS,
-                robot_type=robot,
+                robot_type=body.ROBOT,
                 features=features,
                 use_videos=False,
                 image_writer_threads=3,
@@ -216,16 +176,110 @@ def convert(raw, selection, output, embodiment):
             try:
                 with (root / "episode_sources.jsonl").open("w") as stream:
                     for origin in origins:
-                        entry = append_episode(dataset, raw, origin, robot)
+                        entry = append_episode(dataset, raw, origin, body)
                         stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
             finally:
                 dataset.stop_image_writer()
             root.rename(dest)
 
 
+def _lines(path):
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def episodes(job):
+    """Resolve task-local IDs and reject mismatched labels before mixing datasets."""
+    body = BODIES[job.cfg["embodiment"]]
+    joints = body.JOINTS
+    if not job.tasks or len(set(job.tasks)) != len(job.tasks):
+        raise ValueError("Expected a nonempty list of distinct tasks")
+    for task in job.tasks:
+        root = job.lerobot / task
+        meta = root / "meta"
+        info = json.loads((meta / "info.json").read_text())
+        if (info["codebase_version"], info["fps"], info["robot_type"]) != (
+            "v2.1",
+            20,
+            body.ROBOT,
+        ):
+            raise ValueError(f"Wrong LeRobot version, frame rate or robot for {task}")
+        for key in ("state", "actions"):
+            feature = info["features"][key]
+            if (
+                feature["names"] != joints
+                or feature["dtype"] != "float32"
+                or feature["shape"] != [len(joints)]
+            ):
+                raise ValueError(f"Invalid {task} {key} joint order, dtype or dimension")
+        labels = {r["task_index"]: r["task"] for r in _lines(meta / "tasks.jsonl")}
+        origins = _lines(root / "episode_sources.jsonl")
+        rows = _lines(meta / "episodes.jsonl")
+        if (
+            not origins
+            or len(origins) != info["total_episodes"]
+            or sum(r["frames"] for r in origins) != info["total_frames"]
+        ):
+            raise ValueError(f"Inconsistent {task} episode/frame counts")
+        for i, (origin, row) in enumerate(zip(origins, rows, strict=True)):
+            text = origin["training_instruction"]
+            if (
+                origin["task_id"] != task
+                or row["episode_index"] != i
+                or origin["episode_index"] != i
+                or row["length"] != origin["frames"]
+                or row["tasks"] != [text]
+                or labels.get(origin["task_index"]) != text
+                or not text.strip()
+                or text.strip().startswith("__PENDING__")
+            ):
+                raise ValueError(f"Inconsistent episode metadata or training instruction at {task}/{i}")
+            file = root / info["data_path"].format(episode_chunk=i // info["chunks_size"], episode_index=i)
+            yield origin, file
+
+
+def manifest(job, rows):
+    """Bind preparation to the selected data, including episode order and instructions."""
+    digest = hashlib.sha256()
+    for origin, file in rows:
+        stat = file.stat()
+        digest.update(
+            json.dumps([origin, str(file), stat.st_size, stat.st_mtime_ns], sort_keys=True).encode()
+        )
+    return {"tasks": list(job.tasks), "episodes": len(rows), "input_fingerprint": digest.hexdigest()}
+
+
+def observation(job):
+    """Read the first recorded frame, state and instruction for native inference."""
+    import io
+
+    import numpy as np
+    import pyarrow.parquet as pq
+    from PIL import Image
+
+    origin, file = next(episodes(job))
+    cameras = job.cfg["cameras"]
+    row = next(
+        pq.ParquetFile(file).iter_batches(batch_size=1, columns=["state", *cameras.values()])
+    ).to_pylist()[0]
+    state = np.asarray(row["state"], dtype=np.float32)
+    if state.shape != (job.cfg["action_dim"],) or not np.isfinite(state).all():
+        raise ValueError(f"Invalid state in {file}")
+    obs = {
+        "episode_id": f"{origin['task_id']}/{origin['episode_index']}",
+        "state": state,
+        "prompt": origin["training_instruction"],
+    }
+    for name, column in cameras.items():
+        with Image.open(io.BytesIO(row[column]["bytes"])) as frame:
+            if frame.size != (640, 480):
+                raise ValueError(f"Expected 640x480 image for {column}")
+            obs[name] = np.asarray(frame.convert("RGB"))
+    return obs
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("embodiment", choices=ROBOT)
+    parser.add_argument("embodiment", choices=[k for k, v in BODIES.items() if v.prepare_lerobot])
     for name in ("raw", "episodes", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()

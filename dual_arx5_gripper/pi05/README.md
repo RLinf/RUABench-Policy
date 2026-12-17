@@ -1,6 +1,8 @@
 # Dual ARX5 grippers · π0.5
 
-[Recipe](recipe.json) · [Dual ARX5 overview](../README.md) · [Repository setup](../../README.md) · [OpenPI configuration](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/src/openpi/training/rbench/arx5.py)
+[Recipe](recipe.json) · [Training](train.py) · [Inference](infer.py) · [Shared implementation](../../shared/gripper/openpi.py)
+
+[Dual ARX5 overview](../README.md) · [Repository setup](../../README.md) · [OpenPI configuration](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/src/openpi/training/rbench/arx5.py)
 
 OpenPI uses the JAX config `pi05_rbench_arx5`. OpenPI receives `cam_high`, `cam_left_wrist` and `cam_right_wrist` as CHW uint8 images. Each of the **50 × 14** predicted steps contains six arm angles in radians and one finger gap in metres per arm, left arm first. Training uses arm deltas from the start of the window, absolute gaps and `q01`/`q99` quantile normalization. The policy returns absolute targets at 20 Hz.
 
@@ -28,7 +30,7 @@ hf download Nuoya/sft-ckpt --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --include 'pi05_rbench_dual_jax_60000/*' --local-dir /models/sft-ckpt
 python -m rua_policy dual_arx5_gripper pi05 prepare --data-only --smoke --output runs/replay
 XLA_FLAGS="--xla_gpu_autotune_level=0 --xla_gpu_deterministic_ops=true" \
-  python -m rua_policy dual_arx5_gripper pi05 infer --smoke --output runs/replay \
+  python -m dual_arx5_gripper.pi05.infer --smoke --output runs/replay \
   --checkpoint /models/sft-ckpt/pi05_rbench_dual_jax_60000
 ```
 
@@ -75,7 +77,7 @@ export OPENPI_JAX_COORDINATOR="${MASTER_ADDR:?}:29626"
 export OPENPI_JAX_PROCESS_COUNT=4
 export OPENPI_JAX_PROCESS_ID="${NODE_RANK:?}"
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
-python -m rua_policy dual_arx5_gripper pi05 train --output runs/full-training
+python -m dual_arx5_gripper.pi05.train --output runs/full-training
 ```
 
 Once all hosts finish, run `export` and `infer` on one host using the same output directory. For [RUABench evaluation](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst), use the checkpoint root recorded in `export.json` with `policy.vla.pi05.server`, `--contract policy/vla/pi05/arx5_dual_14dof.yaml` and `--bimanual` (port 8780).

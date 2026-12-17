@@ -5,24 +5,16 @@ import json
 import re
 from pathlib import Path
 
+from dual_arx5_gripper import data as arx5
+from fr3_sharpa import data as wave01
+from panda_gripper import data as panda
+
+BODIES = {body.__package__: body for body in (panda, arx5, wave01)}
 DATASET = "RLinf/RUABench"
 REVISION = "9ce114c78024c1b47702dbff50fa52e2c0382135"
 EPISODE = re.compile(r"(?:episode_(\d+)_)?seed_(\d+)")
-FOLDERS = {
-    "panda_gripper": "single-arm-panda",
-    "dual_arx5_gripper": "dual-arm-arx5",
-    "fr3_sharpa": "single-arm-sharpa",
-}
-SMOKE_EPISODES = {
-    "panda_gripper": "C-TR-01/warehouse/episode_000001_seed_000000",
-    "dual_arx5_gripper": "B-COFFEE-01/home/seed_000000",
-    "fr3_sharpa": "W-U08/warehouse/episode_000001_seed_000000",
-}
-
-
-def input_files(body):
-    wrists = ("wrist_left.mp4", "wrist_right.mp4") if body == "dual_arx5_gripper" else ("wrist.mp4",)
-    return ("trajectory.hdf5", "external.mp4", *wrists)
+FOLDERS = {name: body.FOLDER for name, body in BODIES.items()}
+SMOKE_EPISODES = {name: body.SMOKE_EPISODE for name, body in BODIES.items()}
 
 
 def body_root(path, body):
@@ -103,13 +95,13 @@ def prepare_selection(ctx, args):
         release = release_files(manifest)
         for row in rows:
             checksums = {}
-            for filename in input_files(ctx.embodiment):
+            for filename in BODIES[ctx.embodiment].INPUT_FILES:
                 name = f"data/{ctx.raw.name}/{row['path']}/{filename}"
                 if name not in release:
                     raise ValueError(f"Missing {name} in {manifest}")
                 checksums[filename] = release[name]
                 # The gripper converter already hashes every source for its LeRobot manifest.
-                if ctx.embodiment == "fr3_sharpa" or filename != "trajectory.hdf5":
+                if BODIES[ctx.embodiment].prepare_lerobot is None or filename != "trajectory.hdf5":
                     with (ctx.raw / row["path"] / filename).open("rb") as f:
                         if hashlib.file_digest(f, "sha256").hexdigest() != release[name]:
                             raise ValueError(f"SHA-256 mismatch for {name}")

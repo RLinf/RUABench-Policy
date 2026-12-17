@@ -2,13 +2,16 @@
 
 import json
 import sys
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from rua_policy import fastwam
+from panda_gripper.fastwam import infer as panda
+from rua_policy import artifacts
+from shared.gripper import data, fastwam
 
 
 def recipe(robot):
@@ -28,7 +31,10 @@ def test_fastwam_profiles(tmp_path, monkeypatch, robot, task):
     )
     monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "2,4")
     monkeypatch.delenv("FASTWAM_GPUS", raising=False)
-    command, _ = fastwam.train_args(job, tmp_path / "backbone.pt")
+    arm = import_module(f"{robot}.fastwam.train").train.keywords["arm"]
+    command, env = fastwam.train_args(job, tmp_path / "backbone.pt", arm)
+    prefix = "SINGLE" if robot == "panda_gripper" else "DUAL"
+    assert env[f"RBENCH_{prefix}_DATA_ROOT"] == str(job.lerobot)
     assert command[2].endswith("/train_vla_sft.py")
     assert f"runner.save_interval={job.cfg['smoke']['steps']}" in command
     assert "actor.global_batch_size=2" in command
@@ -37,7 +43,7 @@ def test_fastwam_profiles(tmp_path, monkeypatch, robot, task):
     assert "data.train_data_paths=" + json.dumps([str(job.lerobot / task)], ensure_ascii=False) in command
     job.smoke = False
     job.cfg["train"].update(nodes=2, max_epochs=4, learning_rate=0.0002)
-    full, _ = fastwam.train_args(job, tmp_path / "backbone.pt")
+    full, _ = fastwam.train_args(job, tmp_path / "backbone.pt", arm)
     assert {"cluster.num_nodes=2", "runner.max_epochs=4", "actor.optim.lr=0.0002"} <= set(full)
     assert not any(arg.startswith(("runner.max_steps=", "cluster.component_placement.")) for arg in full)
     assert not any("wrap_policy" in arg for arg in full)
@@ -56,8 +62,8 @@ def test_match_the_exported_checkpoint_to_its_dcp(tmp_path, monkeypatch):
         work=tmp_path,
         lerobot=tmp_path,
         smoke=True,
-        checkpoint=None,
-        stage="infer",
+        checkpoint=step,
+        stage="export",
     )
     origin = {
         "task_id": "C-TR-01",
@@ -65,7 +71,7 @@ def test_match_the_exported_checkpoint_to_its_dcp(tmp_path, monkeypatch):
         "training_instruction": "Pick parcel 1.",
     }
     monkeypatch.setattr(
-        fastwam.shared,
+        data,
         "episodes",
         lambda job: iter([(origin, tmp_path / "frame.parquet")]),
     )
@@ -79,9 +85,11 @@ def test_match_the_exported_checkpoint_to_its_dcp(tmp_path, monkeypatch):
     stub = SimpleNamespace(export_checkpoint=lambda source, dest: dest.write_bytes(b"test"), main=verify)
     monkeypatch.setitem(sys.modules, "rbench_infer", stub)
     monkeypatch.setenv("FASTWAM_INFERENCE_SEED", "73")
-    fastwam.export(job, step)
-    exported = fastwam.shared.checkpoint(job)
-    fastwam.infer(job, exported)
+    monkeypatch.setattr(fastwam, "_environment", lambda job: None)
+    panda.export(job)
+    job.stage, job.checkpoint = "infer", None
+    exported = artifacts.checkpoint(job)
+    panda.infer(job)
     result = json.loads((tmp_path / "inference.json").read_text())
     assert result["checkpoint"] == str(exported) and result["inference_seed"] == 73
     assert result["exported_weights_match_dcp"] and result["shape"] == [32, 8]

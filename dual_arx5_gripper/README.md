@@ -2,7 +2,7 @@
 
 Bimanual ARX5 tabletop system with two 6-DoF arms, two 1-DoF parallel grippers, and three 640 × 480 RGB cameras at **20 Hz**. The [pinned RUABench dataset release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data/dual-arm-arx5) provides **1,560 successful demonstrations across 13 tasks** under `data/dual-arm-arx5/`.
 
-[Repository Overview](../README.md) · [Environment Setup](../third_party/README.md) · [Data Conversion](../data/README.md) · [Verification Guide](../docs/validation.md)
+[Repository Overview](../README.md) · [Environment Setup](../third_party/README.md) · [Data mapping](data.py) · [Data conversion](../docs/data.md) · [Verification Guide](../docs/validation.md)
 
 ## Embodiment specification
 
@@ -10,7 +10,7 @@ Bimanual ARX5 tabletop system with two 6-DoF arms, two 1-DoF parallel grippers, 
 | --- | --- |
 | Raw dataset folder | `data/dual-arm-arx5/<task>/<scene>/seed_<seed>/` (or `episode_<index>_seed_<seed>/`) |
 | State & action layout (14-D) | **Physical left arm first, then right arm** · `[left/joint1..6 (rad), left/finger_gap_m (m), right/joint1..6 (rad), right/finger_gap_m (m)]` |
-| Arm-order canonicalization | When a raw recording lists `["right", "left"]` in `arm_names`, `rua_policy.gripper_data` reorders state and action columns to `left` then `right` while keeping wrist cameras tied to their physical arms |
+| Arm-order canonicalization | When a raw recording lists `["right", "left"]` in `arm_names`, the [converter](../shared/gripper/data.py) reorders state and action columns to `left` then `right` while keeping wrist cameras tied to their physical arms |
 | Camera mapping | `agentview` → `cam_high` / `main_rgb` · `wrist_left` → `cam_left_wrist` · `wrist_right` → `cam_right_wrist` |
 | Control frequency | 20 Hz synchronized observations and bimanual action chunks |
 | Default `--smoke` reference task | `B-COFFEE-01` · `home` (`seed_000000`) |
@@ -27,7 +27,7 @@ The [GR00T release](gr00t/README.md) is a 40,000-step checkpoint from a separate
 
 ## Start with one recording
 
-Set up the [launcher and model environment](../third_party/README.md) and the [CPU converter](../data/README.md#gripper-conversion). From the repository root, download the reference episode and preview your recipe.
+Set up the [launcher and model environment](../third_party/README.md) and the [CPU converter](../docs/data.md#gripper-conversion). From the repository root, download the reference episode and preview your recipe.
 
 ```bash
 export RUA_DATA=/datasets/RUABench

@@ -1,6 +1,8 @@
 # FR3 + Wave01 · π0.5
 
-[Recipe](recipe.json) · [FR3 + Wave01 overview](../README.md) · [Repository setup](../../README.md) · [Recording format](../../data/fr3_sharpa/README.md)
+[Recipe](recipe.json) · [Training](train.py) · [Inference](infer.py) · [Wave01 SDK](../sdk.py)
+
+[FR3 + Wave01 overview](../README.md) · [Repository setup](../../README.md) · [Recording format](../README.md#recording-format)
 
 ## Configuration summary
 
@@ -43,7 +45,7 @@ hf download Nuoya/sft-ckpt "$name/contract.json" "$name/model.safetensors" \
 weights="/models/sft-ckpt/$name"
 python -m rua_policy fr3_sharpa pi05 prepare --smoke --output runs/published
 python -m rua_policy fr3_sharpa pi05 export --smoke --output runs/published --checkpoint "$weights"
-python -m rua_policy fr3_sharpa pi05 infer --smoke --output runs/published
+python -m fr3_sharpa.pi05.infer --smoke --output runs/published
 ```
 
 The SDK prefers the bundled tokenizer and falls back to `RUA_WAVE_PI05_BASE` for a training checkpoint. Pass the SDK directory in `runs/published/smoke/fr3_sharpa/pi05/export.json` to the RUABench server. Keep the original model, tokenizer and source directories in place.

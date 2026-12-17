@@ -1,6 +1,6 @@
 # RUABench VLA/WAM Training and Inference
 
-Train and run Vision-Language-Action (VLA) and World-Action Model (WAM) policies on [official RUABench demonstrations](https://huggingface.co/datasets/RLinf/RUABench). Choose a robot below, then open a model cell for its training schedule, checkpoint format and inference commands. Each cell gives the **number of predicted steps × action dimensions** at 20 Hz.
+Train and run Vision-Language-Action (VLA) and World-Action Model (WAM) policies on [official RUABench demonstrations](https://huggingface.co/datasets/RLinf/RUABench). Select a model for your robot to see its setup and commands. Each link shows **predicted steps × action dimensions** at 20 Hz.
 
 | Robot embodiment | π0.5 (VLA) | GR00T N1.7 (VLA) | FastWAM (WAM) | Official demonstrations |
 | --- | --- | --- | --- | --- |
@@ -10,7 +10,11 @@ Train and run Vision-Language-Action (VLA) and World-Action Model (WAM) policies
 
 Gripper policies return the full chunk for execution. The Wave01 controller executes the first 8 of 25 predicted steps before requesting another prediction.
 
-[Install dependencies](third_party/README.md) · [Prepare the dataset](data/README.md) · [Verify a run](docs/validation.md) · [Evaluate in Isaac Sim](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst)
+[Install dependencies](third_party/README.md) · [Environment variables](third_party/README.md#environment-variables) · [Prepare the dataset](docs/data.md) · [Verify a run](docs/validation.md) · [Evaluate in Isaac Sim](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst)
+
+Each model directory contains its schedule and policy settings (`recipe.json`), data preparation and training (`train.py`), checkpoint export and inference (`infer.py`), and a command guide (`README.md`).
+
+Each robot defines its recording format in `data.py`. Panda and dual ARX5 share [conversion and model code](shared/gripper/). The two Wave01 models share [SDK utilities](fr3_sharpa/sdk.py). [`rua_policy/`](rua_policy/) handles downloads, data selection, stage execution and run artifacts.
 
 ## Preview a recipe
 
@@ -22,7 +26,7 @@ python -m rua_policy panda_gripper pi05 run --smoke --dry-run
 
 ## Run a released policy
 
-1. Install the [launcher and pinned model environment](third_party/README.md) for the cell you chose above. For Panda and dual ARX5 also install the [CPU converter](data/README.md#gripper-conversion). Keep the launcher active and set the interpreter paths in the same shell.
+1. Install the [launcher and pinned model environment](third_party/README.md) for your model. For Panda and dual ARX5 also install the [CPU converter](docs/data.md#gripper-conversion). Keep the launcher active and set the interpreter paths in the same shell.
 2. Request [dataset access](https://huggingface.co/datasets/RLinf/RUABench) and any gated weights listed on the model page. Run `hf auth login` on the download host.
 3. Follow the model page for its checkpoint and commands. Use writable data and model directories outside the checkout. The examples use `/datasets` and `/models`.
 
@@ -67,6 +71,15 @@ python -m rua_policy panda_gripper pi05 run --smoke --output runs/panda-finetune
 
 ## Run individual stages
 
+Use `python -m rua_policy <embodiment> <model> <stage>` for any stage. For `train` and `infer` you can also call the model directly. Both forms read the same recipe and run just the selected stage.
+
+```bash
+python -m panda_gripper.pi05.train --smoke --dry-run
+python -m panda_gripper.pi05.infer --smoke --dry-run
+```
+
+Prepare the data before training or inference. For inference, export a checkpoint first or pass a compatible `--checkpoint` as described in the model guide.
+
 Keep the embodiment, model, `--output`, and `--smoke` flag consistent across stages. Data filtering flags (`--task`, `--scene`, `--seed`, `--limit`) apply to `prepare` or `run`. The selected episodes are saved in `episodes.jsonl` and the setup in `input.json`. The [dual ARX5 FastWAM](dual_arx5_gripper/fastwam/) example builds the ActionDiT backbone on CPU, trains on six GPUs and runs inference on one. Substitute your allocated GPU IDs.
 
 ```bash
@@ -75,37 +88,13 @@ CUDA_VISIBLE_DEVICES=0 FASTWAM_PREPROCESS_DEVICE=cpu \
   python -m rua_policy dual_arx5_gripper fastwam prepare --smoke --output runs/coffee
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5 \
   python -m rua_policy dual_arx5_gripper fastwam train --smoke --smoke-gpus 6 --output runs/coffee
-python -m rua_policy dual_arx5_gripper fastwam export  --smoke --output runs/coffee
+python -m rua_policy dual_arx5_gripper fastwam export --smoke --output runs/coffee
 CUDA_VISIBLE_DEVICES=0 python -m rua_policy dual_arx5_gripper fastwam infer --smoke --output runs/coffee
 ```
 
 Use `--lerobot-dir /path/to/cache` to share a conversion across models for one gripper embodiment. Keep a separate cache per embodiment and data selection. On shared storage, finish one conversion before launching other jobs against that cache.
 
 For full training, omit `--smoke` and run `prepare` once. Follow the model guide to launch `train` (one process per host for OpenPI and GR00T, one Ray driver for FastWAM), then run `export` and `infer` on one host. Choose a representative dataset because training preparation computes normalization statistics from the selected episodes.
-
-## Environment variables overview
-
-| Scope | Variable | Purpose |
-| --- | --- | --- |
-| **Data & shared cache** | `RUA_DATA` | Local `RLinf/RUABench` dataset snapshot root (or pass `--data`) |
-| | `RUA_DATA_PYTHON` | Python executable for the CPU LeRobot v2.1 gripper converter |
-| | `RUA_LEROBOT_DIR` | Optional shared LeRobot v2.1 directory across gripper models (same as `--lerobot-dir`) |
-| **Gripper π0.5** | `RUA_OPENPI_PYTHON` | OpenPI (Python 3.11, JAX) interpreter |
-| | `OPENPI_DATA_HOME` | Optional cache root containing `big_vision/paligemma_tokenizer.model` |
-| | `RBENCH_PI05_BASE_PARAMS` | Local π0.5 JAX base `params/` directory (or published SFT `params/`) |
-| **Gripper GR00T** | `RUA_GR00T_PYTHON` | GR00T (Python 3.12, PyTorch + FFmpeg/PyAV) interpreter |
-| | `GR00T_MODEL` | Local `GR00T-N1.7-3B` base model or published SFT directory |
-| | `GR00T_COSMOS_ROOT` | Parent directory containing `nvidia/Cosmos-Reason2-2B/` for offline runs |
-| **Gripper FastWAM** | `RUA_RLINF_PYTHON` / `RUA_FASTWAM_PYTHON` | Shared RLinf FSDP2 + FastWAM interpreter |
-| | `DIFFSYNTH_MODEL_BASE_PATH` | Parent directory containing `Wan-AI/Wan2.2-TI2V-5B/` |
-| | `FASTWAM_PREPROCESS_DEVICE` | Optional device for training data preparation (use `cpu` when GPU memory is limited) |
-| | `FASTWAM_INFERENCE_SEED` | Diffusion noise seed for `infer` (defaults to `42`) |
-| **Wave01 π0.5** | `RUA_DEXHAND_PYTHON` | DexHand + RLinf PyTorch interpreter |
-| | `RUA_WAVE_PI05_BASE` | Directory holding `pi05_base_rlinf.safetensors` (or warm-start SFT weights) and `paligemma_tokenizer.model` |
-| | `RUA_WAVE_PI05_WARM_START` | Set to `1` to initialize training from a released Wave01 π0.5 checkpoint |
-| **Wave01 GR00T** | `RUA_WAVE_GR00T_PYTHON` | NVIDIA Isaac-GR00T interpreter |
-| | `RUA_WAVE_GR00T_BASE` | Local `GR00T-N1.7-3B` or published Wave01 GR00T directory |
-| | `RUA_WAVE_COSMOS` | Directory directly containing the `Cosmos-Reason2-2B` processor files |
 
 ## Evaluate in RUABench
 

@@ -1,6 +1,8 @@
 # Panda gripper · GR00T N1.7
 
-[Recipe](recipe.json) · [Panda overview](../README.md) · [Repository setup](../../README.md) · [Upstream training scripts](https://github.com/Iron-Wph/Gr00t/tree/4f63d5baf663a54d99381b443f22f90a4b7442be/rbench_training)
+[Recipe](recipe.json) · [Training](train.py) · [Inference](infer.py) · [Shared implementation](../../shared/gripper/gr00t.py)
+
+[Panda overview](../README.md) · [Repository setup](../../README.md) · [Upstream training scripts](https://github.com/Iron-Wph/Gr00t/tree/4f63d5baf663a54d99381b443f22f90a4b7442be/rbench_training)
 
 Panda uses front and wrist RGB views. The `new_embodiment` processor encodes arm targets relative to the measured state and keeps gripper gaps absolute. It uses min/max statistics. The decoded **16 × 8** output contains absolute targets at 20 Hz, with seven arm angles in radians followed by the gap in metres.
 
@@ -20,7 +22,7 @@ export GR00T_COSMOS_ROOT=/models
 hf download Nuoya/sft-ckpt --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --include 'gr00t-n17-rbench-refresh-32tasks-100k/*' --local-dir /models/sft-ckpt
 python -m rua_policy panda_gripper gr00t prepare --data-only --smoke --output runs/replay
-python -m rua_policy panda_gripper gr00t infer --smoke --output runs/replay \
+python -m panda_gripper.gr00t.infer --smoke --output runs/replay \
   --checkpoint /models/sft-ckpt/gr00t-n17-rbench-refresh-32tasks-100k
 ```
 
@@ -63,7 +65,7 @@ Launch `train` on every host with the same shared paths, `MASTER_ADDR` and `MAST
 ```bash
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export MASTER_ADDR="${MASTER_ADDR:?}" MASTER_PORT="${MASTER_PORT:-29632}" NODE_RANK="${NODE_RANK:?}"
-python -m rua_policy panda_gripper gr00t train --output runs/full-training
+python -m panda_gripper.gr00t.train --output runs/full-training
 ```
 
 When all hosts finish, run `export` and `infer` once on one host using the same output directory. For [RUABench evaluation](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst), use `policy.vla.gr00t.server` with the checkpoint recorded in `export.json` and `--contract policy/vla/gr00t/panda_8dof.yaml` (port 8779).

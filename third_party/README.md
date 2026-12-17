@@ -20,7 +20,7 @@ Fetch only the repositories needed by your recipe below. Use `python -m rua_poli
 | Wave01 π0.5 | `dexhand dexjoco wave_rlinf` | `RUA_DEXHAND_PYTHON` |
 | Wave01 GR00T N1.7 | `dexhand wave_gr00t` | `RUA_WAVE_GR00T_PYTHON` |
 
-Keep `.venv` active. Set each `RUA_*_PYTHON` variable to an absolute interpreter path. Unset variables fall back to the active launcher interpreter. Both gripper embodiments share [the CPU LeRobot v2.1 converter](../data/README.md#gripper-conversion) (`RUA_DATA_PYTHON`).
+Keep `.venv` active. Set each `RUA_*_PYTHON` variable to an absolute interpreter path. Unset variables fall back to the active launcher interpreter. Both gripper embodiments share [the CPU LeRobot v2.1 converter](../docs/data.md#gripper-conversion) (`RUA_DATA_PYTHON`).
 
 ## Model environments
 
@@ -68,3 +68,27 @@ hf download nvidia/Cosmos-Reason2-2B --revision 9ce19a195e423419c349abfc86fd0717
 ## Benchmark evaluation
 
 Closed-loop Isaac Sim evaluation is managed separately in [`RLinf/RUABench`](https://github.com/RLinf/RUABench/blob/main/docs/source-en/start/installation.rst). Once `export` and `infer` succeed in this repository, pass the checkpoint recorded in `export.json` to the baseline policy servers in `RLinf/RUABench`.
+
+## Environment variables
+
+| Scope | Variable | Purpose |
+| --- | --- | --- |
+| **Data & shared cache** | `RUA_DATA` | Local `RLinf/RUABench` dataset snapshot root (or pass `--data`) |
+| | `RUA_DATA_PYTHON` | Python executable for the CPU LeRobot v2.1 gripper converter |
+| | `RUA_LEROBOT_DIR` | Optional shared LeRobot v2.1 directory across gripper models (same as `--lerobot-dir`) |
+| **Gripper π0.5** | `RUA_OPENPI_PYTHON` | OpenPI (Python 3.11, JAX) interpreter |
+| | `OPENPI_DATA_HOME` | Optional cache root containing `big_vision/paligemma_tokenizer.model` |
+| | `RBENCH_PI05_BASE_PARAMS` | Local π0.5 JAX base `params/` directory (or published SFT `params/`) |
+| **Gripper GR00T** | `RUA_GR00T_PYTHON` | GR00T (Python 3.12, PyTorch + FFmpeg/PyAV) interpreter |
+| | `GR00T_MODEL` | Local `GR00T-N1.7-3B` base model or published SFT directory |
+| | `GR00T_COSMOS_ROOT` | Parent directory containing `nvidia/Cosmos-Reason2-2B/` for offline runs |
+| **Gripper FastWAM** | `RUA_RLINF_PYTHON` / `RUA_FASTWAM_PYTHON` | Shared RLinf FSDP2 + FastWAM interpreter |
+| | `DIFFSYNTH_MODEL_BASE_PATH` | Parent directory containing `Wan-AI/Wan2.2-TI2V-5B/` |
+| | `FASTWAM_PREPROCESS_DEVICE` | Optional device for training data preparation (use `cpu` when GPU memory is limited) |
+| | `FASTWAM_INFERENCE_SEED` | Diffusion noise seed for `infer` (defaults to `42`) |
+| **Wave01 π0.5** | `RUA_DEXHAND_PYTHON` | DexHand + RLinf PyTorch interpreter |
+| | `RUA_WAVE_PI05_BASE` | Directory holding `pi05_base_rlinf.safetensors` (or warm-start SFT weights) and `paligemma_tokenizer.model` |
+| | `RUA_WAVE_PI05_WARM_START` | Set to `1` to initialize training from a released Wave01 π0.5 checkpoint |
+| **Wave01 GR00T** | `RUA_WAVE_GR00T_PYTHON` | NVIDIA Isaac-GR00T interpreter |
+| | `RUA_WAVE_GR00T_BASE` | Local `GR00T-N1.7-3B` or published Wave01 GR00T directory |
+| | `RUA_WAVE_COSMOS` | Directory directly containing the `Cosmos-Reason2-2B` processor files |
