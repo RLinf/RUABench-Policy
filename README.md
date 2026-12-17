@@ -1,4 +1,4 @@
-# RUABench Policy
+# RUABench VLA/WAM Training and Inference
 
 Train and run Vision-Language-Action (VLA) and World-Action Model (WAM) policies on [official RUABench demonstrations](https://huggingface.co/datasets/RLinf/RUABench). Choose a robot below, then open a model cell for its training schedule, checkpoint format and inference commands. Each cell gives the **number of predicted steps × action dimensions** at 20 Hz.
 
