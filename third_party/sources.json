@@ -1,0 +1,11 @@
+{
+  "openpi": ["Iron-Wph/openpi", "948ebd40d0a8d99a15d0688a2228b52e6e1550b2"],
+  "gr00t": ["Iron-Wph/Gr00t", "4f63d5baf663a54d99381b443f22f90a4b7442be"],
+  "fastwam": ["Iron-Wph/FastWAM", "33f8f6bb3ef15110572741c30b10f74fcb17c787"],
+  "rlinf": ["Iron-Wph/RLinf_v0.4", "3978e47047a69722c1b5091c84578c8746a801b8"],
+  "lerobot": ["huggingface/lerobot", "0cf864870cf29f4738d3ade893e6fd13fbd7cdb5"],
+  "dexhand": ["Iron-Wph/RUABench-DexHand", "b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee"],
+  "dexjoco": ["dexjoco-x/DexJoCo-X-public", "47f2c990cd06a9e45743121b5c4dd86e5f9ff0b2"],
+  "wave_rlinf": ["RLinf/RLinf", "e1d1bac185fc8d2718c25df9ae8a9089893c46c2"],
+  "wave_gr00t": ["NVIDIA/Isaac-GR00T", "708617f5716c63fc0a327391492ea2b91977ae90"]
+}
