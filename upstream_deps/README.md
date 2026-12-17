@@ -10,13 +10,13 @@ source .venv/bin/activate
 uv pip install -e .
 ```
 
-Fetch only the repositories listed for your model below. [`sources.json`](sources.json) pins the revision of each dependency. The launcher checks the revision and tracked files before running a stage. Use `python -m runtime.sources --check openpi lerobot` to verify existing checkouts without downloading anything.
+Fetch only the repositories listed for your model below. [`sources.json`](sources.json) pins the revision of each dependency. The launcher checks the revision and tracked files before running a stage. Use `python -m infra.sources --check openpi lerobot` to verify existing checkouts without downloading anything.
 
-By default, each checkout lives in `upstream/<name>`. Set `RUA_<NAME>_ROOT` to reuse any clean checkout, for example `export RUA_OPENPI_ROOT=/src/openpi`.
+Checkouts default to `upstream_deps/<name>`. To reuse a clean checkout in another location, set `RUA_<NAME>_ROOT` before setup, for example `export RUA_OPENPI_ROOT=/src/openpi`.
 
-**Upgrading an existing checkout?** Reinstall the launcher with `uv pip install -e .` and change `python -m rua_policy` to `python -m runtime` in your scripts, including `.download` and `.sources`. The `rua-policy`, `rua-policy-download` and `rua-policy-sources` commands are unchanged. To keep an existing dependency in place, set its root before setup, for example `export RUA_OPENPI_ROOT="$PWD/third_party/openpi"`.
+**Upgrading?** Reinstall the launcher with `uv pip install -e .`. In scripts, replace `python -m runtime` or `python -m rua_policy` with `python -m infra`, including `infra.download` and `infra.sources`. The installed `rua-policy`, `rua-policy-download` and `rua-policy-sources` commands keep their names.
 
-| Recipe family | Arguments for `python -m runtime.sources` | Python interpreter variables |
+| Recipe family | Arguments for `python -m infra.sources` | Python interpreter variables |
 | --- | --- | --- |
 | Gripper π0.5 | `openpi lerobot` | `RUA_OPENPI_PYTHON`, `RUA_DATA_PYTHON` |
 | Gripper GR00T N1.7 | `gr00t lerobot` | `RUA_GR00T_PYTHON`, `RUA_DATA_PYTHON` |
@@ -31,8 +31,8 @@ Keep `.venv` active. Set each `RUA_*_PYTHON` variable to an absolute interpreter
 **Gripper π0.5.** Install [OpenPI](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/installation.md) and verify both JAX training configurations. The [upstream training guide](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/training.md) describes base parameters. For offline inference, follow the [tokenizer cache instructions](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/evaluation.md) and set `OPENPI_DATA_HOME` before running OpenPI.
 
 ```bash
-python -m runtime.sources openpi lerobot
-export RUA_OPENPI_ROOT="${RUA_OPENPI_ROOT:-$PWD/upstream/openpi}"
+python -m infra.sources openpi lerobot
+export RUA_OPENPI_ROOT="${RUA_OPENPI_ROOT:-$PWD/upstream_deps/openpi}"
 (cd "$RUA_OPENPI_ROOT" && GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --python 3.11)
 export RUA_OPENPI_PYTHON="$RUA_OPENPI_ROOT/.venv/bin/python"
 "$RUA_OPENPI_PYTHON" -c 'from openpi.training.config import get_config as get; print(get("pi05_rbench_panda").name, get("pi05_rbench_arx5").name)'
@@ -41,8 +41,8 @@ export RUA_OPENPI_PYTHON="$RUA_OPENPI_ROOT/.venv/bin/python"
 **Gripper GR00T N1.7.** Use the pinned GR00T Python 3.12 environment with FFmpeg 4–7 (`libx264`) and compatible PyAV / TorchCodec decoder libraries. Set `GR00T_MODEL` to the local N1.7 model directory and `GR00T_COSMOS_ROOT` to the parent directory of `nvidia/Cosmos-Reason2-2B/` for [offline execution](#cosmos-backbone).
 
 ```bash
-python -m runtime.sources gr00t lerobot
-export RUA_GR00T_ROOT="${RUA_GR00T_ROOT:-$PWD/upstream/gr00t}"
+python -m infra.sources gr00t lerobot
+export RUA_GR00T_ROOT="${RUA_GR00T_ROOT:-$PWD/upstream_deps/gr00t}"
 (cd "$RUA_GR00T_ROOT" && uv sync --frozen --python 3.12)
 export RUA_GR00T_PYTHON="$RUA_GR00T_ROOT/.venv/bin/python"
 uv pip install --python "$RUA_GR00T_PYTHON" av==17.0.0
@@ -52,8 +52,8 @@ uv pip install --python "$RUA_GR00T_PYTHON" av==17.0.0
 **Gripper FastWAM.** The `train` stage needs the RLinf checkout. For inference with a published bundle, fetch `fastwam` and `lerobot` and set `RUA_FASTWAM_PYTHON`. For training, define the RLinf and FastWAM checkout paths, then follow the [shared installation and Wan2.2 weight guide](../panda_gripper/fastwam/README.md#environment-for-both-grippers). Both `RUA_RLINF_PYTHON` and `RUA_FASTWAM_PYTHON` use the same RLinf CUDA environment importing the pinned FastWAM checkout:
 
 ```bash
-export RUA_RLINF_ROOT="${RUA_RLINF_ROOT:-$PWD/upstream/rlinf}"
-export RUA_FASTWAM_ROOT="${RUA_FASTWAM_ROOT:-$PWD/upstream/fastwam}"
+export RUA_RLINF_ROOT="${RUA_RLINF_ROOT:-$PWD/upstream_deps/rlinf}"
+export RUA_FASTWAM_ROOT="${RUA_FASTWAM_ROOT:-$PWD/upstream_deps/fastwam}"
 ```
 
 **FR3 + Sharpa Wave01.** Use the dedicated [Wave01 π0.5](../fr3_sharpa/pi05/) or [Wave01 GR00T N1.7](../fr3_sharpa/gr00t/) environment. Note that Wave01 π0.5 uses RLinf's PyTorch checkpoint layout whereas gripper π0.5 uses OpenPI's JAX layout, and Wave01 GR00T registers its own 29-DoF modality configuration.

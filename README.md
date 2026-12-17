@@ -10,23 +10,25 @@ Train and run Vision-Language-Action (VLA) and World-Action Model (WAM) policies
 
 Gripper policies return the full chunk for execution. The Wave01 controller executes the first 8 of 25 predicted steps before requesting another prediction.
 
-[Install upstream dependencies](upstream/README.md) · [Environment variables](upstream/README.md#environment-variables) · [Prepare the dataset](docs/data.md) · [Verify a run](docs/validation.md) · [Evaluate in Isaac Sim](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst)
+[Install upstream dependencies](upstream_deps/README.md) · [Environment variables](upstream_deps/README.md#environment-variables) · [Prepare the dataset](docs/data.md) · [Verify a run](docs/validation.md) · [Evaluate in Isaac Sim](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst)
 
 Each model directory contains its schedule and policy settings (`recipe.json`), data preparation and training (`train.py`), checkpoint export and inference (`infer.py`), and a command guide (`README.md`).
 
-Each robot defines its recording format in `data.py`. Panda and dual ARX5 share [conversion and model code](shared/gripper/). The two Wave01 models share [SDK utilities](fr3_sharpa/sdk.py). [`runtime/`](runtime/) runs the same stages for all eight recipes and manages data selection and run artifacts. [`upstream/`](upstream/) holds the pinned dependencies and local checkouts.
+Each robot defines its recording format in `data.py`. Panda and dual ARX5 share [conversion and model code](shared/gripper/). The two Wave01 models share [SDK utilities](fr3_sharpa/sdk.py).
+
+[`infra/`](infra/) provides the shared launcher, data selection and run tracking. [`upstream_deps/`](upstream_deps/) holds the dependency pins, setup guide and local checkouts.
 
 ## Preview a recipe
 
 Run commands from the repository root with Python 3.11 or newer. The preview prints stage commands without checking your environment, downloading weights or using a GPU.
 
 ```bash
-python -m runtime panda_gripper pi05 run --smoke --dry-run
+python -m infra panda_gripper pi05 run --smoke --dry-run
 ```
 
 ## Run a released policy
 
-1. Install the [launcher and pinned model environment](upstream/README.md) for your model. For Panda and dual ARX5 also install the [CPU converter](docs/data.md#gripper-conversion). Keep the launcher active and set the interpreter paths in the same shell.
+1. Install the [launcher and pinned model environment](upstream_deps/README.md) for your model. For Panda and dual ARX5 also install the [CPU converter](docs/data.md#gripper-conversion). Keep the launcher active and set the interpreter paths in the same shell.
 2. Request [dataset access](https://huggingface.co/datasets/RLinf/RUABench) and any gated weights listed on the model page. Run `hf auth login` on the download host.
 3. Follow the model page for its checkpoint and commands. Use writable data and model directories outside the checkout. The examples use `/datasets` and `/models`.
 
@@ -36,12 +38,12 @@ The following example uses [Panda π0.5](panda_gripper/pi05/) and its [released 
 export RUA_DATA=/datasets/RUABench
 export CUDA_VISIBLE_DEVICES=0
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
-python -m runtime.download panda_gripper --smoke
+python -m infra.download panda_gripper --smoke
 hf download Nuoya/sft-ckpt --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --include 'pi05_rbench_jax_60000/*' --local-dir /models/sft-ckpt
-python -m runtime panda_gripper pi05 prepare --data-only --smoke --output runs/released
+python -m infra panda_gripper pi05 prepare --data-only --smoke --output runs/released
 XLA_FLAGS="--xla_gpu_autotune_level=0 --xla_gpu_deterministic_ops=true" \
-  python -m runtime panda_gripper pi05 infer --smoke --output runs/released \
+  python -m infra panda_gripper pi05 infer --smoke --output runs/released \
   --checkpoint /models/sft-ckpt/pi05_rbench_jax_60000
 ```
 
@@ -64,14 +66,14 @@ Use a fresh output directory for each `run`. This example starts a new optimizer
 
 ```bash
 export RBENCH_PI05_BASE_PARAMS=/models/sft-ckpt/pi05_rbench_jax_60000/params
-python -m runtime panda_gripper pi05 run --smoke --output runs/panda-finetune
+python -m infra panda_gripper pi05 run --smoke --output runs/panda-finetune
 ```
 
-`run` prepares the selected data, trains the model, exports or indexes its checkpoint, and reloads it in a separate process for inference. To train on more data, use `python -m runtime.download <embodiment> --task <ID>` and follow the multi-node instructions for your model.
+`run` prepares the selected data, trains the model, exports or indexes its checkpoint, and reloads it in a separate process for inference. To train on more data, use `python -m infra.download <embodiment> --task <ID>` and follow the multi-node instructions for your model.
 
 ## Run individual stages
 
-Use `python -m runtime <embodiment> <model> <stage>` for any stage. For `train` and `infer` you can also call the model directly. Both forms read the same recipe and run just the selected stage.
+Use `python -m infra <embodiment> <model> <stage>` for any stage. For `train` and `infer` you can also call the model directly. Both forms read the same recipe and run just the selected stage.
 
 ```bash
 python -m panda_gripper.pi05.train --smoke --dry-run
@@ -83,13 +85,13 @@ Prepare the data before training or inference. For inference, export a checkpoin
 Keep the embodiment, model, `--output`, and `--smoke` flag consistent across stages. Data filtering flags (`--task`, `--scene`, `--seed`, `--limit`) apply to `prepare` or `run`. The selected episodes are saved in `episodes.jsonl` and the setup in `input.json`. The [dual ARX5 FastWAM](dual_arx5_gripper/fastwam/) example builds the ActionDiT backbone on CPU, trains on six GPUs and runs inference on one. Substitute your allocated GPU IDs.
 
 ```bash
-python -m runtime.download dual_arx5_gripper --smoke
+python -m infra.download dual_arx5_gripper --smoke
 CUDA_VISIBLE_DEVICES=0 FASTWAM_PREPROCESS_DEVICE=cpu \
-  python -m runtime dual_arx5_gripper fastwam prepare --smoke --output runs/coffee
+  python -m infra dual_arx5_gripper fastwam prepare --smoke --output runs/coffee
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5 \
-  python -m runtime dual_arx5_gripper fastwam train --smoke --smoke-gpus 6 --output runs/coffee
-python -m runtime dual_arx5_gripper fastwam export --smoke --output runs/coffee
-CUDA_VISIBLE_DEVICES=0 python -m runtime dual_arx5_gripper fastwam infer --smoke --output runs/coffee
+  python -m infra dual_arx5_gripper fastwam train --smoke --smoke-gpus 6 --output runs/coffee
+python -m infra dual_arx5_gripper fastwam export --smoke --output runs/coffee
+CUDA_VISIBLE_DEVICES=0 python -m infra dual_arx5_gripper fastwam infer --smoke --output runs/coffee
 ```
 
 Use `--lerobot-dir /path/to/cache` to share a conversion across models for one gripper embodiment. Keep a separate cache per embodiment and data selection. On shared storage, finish one conversion before launching other jobs against that cache.

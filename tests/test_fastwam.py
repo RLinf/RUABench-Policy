@@ -9,8 +9,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from infra import artifacts
 from panda_gripper.fastwam import infer as panda
-from runtime import artifacts
 from shared.gripper import data, fastwam
 
 

@@ -58,7 +58,7 @@ class Run:
         cmd = [
             self.python(runtime),
             "-m",
-            "runtime.runner",
+            "infra.runner",
             self.stage,
             "--recipe",
             self.recipe,

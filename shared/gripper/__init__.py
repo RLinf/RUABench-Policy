@@ -1,6 +1,6 @@
 """Data preparation shared by Panda and dual ARX5."""
 
-from runtime import sources
+from infra import sources
 
 
 def prepare_lerobot(ctx):

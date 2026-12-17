@@ -6,7 +6,7 @@ import h5py
 import numpy as np
 import pytest
 
-from runtime import dataset
+from infra import dataset
 from shared.gripper import data as gripper_data
 
 

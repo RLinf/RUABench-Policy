@@ -8,7 +8,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from runtime.dataset import BODIES, selected_episodes
+from infra.dataset import BODIES, selected_episodes
 
 SHAPE = (480, 640, 3)
 FPS = 20

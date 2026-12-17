@@ -8,7 +8,7 @@ Panda uses front and wrist RGB views. The `new_embodiment` processor encodes arm
 
 ## Setup
 
-Follow the [GR00T environment instructions](../../upstream/README.md), [download the Cosmos backbone](../../upstream/README.md#cosmos-backbone) and [fetch the reference recording](../README.md#start-with-one-recording). Keep `RUA_DATA`, `RUA_DATA_PYTHON` and `RUA_GR00T_PYTHON` set. For offline runs, point `GR00T_COSMOS_ROOT` to the parent directory of `nvidia/Cosmos-Reason2-2B/`.
+Follow the [GR00T environment instructions](../../upstream_deps/README.md), [download the Cosmos backbone](../../upstream_deps/README.md#cosmos-backbone) and [fetch the reference recording](../README.md#start-with-one-recording). Keep `RUA_DATA`, `RUA_DATA_PYTHON` and `RUA_GR00T_PYTHON` set. For offline runs, point `GR00T_COSMOS_ROOT` to the parent directory of `nvidia/Cosmos-Reason2-2B/`.
 
 ## Inference with released weights
 
@@ -21,7 +21,7 @@ export CUDA_VISIBLE_DEVICES=0
 export GR00T_COSMOS_ROOT=/models
 hf download Nuoya/sft-ckpt --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --include 'gr00t-n17-rbench-refresh-32tasks-100k/*' --local-dir /models/sft-ckpt
-python -m runtime panda_gripper gr00t prepare --data-only --smoke --output runs/replay
+python -m infra panda_gripper gr00t prepare --data-only --smoke --output runs/replay
 python -m panda_gripper.gr00t.infer --smoke --output runs/replay \
   --checkpoint /models/sft-ckpt/gr00t-n17-rbench-refresh-32tasks-100k
 ```
@@ -38,7 +38,7 @@ hf download nvidia/GR00T-N1.7-3B --revision 373d34e2723d928870157d07dc216a19a624
 export GR00T_MODEL=/models/GR00T-N1.7-3B
 export GR00T_COSMOS_ROOT=/models
 export CUDA_VISIBLE_DEVICES=0
-python -m runtime panda_gripper gr00t run --smoke --output runs/demo
+python -m infra panda_gripper gr00t run --smoke --output runs/demo
 ```
 
 The NVIDIA processor defaults to percentile normalization. The pinned loader ignores the CLI override when restoring a processor, so the launcher follows the [upstream training notes](https://github.com/Iron-Wph/Gr00t/blob/4f63d5baf663a54d99381b443f22f90a4b7442be/rbench_training/source/data-report.md#L61). Each host uses a temporary copy of `processor_config.json` with `use_percentiles=false` and links to the original weights. The source checkpoint stays unchanged. Check the effective settings in `checkpoints/experiment_cfg/final_processor_config.json`.
@@ -57,7 +57,7 @@ The full recipe runs 100,000 updates on 4 hosts with 8 GPUs each, DeepSpeed ZeRO
 Download the desired tasks and run `prepare` once on shared storage with a fresh output directory. Without task filters it selects every local episode for this embodiment.
 
 ```bash
-python -m runtime panda_gripper gr00t prepare --output runs/full-training
+python -m infra panda_gripper gr00t prepare --output runs/full-training
 ```
 
 Launch `train` on every host with the same shared paths, `MASTER_ADDR` and `MASTER_PORT`. Assign a distinct `NODE_RANK` from 0 through 3.

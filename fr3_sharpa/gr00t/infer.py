@@ -3,7 +3,7 @@
 import json
 
 from fr3_sharpa import sdk as backend
-from runtime import artifacts
+from infra import artifacts
 from shared.gr00t import gr00t_files
 
 
@@ -29,6 +29,6 @@ def infer(job):
 
 
 if __name__ == "__main__":
-    from runtime.__main__ import main
+    from infra.__main__ import main
 
     main(target=__spec__.name)

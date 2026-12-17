@@ -1,6 +1,6 @@
 # FR3 + Sharpa Wave01 (`fr3_sharpa`)
 
-[Repository Overview](../README.md) · [Environment Setup](../upstream/README.md) · [Recording format](#recording-format) · [Data adapter](data.py) · [SDK](sdk.py) · [Verification Guide](../docs/validation.md)
+[Repository Overview](../README.md) · [Environment Setup](../upstream_deps/README.md) · [Recording format](#recording-format) · [Data adapter](data.py) · [SDK](sdk.py) · [Verification Guide](../docs/validation.md)
 
 Single-arm Franka Research 3 (7 arm joints) paired with a 22-DoF Sharpa Wave01 dexterous hand. Both policies consume external and right-wrist RGB views, a measured 29-joint state in radians (`SharpaDex-v1.0` active columns `29:58`), and the task instruction at **20 Hz**, predicting **25 × 29** absolute joint targets in radians (with an 8-step downstream execution window).
 
@@ -11,11 +11,11 @@ Single-arm Franka Research 3 (7 arm joints) paired with a 22-DoF Sharpa Wave01 d
 
 ## Setup
 
-Activate the [launcher](../upstream/README.md#launcher-and-pinned-sources) from the repository root. Set up one model environment using the [π0.5](pi05/README.md#environment) or [GR00T](gr00t/README.md#environment) commands. Follow the [dataset access instructions](../docs/data.md#download-only-what-you-need) to download the 401-frame `W-U08` recording.
+Activate the [launcher](../upstream_deps/README.md#launcher-and-pinned-sources) from the repository root. Set up one model environment using the [π0.5](pi05/README.md#environment) or [GR00T](gr00t/README.md#environment) commands. Follow the [dataset access instructions](../docs/data.md#download-only-what-you-need) to download the 401-frame `W-U08` recording.
 
 ```bash
 export RUA_DATA=/datasets/RUABench
-python -m runtime.download fr3_sharpa --smoke
+python -m infra.download fr3_sharpa --smoke
 ```
 
 ## Inference from a published checkpoint
@@ -36,7 +36,7 @@ A smoke run still fine-tunes every parameter. A single 24 GB RTX 4090 ran infere
 On a larger-memory GPU, set the π0.5 training variables and choose a fresh output directory.
 
 ```bash
-python -m runtime fr3_sharpa pi05 run --smoke --output runs/demo
+python -m infra fr3_sharpa pi05 run --smoke --output runs/demo
 ```
 
 For step-by-step execution, replace `run` with an individual stage.
@@ -55,10 +55,10 @@ Set the model's base weights as described in [π0.5 training](pi05/README.md#tra
 ```bash
 export model=pi05  # or gr00t
 export output=/shared/runs/wave01
-python -m runtime.download fr3_sharpa \
+python -m infra.download fr3_sharpa \
   --task BOOK-EXTRACT-01 --task COLD-RETRIEVE-01 --task CUP-SEARCH-01 --task D-LEAK-02 \
   --task W-U02 --task W-U08 --task W-U15 --task WORD-ASSEMBLY-01
-python -m runtime fr3_sharpa "$model" prepare --output "$output"
+python -m infra fr3_sharpa "$model" prepare --output "$output"
 cat "$output/full/fr3_sharpa/$model/prepared.json"
 ```
 
@@ -69,7 +69,7 @@ export model=pi05 output=/shared/runs/wave01
 export NNODES=4 RUA_WAVE_GPUS_PER_NODE=8
 export NODE_RANK=0 MASTER_ADDR=node0 MASTER_PORT=29500
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-python -m runtime fr3_sharpa "$model" train --output "$output"
+python -m infra fr3_sharpa "$model" train --output "$output"
 ```
 
 The global batch (512) must be divisible by the total GPU count. Full π0.5 training needs at least two GPUs and a global batch divisible by `world_size × RUA_WAVE_MICROBATCH` (default microbatch 16). Use `train.<NODE_RANK>.log` to inspect each node.
@@ -78,8 +78,8 @@ After all hosts finish, run `export` and `infer` once on a single host.
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0
-python -m runtime fr3_sharpa "$model" export --output "$output"
-python -m runtime fr3_sharpa "$model" infer --output "$output"
+python -m infra fr3_sharpa "$model" export --output "$output"
+python -m infra fr3_sharpa "$model" infer --output "$output"
 ```
 
 By default, `export` packages the final step in `trained.json`. To use the 12,000-step π0.5 snapshot, add `--checkpoint "$output/full/fr3_sharpa/pi05/training/checkpoint_012000"` to the export command. Pass the SDK path recorded in `export.json` to [RUABench](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) (`pi05-wave01` or `gr00t-wave01`) for Isaac Sim evaluation.

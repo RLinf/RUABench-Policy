@@ -28,7 +28,7 @@ The released models can each run one prediction on a 24 GB RTX 4090. Training ha
 
 Use `--smoke-gpus N` with `train --smoke` or `run --smoke` on one host. It assigns one example per GPU and writes the effective training configuration to `train-recipe.json` in the run directory. The source recipe and full training schedule stay unchanged. If you set `CUDA_VISIBLE_DEVICES`, list exactly N distinct allocated devices. Otherwise the trainer uses devices 0 through N−1.
 
-The examples below assume the [model environments](../upstream/README.md), the reference episode and the indicated model files are available. They use 24 GB RTX 4090 cards. Choose a fresh output directory for a repeat run.
+The examples below assume the [model environments](../upstream_deps/README.md), the reference episode and the indicated model files are available. They use 24 GB RTX 4090 cards. Choose a fresh output directory for a repeat run.
 
 ### Gripper π0.5 on four GPUs
 
@@ -39,23 +39,23 @@ body=panda_gripper
 export RBENCH_PI05_BASE_PARAMS=/models/sft-ckpt/pi05_rbench_jax_60000/params
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 export CUDA_VISIBLE_DEVICES=0
-python -m runtime "$body" pi05 prepare --smoke --output runs/pi-multi
+python -m infra "$body" pi05 prepare --smoke --output runs/pi-multi
 CUDA_VISIBLE_DEVICES=0,1,2,3 TF_FORCE_UNIFIED_MEMORY=1 XLA_PYTHON_CLIENT_MEM_FRACTION=1.30 \
-  python -m runtime "$body" pi05 train --smoke --smoke-gpus 4 --output runs/pi-multi
-python -m runtime "$body" pi05 export --smoke --output runs/pi-multi
+  python -m infra "$body" pi05 train --smoke --smoke-gpus 4 --output runs/pi-multi
+python -m infra "$body" pi05 export --smoke --output runs/pi-multi
 XLA_FLAGS="--xla_gpu_autotune_level=0 --xla_gpu_deterministic_ops=true" \
-  python -m runtime "$body" pi05 infer --smoke --output runs/pi-multi
+  python -m infra "$body" pi05 infer --smoke --output runs/pi-multi
 ```
 
 ### Gripper GR00T on two GPUs
 
-Use the [N1.7 base model](../panda_gripper/gr00t/README.md#training) and [Cosmos](../upstream/README.md#cosmos-backbone). The multi-GPU trainer uses DeepSpeed ZeRO-2. Expandable segments reduce fragmentation during the first AdamW step. To run dual ARX5, substitute `dual_arx5_gripper` for `panda_gripper`.
+Use the [N1.7 base model](../panda_gripper/gr00t/README.md#training) and [Cosmos](../upstream_deps/README.md#cosmos-backbone). The multi-GPU trainer uses DeepSpeed ZeRO-2. Expandable segments reduce fragmentation during the first AdamW step. To run dual ARX5, substitute `dual_arx5_gripper` for `panda_gripper`.
 
 ```bash
 export GR00T_MODEL=/models/GR00T-N1.7-3B
 export GR00T_COSMOS_ROOT=/models
 CUDA_VISIBLE_DEVICES=0,1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-  python -m runtime panda_gripper gr00t run --smoke --smoke-gpus 2 --output runs/gr00t-multi
+  python -m infra panda_gripper gr00t run --smoke --smoke-gpus 2 --output runs/gr00t-multi
 ```
 
 ## Stage verification checklist
