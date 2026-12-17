@@ -1,6 +1,6 @@
 # Preparing RUABench data
 
-Set `RUA_DATA` to a local [RLinf/RUABench](https://huggingface.co/datasets/RLinf/RUABench) snapshot, its `data/` directory or a single embodiment directory. The [selector](../rua_policy/dataset.py) collects directories matching these layouts. For snapshots fetched through this project, it also records the release revision and checksums.
+Set `RUA_DATA` to a local [RLinf/RUABench](https://huggingface.co/datasets/RLinf/RUABench) snapshot, its `data/` directory or a single embodiment directory. The [selector](../runtime/dataset.py) collects directories matching these layouts. For snapshots fetched through this project, it also records the release revision and checksums.
 
 | Embodiment | Directory under `data/` | State and action layout |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Set `RUA_DATA` to a local [RLinf/RUABench](https://huggingface.co/datasets/RLinf
 | [Dual ARX5 grippers](../dual_arx5_gripper/data.py) | `dual-arm-arx5/` | Left then right, each with 6 arm joints and full finger gap |
 | FR3 Sharpa | `single-arm-sharpa/` | See [Wave01 data and videos](../fr3_sharpa/README.md#recording-format) |
 
-Each episode lives in `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/`. Preserve the original digits, including leading zeros. During `prepare` or `run`, repeat `--task` to select tasks and use `--scene`, `--seed` and `--limit` to narrow the selection. The limit applies per task. Without any filters, `--smoke` uses the [exact reference episode](validation.md#reference-smoke-trajectories) fetched by `rua_policy.download --smoke`, even in a full snapshot. With filters, it takes the first matching episode per selected task unless you specify a different `--limit`. If you omit `--task` in smoke mode, the reference task still applies. A full run selects every local episode for the embodiment unless filtered.
+Each episode lives in `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/`. Preserve the original digits, including leading zeros. During `prepare` or `run`, repeat `--task` to select tasks and use `--scene`, `--seed` and `--limit` to narrow the selection. The limit applies per task. Without any filters, `--smoke` uses the [exact reference episode](validation.md#reference-smoke-trajectories) fetched by `runtime.download --smoke`, even in a full snapshot. With filters, it takes the first matching episode per selected task unless you specify a different `--limit`. If you omit `--task` in smoke mode, the reference task still applies. A full run selects every local episode for the embodiment unless filtered.
 
 ## Download only what you need
 
@@ -17,32 +17,32 @@ Each episode lives in `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<
 ```bash
 hf auth login
 export RUA_DATA=/datasets/RUABench
-python -m rua_policy.download panda_gripper --smoke --dry-run
-python -m rua_policy.download panda_gripper --smoke
+python -m runtime.download panda_gripper --smoke --dry-run
+python -m runtime.download panda_gripper --smoke
 ```
 
 The [pinned release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data) lists 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 trajectories. A smoke download selects one episode. For multiple tasks use `--task C-TR-01 --task W-U08` instead of `--smoke`. The tool writes a checksum manifest for the selected embodiment at the snapshot root. Keep that manifest with the files. A 403 response while signed in can mean the dataset author has not yet approved the account.
 
 ## Gripper conversion
 
-The three gripper models share a [CPU converter](../shared/gripper/data.py). Reuse an OpenPI environment with the [pinned LeRobot v2.1 writer](../third_party/sources.json), or create a separate environment from the repository root. This minimal environment installs the dataset writer dependencies only.
+The three gripper models share a [CPU converter](../shared/gripper/data.py). Reuse an OpenPI environment with the [pinned LeRobot v2.1 writer](../upstream/sources.json), or create a separate environment from the repository root. This minimal environment installs the dataset writer dependencies only.
 
 ```bash
-python -m rua_policy.sources lerobot
+python -m runtime.sources lerobot
 uv venv --python 3.12 .venv-data
 export RUA_DATA_PYTHON="$PWD/.venv-data/bin/python"
 uv pip install --python "$RUA_DATA_PYTHON" --torch-backend cpu torch==2.9.0 torchvision==0.24.0
 uv pip install --python "$RUA_DATA_PYTHON" datasets==3.6.0 pyarrow==20.0.0 numpy==1.26.4 \
   h5py==3.13.0 pillow==11.2.1 einops==0.8.1 huggingface-hub==0.32.3 draccus==0.10.0 \
   av==17.0.0 jsonlines packaging opencv-python-headless==4.11.0.86
-uv pip install --python "$RUA_DATA_PYTHON" --no-deps "${RUA_LEROBOT_ROOT:-third_party/lerobot}"
+uv pip install --python "$RUA_DATA_PYTHON" --no-deps "${RUA_LEROBOT_ROOT:-upstream/lerobot}"
 ```
 
 After downloading the Panda episode, check the conversion without installing OpenPI or loading a model.
 
 ```bash
 export RUA_DATA=/datasets/RUABench
-python -m rua_policy panda_gripper pi05 prepare --smoke --data-only --output runs/conversion
+python -m runtime panda_gripper pi05 prepare --smoke --data-only --output runs/conversion
 ```
 
 The converter reads synchronized RGB frames from `observations/images`, measured `observations/qpos`, absolute `action` targets and the recorded instruction in `trajectory.hdf5`. Keep the accompanying MP4 files for review and checksum verification. Each camera must contain one 640 × 480 RGB image per 20 Hz observation. The 200 Hz control trace is separate.

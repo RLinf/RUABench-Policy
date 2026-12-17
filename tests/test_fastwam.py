@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from panda_gripper.fastwam import infer as panda
-from rua_policy import artifacts
+from runtime import artifacts
 from shared.gripper import data, fastwam
 
 

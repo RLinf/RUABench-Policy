@@ -11,7 +11,7 @@ from .runner import STAGES, Run
 
 
 def parse(argv=None, *, target=None):
-    p = argparse.ArgumentParser(prog=f"python -m {target or 'rua_policy'}", description=__doc__)
+    p = argparse.ArgumentParser(prog=f"python -m {target or 'runtime'}", description=__doc__)
     stage = None
     if target:
         embodiment, model, stage = target.split(".")
@@ -129,7 +129,7 @@ def main(argv=None, *, target=None):
     try:
         Run(args).execute(args)
     except (ValueError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:
-        sys.exit(f"rua_policy: {exc}")
+        sys.exit(f"runtime: {exc}")
 
 
 if __name__ == "__main__":

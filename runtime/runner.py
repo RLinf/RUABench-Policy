@@ -58,7 +58,7 @@ class Run:
         cmd = [
             self.python(runtime),
             "-m",
-            "rua_policy.runner",
+            "runtime.runner",
             self.stage,
             "--recipe",
             self.recipe,

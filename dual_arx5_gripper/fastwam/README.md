@@ -27,8 +27,8 @@ export FASTWAM_BUNDLE=/models/fastwam
 export DIFFSYNTH_MODEL_BASE_PATH="$FASTWAM_BUNDLE/wan"
 hf download EDuoLong/fastwam --revision 4f0e891df9148f7aa07f4f83e9e71abf5f18c760 \
   --include 'wan/*' --include 'dual_arm/global_step_17500/*' --local-dir "$FASTWAM_BUNDLE"
-python -m rua_policy.download dual_arx5_gripper --smoke
-python -m rua_policy dual_arx5_gripper fastwam prepare --data-only --smoke --output runs/released
+python -m runtime.download dual_arx5_gripper --smoke
+python -m runtime dual_arx5_gripper fastwam prepare --data-only --smoke --output runs/released
 python -m dual_arx5_gripper.fastwam.infer --smoke --output runs/released \
   --checkpoint "$FASTWAM_BUNDLE/dual_arm/global_step_17500/fastwam_17500.pt"
 ```
@@ -42,8 +42,8 @@ Follow the [shared training setup and Wan download](../../panda_gripper/fastwam/
 ```bash
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5
 export FASTWAM_PREPROCESS_DEVICE=cpu
-python -m rua_policy.download dual_arx5_gripper --smoke
-python -m rua_policy dual_arx5_gripper fastwam run --smoke --smoke-gpus 6 --output runs/demo
+python -m runtime.download dual_arx5_gripper --smoke
+python -m runtime dual_arx5_gripper fastwam run --smoke --smoke-gpus 6 --output runs/demo
 ```
 
 The smoke profile converts `B-COFFEE-01`, prepares `dataset_stats.json`, `resolved-config.yaml`, `action_dit.pt`, and `text_cache/` across `cam_high`, `cam_left_wrist`, and `cam_right_wrist`, runs three FSDP2 optimizer updates, exports `fastwam_global_step_3.pt`, and verifies a finite **32 × 14** prediction with zero-tolerance DCP parity (`exported_weights_match_dcp: true` in `inference.json`).
