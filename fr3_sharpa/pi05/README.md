@@ -18,11 +18,11 @@
 
 ## Environment
 
-From the repository root, activate the [launcher](../../upstream/README.md#launcher-and-pinned-sources). Create a separate Python 3.12 environment from [DexHand's CUDA requirements](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/evaluation/pi05-requirements.txt). Keep the pinned RLinf Git checkout clean because the model checks its commit and tracked files at load time.
+From the repository root, activate the [launcher](../../upstream_deps/README.md#launcher-and-pinned-sources). Create a separate Python 3.12 environment from [DexHand's CUDA requirements](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/evaluation/pi05-requirements.txt). Keep the pinned RLinf Git checkout clean because the model checks its commit and tracked files at load time.
 
 ```bash
-python -m runtime.sources dexhand dexjoco wave_rlinf
-export RUA_DEXHAND_ROOT="${RUA_DEXHAND_ROOT:-$PWD/upstream/dexhand}"
+python -m infra.sources dexhand dexjoco wave_rlinf
+export RUA_DEXHAND_ROOT="${RUA_DEXHAND_ROOT:-$PWD/upstream_deps/dexhand}"
 uv venv --python 3.12 .venv-wave-pi05
 export RUA_DEXHAND_PYTHON="$PWD/.venv-wave-pi05/bin/python"
 uv pip install --python "$RUA_DEXHAND_PYTHON" --torch-backend cu128 \
@@ -43,8 +43,8 @@ hf download Nuoya/sft-ckpt "$name/contract.json" "$name/model.safetensors" \
   "$name/paligemma_tokenizer.model" --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --local-dir /models/sft-ckpt
 weights="/models/sft-ckpt/$name"
-python -m runtime fr3_sharpa pi05 prepare --smoke --output runs/published
-python -m runtime fr3_sharpa pi05 export --smoke --output runs/published --checkpoint "$weights"
+python -m infra fr3_sharpa pi05 prepare --smoke --output runs/published
+python -m infra fr3_sharpa pi05 export --smoke --output runs/published --checkpoint "$weights"
 python -m fr3_sharpa.pi05.infer --smoke --output runs/published
 ```
 
@@ -57,7 +57,7 @@ For a two-step [smoke run](../README.md#smoke-training-and-native-inference), wa
 ```bash
 export RUA_WAVE_PI05_BASE=/models/sft-ckpt/pi05-dexhand-8tasks-12k
 export RUA_WAVE_PI05_WARM_START=1
-python -m runtime fr3_sharpa pi05 run --smoke --output runs/demo
+python -m infra fr3_sharpa pi05 run --smoke --output runs/demo
 ```
 
 This initializes a new optimizer, records the starting checkpoint in `initialization.json` and is available only with `--smoke`.
@@ -68,11 +68,11 @@ For the [full schedule](../README.md#full-multi-node-schedule), start from `gs:/
 unset RUA_WAVE_PI05_WARM_START
 export RUA_WAVE_PI05_BASE=/models/pi05-base
 export DEXJOCO_TRAIN_WORKSPACE="$PWD/runs/pi05-conversion"
-export DEXJOCO_RLINF_SOURCE="${RUA_WAVE_RLINF_ROOT:-$PWD/upstream/wave_rlinf}"
+export DEXJOCO_RLINF_SOURCE="${RUA_WAVE_RLINF_ROOT:-$PWD/upstream_deps/wave_rlinf}"
 export DEXJOCO_PI05_MODEL_DIR="$RUA_WAVE_PI05_BASE"
 curl -fL https://storage.googleapis.com/big_vision/paligemma_tokenizer.model \
   -o "$RUA_WAVE_PI05_BASE/paligemma_tokenizer.model"
-"$RUA_DEXHAND_PYTHON" "${RUA_DEXJOCO_ROOT:-$PWD/upstream/dexjoco}/training/run.py" egopi convert_base
+"$RUA_DEXHAND_PYTHON" "${RUA_DEXJOCO_ROOT:-$PWD/upstream_deps/dexjoco}/training/run.py" egopi convert_base
 printf '%s  %s\n' "$(cat "$RUA_DEXHAND_ROOT/validation/base/weights.sha256")" \
   "$RUA_WAVE_PI05_BASE/pi05_base_rlinf.safetensors" | sha256sum --check
 ```

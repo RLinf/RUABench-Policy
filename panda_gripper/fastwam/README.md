@@ -20,12 +20,12 @@
 
 ## Environment for both grippers
 
-Start in the repository root with the [launcher](../../upstream/README.md) active and [the gripper converter](../../docs/data.md#gripper-conversion) configured. Set `RUA_DATA` to the dataset root. Pick one of the two setups below.
+Start in the repository root with the [launcher](../../upstream_deps/README.md) active and [the gripper converter](../../docs/data.md#gripper-conversion) configured. Set `RUA_DATA` to the dataset root. Pick one of the two setups below.
 
 **Published weights only.** The launcher imports FastWAM from the pinned checkout. This example uses PyTorch 2.7.1 with CUDA 12.6.
 
 ```bash
-python -m runtime.sources fastwam lerobot
+python -m infra.sources fastwam lerobot
 uv venv --python 3.11 .venv-fastwam
 export RUA_FASTWAM_PYTHON="$PWD/.venv-fastwam/bin/python"
 uv pip install --python "$RUA_FASTWAM_PYTHON" torch==2.7.1 torchvision==0.22.1 \
@@ -38,9 +38,9 @@ uv pip install --python "$RUA_FASTWAM_PYTHON" accelerate==1.12.0 av boto3 datase
 **Training and inference.** Use the RLinf fork with the [FSDP2 `bfloat16` gradient clipping fix](https://github.com/Iron-Wph/RLinf_v0.4/blob/3978e47047a69722c1b5091c84578c8746a801b8/rlinf/hybrid_engines/fsdp/utils.py#L786-L797). Set `FASTWAM_PATH` during installation to reuse the pinned FastWAM tree.
 
 ```bash
-python -m runtime.sources fastwam rlinf lerobot
-export RUA_RLINF_ROOT="${RUA_RLINF_ROOT:-$PWD/upstream/rlinf}"
-export RUA_FASTWAM_ROOT="${RUA_FASTWAM_ROOT:-$PWD/upstream/fastwam}"
+python -m infra.sources fastwam rlinf lerobot
+export RUA_RLINF_ROOT="${RUA_RLINF_ROOT:-$PWD/upstream_deps/rlinf}"
+export RUA_FASTWAM_ROOT="${RUA_FASTWAM_ROOT:-$PWD/upstream_deps/fastwam}"
 (cd "$RUA_RLINF_ROOT" && FASTWAM_PATH="$RUA_FASTWAM_ROOT" bash requirements/install.sh embodied --model fastwam)
 export RUA_RLINF_PYTHON="$RUA_RLINF_ROOT/.venv/bin/python"
 export RUA_FASTWAM_PYTHON="$RUA_RLINF_PYTHON"
@@ -55,7 +55,7 @@ The [Wan base files](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/tree/921dbaf3f
 
 ## Inference with published weights
 
-Request access to [`EDuoLong/fastwam`](https://huggingface.co/EDuoLong/fastwam/tree/4f0e891df9148f7aa07f4f83e9e71abf5f18c760) and sign in with `hf auth login`. Set `RUA_DATA`, `RUA_DATA_PYTHON`, and `RUA_FASTWAM_PYTHON` as in [environment setup](../../upstream/README.md). The released Panda checkpoint uses `resolved-fastwam.yaml`. Local training writes `resolved-config.yaml`. Keep each file beside its checkpoint. The release lacks the exact `C-TR-01` prompt, so download the Wan UMT5 encoder and tokenizer to encode it once.
+Request access to [`EDuoLong/fastwam`](https://huggingface.co/EDuoLong/fastwam/tree/4f0e891df9148f7aa07f4f83e9e71abf5f18c760) and sign in with `hf auth login`. Set `RUA_DATA`, `RUA_DATA_PYTHON`, and `RUA_FASTWAM_PYTHON` as in [environment setup](../../upstream_deps/README.md). The released Panda checkpoint uses `resolved-fastwam.yaml`. Local training writes `resolved-config.yaml`. Keep each file beside its checkpoint. The release lacks the exact `C-TR-01` prompt, so download the Wan UMT5 encoder and tokenizer to encode it once.
 
 ```bash
 export FASTWAM_BUNDLE=/models/fastwam
@@ -65,8 +65,8 @@ hf download EDuoLong/fastwam --revision 4f0e891df9148f7aa07f4f83e9e71abf5f18c760
 hf download Wan-AI/Wan2.2-TI2V-5B --revision 921dbaf3f1674a56f47e83fb80a34bac8a8f203e \
   --include 'models_t5_umt5-xxl-enc-bf16.pth' --include 'google/umt5-xxl/*' \
   --local-dir "$DIFFSYNTH_MODEL_BASE_PATH/Wan-AI/Wan2.2-TI2V-5B"
-python -m runtime.download panda_gripper --smoke
-python -m runtime panda_gripper fastwam prepare --data-only --smoke --output runs/released
+python -m infra.download panda_gripper --smoke
+python -m infra panda_gripper fastwam prepare --data-only --smoke --output runs/released
 python -m panda_gripper.fastwam.infer --smoke --output runs/released \
   --checkpoint "$FASTWAM_BUNDLE/single_arm/global_step_65877/fastwam_65877.pt"
 ```
@@ -84,8 +84,8 @@ Set `CUDA_VISIBLE_DEVICES` to the physical GPU IDs on one node and `--smoke-gpus
 ```bash
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5
 export FASTWAM_PREPROCESS_DEVICE=cpu
-python -m runtime.download panda_gripper --smoke
-python -m runtime panda_gripper fastwam run --smoke --smoke-gpus 6 --output runs/demo
+python -m infra.download panda_gripper --smoke
+python -m infra panda_gripper fastwam run --smoke --smoke-gpus 6 --output runs/demo
 ```
 
 Run each stage below in order for step-by-step execution. Keep `--smoke-gpus` only for `train`. Results appear under `runs/demo/smoke/panda_gripper/fastwam/`.

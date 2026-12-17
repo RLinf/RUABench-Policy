@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from runtime import artifacts
+from infra import artifacts
 from shared.gripper import data as gripper_data
 
 

@@ -24,16 +24,16 @@ test = [
 ]
 
 [project.scripts]
-rua-policy = "runtime.__main__:main"
-rua-policy-download = "runtime.download:main"
-rua-policy-sources = "runtime.sources:main"
+rua-policy = "infra.__main__:main"
+rua-policy-download = "infra.download:main"
+rua-policy-sources = "infra.sources:main"
 
 [tool.setuptools]
 include-package-data = false
 
 [tool.setuptools.packages.find]
 include = [
-    "runtime", "shared", "shared.gripper", "upstream",
+    "infra", "shared", "shared.gripper", "upstream_deps",
     "panda_gripper", "panda_gripper.*",
     "dual_arx5_gripper", "dual_arx5_gripper.*",
     "fr3_sharpa", "fr3_sharpa.*",
@@ -42,12 +42,12 @@ exclude = ["*.__pycache__"]
 
 [tool.setuptools.package-data]
 "*" = ["recipe.json"]
-upstream = ["sources.json"]
+upstream_deps = ["sources.json"]
 
 [tool.ruff]
 line-length = 110
 target-version = "py311"
-extend-exclude = ["upstream", "runs"]
+extend-exclude = ["upstream_deps", "runs"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "C4"]

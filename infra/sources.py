@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = ROOT / "upstream"
+UPSTREAM = ROOT / "upstream_deps"
 LOCK = json.loads((UPSTREAM / "sources.json").read_text())
 
 
@@ -34,7 +34,7 @@ def verify(name, fetch=False):
                 subprocess.run(["git", *args], cwd=tmp, check=True)
             Path(tmp).rename(path)
     if not (path / ".git").exists():
-        raise ValueError(f"Missing {name} checkout at {path}. Run python -m runtime.sources {name}")
+        raise ValueError(f"Missing {name} checkout at {path}. Run python -m infra.sources {name}")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=path, text=True).strip()
     if head != revision:
         raise ValueError(f"{name} at {path} is {head}, expected {revision}")
@@ -44,7 +44,7 @@ def verify(name, fetch=False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python -m runtime.sources", description=__doc__)
+    parser = argparse.ArgumentParser(prog="python -m infra.sources", description=__doc__)
     parser.add_argument("--check", action="store_true", help="Never download")
     parser.add_argument("sources", nargs="+", choices=sorted(LOCK))
     args = parser.parse_args(argv)
@@ -52,7 +52,7 @@ def main(argv=None):
         for name in args.sources:
             print(name, LOCK[name][1], verify(name, fetch=not args.check))
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
-        parser.exit(1, f"runtime.sources: {exc}\n")
+        parser.exit(1, f"infra.sources: {exc}\n")
 
 
 if __name__ == "__main__":

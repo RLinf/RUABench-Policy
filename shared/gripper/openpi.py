@@ -7,7 +7,7 @@ import runpy
 import time
 from dataclasses import replace
 
-from runtime import artifacts, sources
+from infra import artifacts, sources
 from shared.gripper import data as gripper_data
 
 RANK_ENV = "OPENPI_JAX_PROCESS_ID"

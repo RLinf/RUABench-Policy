@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from runtime import artifacts
+from infra import artifacts
 from shared.gripper import data, gr00t, openpi
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -11,7 +11,7 @@ from contextlib import chdir, contextmanager
 from pathlib import Path
 from typing import NamedTuple
 
-from runtime import artifacts, sources
+from infra import artifacts, sources
 
 from . import data
 

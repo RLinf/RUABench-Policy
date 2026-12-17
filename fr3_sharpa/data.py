@@ -110,7 +110,7 @@ def camera(path, frames):
 
 
 def selection(job):
-    from runtime.artifacts import identity
+    from infra.artifacts import identity
 
     return {**identity(job), "selection_sha256": hashlib.sha256(job.episodes.read_bytes()).hexdigest()}
 
@@ -118,7 +118,7 @@ def selection(job):
 @contextmanager
 def staging(job, *, cache_joints=False):
     """Publish a selection only after the model's own preparation and checks succeed."""
-    from runtime.artifacts import write_json
+    from infra.artifacts import write_json
 
     selected = selection(job)
     dest = job.work / "data"
@@ -136,7 +136,7 @@ def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, *, cache_joi
     """Stage only selected episodes. Preserve absolute references to both videos and HDF5."""
     import numpy as np
 
-    from runtime.dataset import selected_episodes
+    from infra.dataset import selected_episodes
 
     joints = json.loads((dexhand / "rbench_cuda/joints.json").read_text())
     if len(set(joints)) != 29 or len(joints) != 29:

@@ -54,7 +54,7 @@ def fetch(root, body, include):
 
 
 def main():
-    p = argparse.ArgumentParser(prog="python -m runtime.download", description=__doc__)
+    p = argparse.ArgumentParser(prog="python -m infra.download", description=__doc__)
     p.add_argument("embodiment", choices=FOLDERS)
     p.add_argument("--data", type=Path, default=os.getenv("RUA_DATA"), help="snapshot destination")
     group = p.add_mutually_exclusive_group(required=True)
