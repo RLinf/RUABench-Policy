@@ -44,8 +44,8 @@
     ],
     "action_horizon": 50,
     "execute_steps": 50,
-    "action_representation": "relative_arm_delta_rad_plus_abs_gap_m",
-    "normalization": "mean_std_q01_q99",
+    "action_representation": "absolute_joint_rad_plus_abs_gap_m",
+    "normalization": "quantile_q01_q99",
     "ruabench_policy": "pi05",
     "ruabench_contract": "panda_8dof.yaml",
     "default_port": 8780

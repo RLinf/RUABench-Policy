@@ -14,7 +14,7 @@ Gripper policies return the full chunk for execution. The Wave01 controller exec
 
 ## Preview a recipe
 
-Run commands from the repository root with Python 3.11 or newer (`python -m rua_policy`, or `rua-policy` after `uv pip install -e .`). Preview the four stages without downloading weights or using a GPU.
+Run commands from the repository root with Python 3.11 or newer. The preview prints stage commands without checking your environment, downloading weights or using a GPU.
 
 ```bash
 python -m rua_policy panda_gripper pi05 run --smoke --dry-run
@@ -22,7 +22,9 @@ python -m rua_policy panda_gripper pi05 run --smoke --dry-run
 
 ## Run a released policy
 
-Follow the [environment setup](third_party/README.md) for your model, including the [CPU converter](data/README.md#gripper-conversion) for Panda or dual ARX5. Request [dataset access](https://huggingface.co/datasets/RLinf/RUABench) and run `hf auth login` on the download host. Keep raw data and weights outside the checkout.
+1. Install the [launcher and pinned model environment](third_party/README.md) for the cell you chose above. For Panda and dual ARX5 also install the [CPU converter](data/README.md#gripper-conversion). Keep the launcher active and set the interpreter paths in the same shell.
+2. Request [dataset access](https://huggingface.co/datasets/RLinf/RUABench) and any gated weights listed on the model page. Run `hf auth login` on the download host.
+3. Follow the model page for its checkpoint and commands. Use writable data and model directories outside the checkout. The examples use `/datasets` and `/models`.
 
 The following example uses [Panda π0.5](panda_gripper/pi05/) and its [released checkpoint](https://huggingface.co/Nuoya/sft-ckpt/tree/971465930aed4f34c71ffd139f3cb6fa49ff2f73/pi05_rbench_jax_60000). Adjust the paths for your machine.
 
@@ -31,10 +33,15 @@ export RUA_DATA=/datasets/RUABench
 export CUDA_VISIBLE_DEVICES=0
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 python -m rua_policy.download panda_gripper --smoke
+hf download Nuoya/sft-ckpt --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
+  --include 'pi05_rbench_jax_60000/*' --local-dir /models/sft-ckpt
 python -m rua_policy panda_gripper pi05 prepare --data-only --smoke --output runs/released
-python -m rua_policy panda_gripper pi05 infer --smoke --output runs/released \
+XLA_FLAGS="--xla_gpu_autotune_level=0 --xla_gpu_deterministic_ops=true" \
+  python -m rua_policy panda_gripper pi05 infer --smoke --output runs/released \
   --checkpoint /models/sft-ckpt/pi05_rbench_jax_60000
 ```
+
+The optional [XLA settings](docs/validation.md#comparing-predictions-across-processes) apply only to this prediction.
 
 Open `runs/released/smoke/panda_gripper/pi05/inference.json` to inspect the recorded instruction, checkpoint path and 50 × 8 action array. This verifies a prediction on one recorded observation. Task success requires a separate rollout in [RUABench](https://github.com/RLinf/RUABench).
 
@@ -47,30 +54,34 @@ Open `runs/released/smoke/panda_gripper/pi05/inference.json` to inspect the reco
 
 ## Fine-tune and run inference
 
-Use a fresh output directory for training. With the environment and Panda episode from the example above, set the training initialization path and run all four stages.
+Use a fresh output directory for each `run`. This example starts a new optimizer from the released Panda weights downloaded above. For the original training initialization, point `RBENCH_PI05_BASE_PARAMS` to the [π0.5 base parameters](panda_gripper/pi05/).
+
+**Plan GPU memory separately for training.** A smoke run reduces the batch and number of updates. It still loads the model, gradients and optimizer state. A single 24 GB card can run the released policies but cannot fit all of the training recipes. For smaller cards, see the [multi-GPU examples](docs/validation.md#multi-gpu-smoke-training) using `--smoke-gpus N` on one host.
 
 ```bash
-export RBENCH_PI05_BASE_PARAMS=/models/pi05_base/params
-python -m rua_policy panda_gripper pi05 run --smoke --output runs/demo
+export RBENCH_PI05_BASE_PARAMS=/models/sft-ckpt/pi05_rbench_jax_60000/params
+python -m rua_policy panda_gripper pi05 run --smoke --output runs/panda-finetune
 ```
 
-`run` prepares the selected data, trains the model, exports or indexes its checkpoint, and reloads it in a separate process for inference. Use `--smoke` for a short training check. To train on more data, use `python -m rua_policy.download <embodiment> --task <ID>` and follow the multi-node instructions for your model.
+`run` prepares the selected data, trains the model, exports or indexes its checkpoint, and reloads it in a separate process for inference. To train on more data, use `python -m rua_policy.download <embodiment> --task <ID>` and follow the multi-node instructions for your model.
 
 ## Run individual stages
 
-Keep the embodiment, model, `--output`, and `--smoke` flag consistent across stages. Data filtering flags (`--task`, `--scene`, `--seed`, `--limit`) apply to `prepare` or `run`. The selected episodes are saved in `episodes.jsonl` and the setup in `input.json`. For example, after [setting up dual ARX5 FastWAM](dual_arx5_gripper/fastwam/), run the stages separately.
+Keep the embodiment, model, `--output`, and `--smoke` flag consistent across stages. Data filtering flags (`--task`, `--scene`, `--seed`, `--limit`) apply to `prepare` or `run`. The selected episodes are saved in `episodes.jsonl` and the setup in `input.json`. The [dual ARX5 FastWAM](dual_arx5_gripper/fastwam/) example builds the ActionDiT backbone on CPU, trains on six GPUs and runs inference on one. Substitute your allocated GPU IDs.
 
 ```bash
 python -m rua_policy.download dual_arx5_gripper --smoke
-python -m rua_policy dual_arx5_gripper fastwam prepare --smoke --output runs/coffee
-python -m rua_policy dual_arx5_gripper fastwam train   --smoke --output runs/coffee
+CUDA_VISIBLE_DEVICES=0 FASTWAM_PREPROCESS_DEVICE=cpu \
+  python -m rua_policy dual_arx5_gripper fastwam prepare --smoke --output runs/coffee
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5 \
+  python -m rua_policy dual_arx5_gripper fastwam train --smoke --smoke-gpus 6 --output runs/coffee
 python -m rua_policy dual_arx5_gripper fastwam export  --smoke --output runs/coffee
-python -m rua_policy dual_arx5_gripper fastwam infer   --smoke --output runs/coffee
+CUDA_VISIBLE_DEVICES=0 python -m rua_policy dual_arx5_gripper fastwam infer --smoke --output runs/coffee
 ```
 
 Use `--lerobot-dir /path/to/cache` to share a conversion across models for one gripper embodiment. Keep a separate cache per embodiment and data selection. On shared storage, finish one conversion before launching other jobs against that cache.
 
-For full training, omit `--smoke` and run `prepare` once. Launch `train` across the hosts specified in the model guide, then run `export` and `infer` on one host. Choose a representative dataset because training preparation computes normalization statistics from the selected episodes.
+For full training, omit `--smoke` and run `prepare` once. Follow the model guide to launch `train` (one process per host for OpenPI and GR00T, one Ray driver for FastWAM), then run `export` and `infer` on one host. Choose a representative dataset because training preparation computes normalization statistics from the selected episodes.
 
 ## Environment variables overview
 
@@ -87,6 +98,7 @@ For full training, omit `--smoke` and run `prepare` once. Launch `train` across 
 | | `GR00T_COSMOS_ROOT` | Parent directory containing `nvidia/Cosmos-Reason2-2B/` for offline runs |
 | **Gripper FastWAM** | `RUA_RLINF_PYTHON` / `RUA_FASTWAM_PYTHON` | Shared RLinf FSDP2 + FastWAM interpreter |
 | | `DIFFSYNTH_MODEL_BASE_PATH` | Parent directory containing `Wan-AI/Wan2.2-TI2V-5B/` |
+| | `FASTWAM_PREPROCESS_DEVICE` | Optional device for training data preparation (use `cpu` when GPU memory is limited) |
 | | `FASTWAM_INFERENCE_SEED` | Diffusion noise seed for `infer` (defaults to `42`) |
 | **Wave01 π0.5** | `RUA_DEXHAND_PYTHON` | DexHand + RLinf PyTorch interpreter |
 | | `RUA_WAVE_PI05_BASE` | Directory holding `pi05_base_rlinf.safetensors` (or warm-start SFT weights) and `paligemma_tokenizer.model` |

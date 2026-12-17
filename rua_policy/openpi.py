@@ -16,24 +16,24 @@ def run(ctx):
 
 def configure(job, base):
     """Use the exact same tasks, transforms and asset ID for stats and training."""
-    profile = job.cfg["smoke" if job.smoke else "train"].copy()
-    if not job.smoke:
-        # The JAX launcher supplies the host topology. Optimizer and schedule
-        # fields live in nested dataclasses in the pinned OpenPI trainer.
-        profile.pop("nodes")
-        profile.pop("gpus_per_node")
-        profile["lr_schedule"] = replace(
-            base.lr_schedule,
-            warmup_steps=profile.pop("warmup_steps"),
-            peak_lr=profile.pop("peak_lr"),
-            decay_steps=profile.pop("decay_steps"),
-            decay_lr=profile.pop("min_lr"),
-        )
-        profile["optimizer"] = replace(
-            base.optimizer,
-            weight_decay=profile.pop("weight_decay"),
-            clip_gradient_norm=profile.pop("clip_grad"),
-        )
+    profile = job.cfg["train"].copy()
+    if job.smoke:
+        profile.update(job.cfg["smoke"])
+    # Host topology belongs to the distributed launcher, not TrainConfig.
+    profile.pop("nodes")
+    profile.pop("gpus_per_node")
+    profile["lr_schedule"] = replace(
+        base.lr_schedule,
+        warmup_steps=profile.pop("warmup_steps"),
+        peak_lr=profile.pop("peak_lr"),
+        decay_steps=profile.pop("decay_steps"),
+        decay_lr=profile.pop("min_lr"),
+    )
+    profile["optimizer"] = replace(
+        base.optimizer,
+        weight_decay=profile.pop("weight_decay"),
+        clip_gradient_norm=profile.pop("clip_grad"),
+    )
     asset_id = base.data.assets.asset_id or base.data.repo_id
     if asset_id != job.cfg["asset_id"] or base.model.action_horizon != job.cfg["horizon"]:
         raise ValueError("OpenPI upstream recipe and recipe.json disagree")
@@ -70,13 +70,34 @@ def prepare(job, config):
     shared.write_json(job.work / "prepared.json", selected)
 
 
+def training_rank(job):
+    """Validate the launch before the trainer initializes JAX on all hosts."""
+    profile = job.cfg["smoke" if job.smoke else "train"]
+    nodes = profile.get("nodes", 1)
+    devices = profile.get("gpus_per_node", 1)
+    if nodes == 1 and os.getenv("OPENPI_JAX_COORDINATOR"):
+        raise ValueError("Unset OPENPI_JAX_COORDINATOR for single-host OpenPI training")
+    if nodes > 1 and not os.getenv("OPENPI_JAX_COORDINATOR"):
+        raise ValueError("Set OPENPI_JAX_COORDINATOR=host:port for multi-host OpenPI training")
+    if int(os.getenv("OPENPI_JAX_PROCESS_COUNT", "1")) != nodes:
+        raise ValueError(f"Expected OPENPI_JAX_PROCESS_COUNT={nodes} for this recipe")
+    rank = int(os.getenv("OPENPI_JAX_PROCESS_ID", "0" if nodes == 1 else "-1"))
+    if not 0 <= rank < nodes:
+        raise ValueError(f"Set OPENPI_JAX_PROCESS_ID to a rank between 0 and {nodes - 1}")
+    visible = os.getenv("CUDA_VISIBLE_DEVICES")
+    if visible is not None and len([d for d in visible.split(",") if d.strip()]) != devices:
+        raise ValueError(f"Expected {devices} visible GPUs per host. Check CUDA_VISIBLE_DEVICES.")
+    return rank
+
+
 def train(job, config):
+    rank = training_rank(job)
     selected = shared.manifest(job, list(shared.episodes(job)))
     if selected != json.loads((job.work / "prepared.json").read_text()):
         raise ValueError("Selected data changed. Run prepare again in a fresh work directory.")
     logging.basicConfig(level=logging.INFO)
     runpy.run_path(str(job.repo / "scripts/train.py"))["main"](config)
-    if int(os.environ.get("OPENPI_JAX_PROCESS_ID", "0")) == 0:
+    if rank == 0:
         # This trainer indexes saves by the zero-based loop index, not optimizer_step.
         path = config.checkpoint_dir / str(config.num_train_steps - 1)
         shared.trained(job, path, config.num_train_steps)
@@ -135,8 +156,10 @@ def main(job):
                 if value.shape != (job.cfg["action_dim"],) or not np.isfinite(value).all():
                     raise ValueError(f"Invalid OpenPI {group} {key} in {stats}")
         weights = [p for p in params.rglob("*") if p.is_file()]
-        if not weights:
-            raise ValueError(f"No OpenPI parameters at {params}")
+        required = [params / "_METADATA", params / "manifest.ocdbt"]
+        shards = [p for p in weights if p.parent.name == "d"]
+        if not shards or any(not p.is_file() or not p.stat().st_size for p in [*required, *shards]):
+            raise ValueError(f"Incomplete Orbax parameter directory at {params}")
         return shared.export(job, path, [stats, *weights])
 
     return infer(job, path)

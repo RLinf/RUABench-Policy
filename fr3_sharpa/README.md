@@ -11,9 +11,7 @@ Single-arm Franka Research 3 (7 arm joints) paired with a 22-DoF Sharpa Wave01 d
 
 ## Setup
 
-Follow the [environment setup](../third_party/README.md) to fetch the pinned `dexhand`, `dexjoco`, `wave_rlinf`, or `wave_gr00t` repositories and read the [Wave01 recording contract](../data/fr3_sharpa/README.md). Keep the two model virtual environments separate; each requires `h5py`, `numpy`, OpenCV, and Pillow for data staging and native inference.
-
-Configure the [Wave01 π0.5 environment](pi05/README.md) or [Wave01 GR00T N1.7 environment](gr00t/README.md) before running. Download the 401-frame `W-U08` recording from the repository root.
+Activate the [launcher](../third_party/README.md#launcher-and-pinned-sources) from the repository root. Set up one model environment using the [π0.5](pi05/README.md#environment) or [GR00T](gr00t/README.md#environment) commands. Follow the [dataset access instructions](../data/README.md#download-only-what-you-need) to download the 401-frame `W-U08` recording.
 
 ```bash
 export RUA_DATA=/datasets/RUABench
@@ -22,13 +20,20 @@ python -m rua_policy.download fr3_sharpa --smoke
 
 ## Inference from a published checkpoint
 
-Follow the [π0.5 12k](pi05/README.md#published-checkpoint) or [GR00T 42k](gr00t/README.md#published-checkpoint) commands. They run `prepare`, `export` and `infer` without training. `export` combines the published weights with the pinned inference code and creates a local SDK. Keep the source directories accessible because the SDK uses symlinks.
+Request access to [Nuoya/sft-ckpt](https://huggingface.co/Nuoya/sft-ckpt) separately from the dataset, then follow the [π0.5 12k](pi05/README.md#published-checkpoint) or [GR00T 42k](gr00t/README.md#published-checkpoint) commands. They run `prepare`, `export` and `infer` without training. `export` combines the published weights with the pinned inference code and creates a local SDK. Keep the source directories accessible because the SDK uses symlinks.
 
 The prediction in `inference.json` contains all 25 steps in checkpoint joint order. The first observation uses the recording's episode seed, also saved as `inference_seed`. RUABench's evaluation client reorders the joints, applies the hand limits and executes the first 8 steps.
 
+The camera names, control rate, action layout and inference settings in `recipe.json` describe the pinned adapters and released checkpoints. Change training settings under `train` or `smoke` before `prepare`. The SDK reads its inference settings from the model contract or processor.
+
 ## Smoke training and native inference
 
-Set the model's training environment variables first. Replace `pi05` with `gr00t` for GR00T and use a fresh output directory for each run.
+A smoke run still fine-tunes every parameter. A single 24 GB RTX 4090 ran inference for both released checkpoints. For training, choose a configuration that fits the model.
+
+- [GR00T](gr00t/README.md#training) completed two updates on six RTX 4090s with `--smoke-gpus 6`. The upstream trainer uses DeepSpeed ZeRO-2 on multiple GPUs. The default single-GPU run ran out of memory during backpropagation on this card.
+- [π0.5](pi05/README.md#training) needs more memory per GPU. Its trainer shards the optimizer and keeps a copy of the FP32 parameters and gradients on every GPU. These alone require about 25 GiB, so adding more 24 GB cards cannot fit this recipe.
+
+On a larger-memory GPU, set the π0.5 training variables and choose a fresh output directory.
 
 ```bash
 python -m rua_policy fr3_sharpa pi05 run --smoke --output runs/demo
@@ -45,6 +50,36 @@ For step-by-step execution, replace `run` with an individual stage.
 
 ## Full multi-node schedule
 
-Omit `--smoke` and run `prepare` once on shared storage. Launch `train` on every node pointing to the same `--output` directory. Default cluster settings use 4 nodes × 8 GPUs with global batch 512 (`NNODES`, `NODE_RANK`, `MASTER_ADDR`, `MASTER_PORT`, `RUA_WAVE_GPUS_PER_NODE`). Full π0.5 training requires at least 2 GPUs in total, with global batch divisible by `world_size × RUA_WAVE_MICROBATCH` (default `16`).
+Set the model's base weights as described in [π0.5 training](pi05/README.md#training) or [GR00T training](gr00t/README.md#training). Use the same absolute paths on all nodes. On one host, fetch the eight tasks and run `prepare` once. The full selection should contain 864 episodes. Check the counts in `prepared.json` before allocating GPUs.
 
-After training completes, run `export` and `infer` once. By default `export` packages the final step recorded in `trained.json`; pass `--checkpoint /path/to/training/checkpoint_012000` to `export` to package a specific step (such as the 12,000-step π0.5 snapshot), then hand off the exported `sdk/<name>` directory to [`RLinf/RUABench`](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) (`pi05-wave01` or `gr00t-wave01`) for Isaac Sim evaluation.
+```bash
+export model=pi05  # or gr00t
+export output=/shared/runs/wave01
+python -m rua_policy.download fr3_sharpa \
+  --task BOOK-EXTRACT-01 --task COLD-RETRIEVE-01 --task CUP-SEARCH-01 --task D-LEAK-02 \
+  --task W-U02 --task W-U08 --task W-U15 --task WORD-ASSEMBLY-01
+python -m rua_policy fr3_sharpa "$model" prepare --output "$output"
+cat "$output/full/fr3_sharpa/$model/prepared.json"
+```
+
+Launch `train` once on **each** host with the same model, output, base model environment and rendezvous address. Replace `node0` with the address of the first host and assign a different `NODE_RANK` from 0 to 3 on each host. Expose all eight allocated GPUs on each node.
+
+```bash
+export model=pi05 output=/shared/runs/wave01
+export NNODES=4 RUA_WAVE_GPUS_PER_NODE=8
+export NODE_RANK=0 MASTER_ADDR=node0 MASTER_PORT=29500
+export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+python -m rua_policy fr3_sharpa "$model" train --output "$output"
+```
+
+The global batch (512) must be divisible by the total GPU count. Full π0.5 training needs at least two GPUs and a global batch divisible by `world_size × RUA_WAVE_MICROBATCH` (default microbatch 16). Use `train.<NODE_RANK>.log` to inspect each node.
+
+After all hosts finish, run `export` and `infer` once on a single host.
+
+```bash
+export CUDA_VISIBLE_DEVICES=0
+python -m rua_policy fr3_sharpa "$model" export --output "$output"
+python -m rua_policy fr3_sharpa "$model" infer --output "$output"
+```
+
+By default, `export` packages the final step in `trained.json`. To use the 12,000-step π0.5 snapshot, add `--checkpoint "$output/full/fr3_sharpa/pi05/training/checkpoint_012000"` to the export command. Pass the SDK path recorded in `export.json` to [RUABench](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) (`pi05-wave01` or `gr00t-wave01`) for Isaac Sim evaluation.

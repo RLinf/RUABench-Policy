@@ -9,7 +9,7 @@ description = "Embodiment-first VLA and WAM training and inference recipes for R
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "huggingface-hub>=0.25",
+    "huggingface-hub>=1.0",
 ]
 
 [project.optional-dependencies]

@@ -25,7 +25,7 @@ def run(ctx):
         "rua_policy.wave01",
         ctx.stage,
         "--recipe",
-        ctx.recipe / "recipe.json",
+        ctx.recipe,
         "--work",
         ctx.work,
     ]
@@ -134,13 +134,12 @@ def link(source, dest):
 
 
 def _pi_tokenizer(source):
-    if not os.environ.get("RUA_WAVE_PI05_BASE") and source is not None:
-        for candidate in (
-            source / "paligemma_tokenizer.model",
-            source / "validation/base/paligemma_tokenizer.model",
-        ):
-            if candidate.is_file():
-                return candidate
+    for candidate in (
+        source / "paligemma_tokenizer.model",
+        source / "validation/base/paligemma_tokenizer.model",
+    ):
+        if candidate.is_file():
+            return candidate
     return required("RUA_WAVE_PI05_BASE") / "paligemma_tokenizer.model"
 
 
@@ -191,24 +190,24 @@ def train(job):
 
 
 def _launch_train(job, root):
-    cfg = job.cfg
-    train_cfg = cfg["train"]
-    smoke_cfg = cfg["smoke"]
-    nodes = int(os.getenv("NNODES", str(smoke_cfg["nodes"] if job.smoke else train_cfg["nodes"])))
+    train_cfg = job.cfg["train"]
+    profile = job.cfg["smoke"] if job.smoke else train_cfg
+    nodes = int(os.getenv("NNODES", profile["nodes"]))
+    local = int(os.getenv("RUA_WAVE_GPUS_PER_NODE", profile["gpus_per_node"]))
+    if nodes > 1:
+        missing = [key for key in ("NODE_RANK", "MASTER_ADDR", "MASTER_PORT") if not os.getenv(key)]
+        if missing:
+            raise ValueError(f"Set {', '.join(missing)} for multi-node Wave01 training")
     rank = int(os.getenv("NODE_RANK", "0"))
-    local = int(
-        os.getenv(
-            "RUA_WAVE_GPUS_PER_NODE",
-            str(smoke_cfg["gpus_per_node"] if job.smoke else train_cfg["gpus_per_node"]),
-        )
-    )
     world = local * nodes
-    stop = smoke_cfg["steps"] if job.smoke else train_cfg.get("stop_after", train_cfg["training_steps"])
-    batch = world if job.smoke else train_cfg["global_batch"]
+    batch = profile["global_batch"]
+    stop = profile["steps"] if job.smoke else train_cfg.get("stop_after", train_cfg["training_steps"])
     interval = stop if job.smoke else train_cfg["save_every"]
     start = stop if job.smoke else train_cfg["save_from"]
-    if not (local > 0 and 0 <= rank < nodes and batch % world == 0):
-        raise ValueError("Invalid node rank or GPU allocation for the configured global batch")
+    if local < 1 or not 0 <= rank < nodes:
+        raise ValueError("Expected positive GPU count and 0 <= NODE_RANK < NNODES")
+    if batch < 1 or batch % world:
+        raise ValueError(f"global_batch={batch} must be positive and divisible by {world} GPUs")
     launch = ["-m", "torch.distributed.run", "--max-restarts=0", f"--nproc-per-node={local}"]
     if nodes > 1:
         launch += [
@@ -223,12 +222,16 @@ def _launch_train(job, root):
     if job.pi:
         if world < 2 and not job.smoke:
             raise ValueError("Full Wave01 pi05 training requires at least two GPUs")
-        pi_sdk(job, root, training=True)
         micro = (
-            smoke_cfg["microbatch"]
+            profile["microbatch"]
             if job.smoke
-            else int(os.getenv("RUA_WAVE_MICROBATCH", str(train_cfg["microbatch"])))
+            else int(os.getenv("RUA_WAVE_MICROBATCH", profile["microbatch"]))
         )
+        if micro < 1 or batch % (world * micro):
+            raise ValueError("Wave01 pi05 global_batch must be divisible by GPU count × microbatch")
+        if world == 1 and batch != micro:
+            raise ValueError("Single-GPU pi05 diagnostic training requires global_batch == microbatch")
+        pi_sdk(job, root, training=True)
         args = [
             root / "rbench_cuda/train.py",
             "--data",
@@ -260,7 +263,8 @@ def _launch_train(job, root):
             args.append("--probe-masked-view")
         checkpoint = target / f"checkpoint_{stop:06d}"
     else:
-        link(required("RUA_WAVE_COSMOS"), root / "nvidia/Cosmos-Reason2-2B")
+        base = required("RUA_WAVE_GR00T_BASE")
+        link_cosmos(base, root)
         args = [
             job.dex / "gr00t_book/stop_after.py",
             "--stop-after",
@@ -269,7 +273,7 @@ def _launch_train(job, root):
             start,
             *train_cfg["train_options"],
             "--base-model-path",
-            required("RUA_WAVE_GR00T_BASE"),
+            base,
             "--dataset-path",
             job.data / "lerobot",
             "--embodiment-tag",
@@ -285,7 +289,7 @@ def _launch_train(job, root):
             "--learning-rate",
             train_cfg["learning_rate"],
             "--dataloader-num-workers",
-            smoke_cfg["num_workers"] if job.smoke else train_cfg["num_workers"],
+            profile["num_workers"],
             "--save-steps",
             interval,
             "--output-dir",
@@ -294,25 +298,33 @@ def _launch_train(job, root):
         checkpoint = target / f"checkpoint-{stop}"
     python(*launch, *args, cwd=root)
     if rank == 0:
+        completed = (
+            json.loads((target / "TRAINING_COMPLETE.json").read_text())["completed_updates"]
+            if job.pi
+            else int((checkpoint / "EVAL_READY").read_text())
+        )
+        if completed != stop:
+            raise ValueError(f"Expected {stop} optimizer updates, found {completed}")
         artifacts.trained(job, checkpoint, stop)
+
+
+def link_cosmos(source, root):
+    rel = Path("nvidia/Cosmos-Reason2-2B")
+    bundled = source / rel
+    link(bundled if bundled.is_dir() else required("RUA_WAVE_COSMOS"), root / rel)
 
 
 def gr00t_sdk(job, source, root):
     for name in ("infer.py", "wave01_config.py"):
         link(job.dex / "gr00t_book" / name, root / name)
-    link(job.dex / "rbench_cuda/joints.json", root / "joints.json")
+    joints = job.dex / "rbench_cuda/joints.json"
+    supplied = source / "joints.json"
+    if supplied.is_file() and json.loads(supplied.read_text()) != json.loads(joints.read_text()):
+        raise ValueError(f"Unexpected Wave01 joint order in {supplied}")
+    link(joints, root / "joints.json")
     link(job.gr00t, root / "Isaac-GR00T")
-    link(required("RUA_WAVE_COSMOS"), root / "nvidia/Cosmos-Reason2-2B")
-    index = source / "model.safetensors.index.json"
-    names = {"config.json", "processor_config.json", "statistics.json", "embodiment_id.json"}
-    if index.is_file():
-        shards = set(json.loads(index.read_text())["weight_map"].values())
-        if not shards or any(Path(name).name != name or not name.endswith(".safetensors") for name in shards):
-            raise ValueError(f"Invalid model shard names in {index}")
-        names.update(shards | {index.name})
-    else:
-        names.add("model.safetensors")
-    return names
+    link_cosmos(source, root)
+    return artifacts.gr00t_files(source)
 
 
 def export(job):
@@ -324,15 +336,16 @@ def export(job):
         root.mkdir()
         if job.pi:
             pi_sdk(job, root, source=source)
-            names = {"contract.json", "model.safetensors"}
+            files = [source / "contract.json", source / "model.safetensors"]
+            for file in files:
+                if not file.is_file() or not file.stat().st_size:
+                    raise ValueError(f"Missing or empty checkpoint file: {file}")
         else:
-            names = gr00t_sdk(job, source, root)
-        for name in names:
-            if not (source / name).is_file() or not (source / name).stat().st_size:
-                raise ValueError(f"Missing or empty checkpoint file: {source / name}")
-            link(source / name, root / name)
+            files = gr00t_sdk(job, source, root)
+        for file in files:
+            link(file, root / file.name)
         root.rename(destination)
-    artifacts.export(job, destination, [destination / name for name in names])
+    artifacts.export(job, destination, [destination / file.name for file in files])
 
 
 def infer(job):
@@ -341,7 +354,6 @@ def infer(job):
 
     path = artifacts.checkpoint(job)
     names = json.loads((path / ("rbench_cuda/joints.json" if job.pi else "joints.json")).read_text())
-    execute_steps = job.cfg["inference"]["execute_steps"]
     if len(set(names)) != len(names) or len(names) != job.cfg["action_dim"]:
         raise ValueError("Wave01 checkpoint joint list disagrees with recipe.json")
 
@@ -373,24 +385,15 @@ def infer(job):
         actions = np.asarray(model.predict(state, external, wrist, prompt), dtype=np.float32)
         elapsed = time.perf_counter() - started
 
-    expected = (job.cfg["horizon"], job.cfg["action_dim"])
-    if actions.shape != expected or not np.isfinite(actions).all():
-        raise ValueError(f"Expected finite Wave01 actions with shape {expected}, got {actions.shape}")
-    artifacts.write_json(
-        job.work / "inference.json",
-        {
-            **artifacts.identity(job),
-            "episode": episode_id,
-            "inference_seed": seed,
-            "prompt": prompt,
-            "checkpoint": str(path),
-            "shape": list(actions.shape),
-            "actions": actions.tolist(),
-            "model_inference_s": elapsed,
-            "execute_steps": execute_steps,
-        },
+    artifacts.write_prediction(
+        job,
+        path,
+        episode=episode_id,
+        prompt=prompt,
+        actions=actions,
+        model_inference_s=elapsed,
+        inference_seed=seed,
     )
-    print(f"Predicted {expected} actions for {episode_id} with {path}")
 
 
 if __name__ == "__main__":

@@ -21,15 +21,14 @@ def compose_config(job, backbone):
         split.dataset_dirs = [str(job.lerobot / task) for task in job.tasks]
         split.pretrained_norm_stats = str(job.work / "dataset_stats.json")
         split.text_embedding_cache_dir = str(job.work / "text_cache")
-        if job.smoke:
-            # A one-episode task has no training rows with the upstream 5% holdout.
-            split.val_set_proportion = 0.0
+        # A one-episode task has no training rows with the upstream 5% holdout.
+        split.val_set_proportion = job.cfg["smoke" if job.smoke else "train"]["val_set_proportion"]
     OmegaConf.resolve(cfg)
     train = cfg.data.train
     if (
         cfg.model.proprio_dim != job.cfg["action_dim"]
         or cfg.model.action_dit_config.action_dim != job.cfg["action_dim"]
-        or cfg.model.action_scheduler.infer_shift != job.cfg["action_shift"]
+        or cfg.model.action_scheduler.infer_shift != job.cfg["inference"]["action_shift"]
         or cfg.model.action_scheduler.train_shift != job.cfg["action_shift"]
         or train.context_len != job.cfg["context_length"]
         or train.num_frames != job.cfg["horizon"] + 1
@@ -174,7 +173,7 @@ def prepare(job):
                 "--output",
                 str(backbone),
                 "--device",
-                "cuda:0",
+                os.getenv("FASTWAM_PREPROCESS_DEVICE", "cuda:0"),
                 "--dtype",
                 "bfloat16",
             ],

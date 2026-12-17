@@ -8,7 +8,7 @@ Set `RUA_DATA` to a local [RLinf/RUABench](https://huggingface.co/datasets/RLinf
 | Dual ARX5 grippers | `dual-arm-arx5/` | Left then right, each with 6 arm joints and full finger gap |
 | FR3 Sharpa | `single-arm-sharpa/` | See [Wave01 data and videos](fr3_sharpa/README.md) |
 
-Each episode lives in `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/`. Preserve the original digits, including leading zeros. During `prepare` or `run`, repeat `--task` to select tasks and use `--scene`, `--seed` and `--limit` to narrow the selection. The limit applies per task. By default, `--smoke` selects the first episode of the embodiment's reference smoke task (`C-TR-01`, `B-COFFEE-01`, or `W-U08`). A full run selects every local episode for the embodiment unless filtered.
+Each episode lives in `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/`. Preserve the original digits, including leading zeros. During `prepare` or `run`, repeat `--task` to select tasks and use `--scene`, `--seed` and `--limit` to narrow the selection. The limit applies per task. Without any filters, `--smoke` uses the [exact reference episode](../docs/validation.md#reference-smoke-trajectories) fetched by `rua_policy.download --smoke`, even in a full snapshot. With filters, it takes the first matching episode per selected task unless you specify a different `--limit`. If you omit `--task` in smoke mode, the reference task still applies. A full run selects every local episode for the embodiment unless filtered.
 
 ## Download only what you need
 
@@ -38,18 +38,18 @@ uv pip install --python "$RUA_DATA_PYTHON" datasets==3.6.0 pyarrow==20.0.0 numpy
 uv pip install --python "$RUA_DATA_PYTHON" --no-deps "${RUA_LEROBOT_ROOT:-third_party/lerobot}"
 ```
 
-After [setting up the model environment](../README.md), prepare one task.
+After downloading the Panda episode, check the conversion without installing OpenPI or loading a model.
 
 ```bash
 export RUA_DATA=/datasets/RUABench
-python -m rua_policy panda_gripper pi05 prepare --smoke --task C-TR-01 --scene warehouse --output runs/demo
+python -m rua_policy panda_gripper pi05 prepare --smoke --data-only --output runs/conversion
 ```
 
 The converter reads synchronized RGB frames from `observations/images`, measured `observations/qpos`, absolute `action` targets and the recorded instruction in `trajectory.hdf5`. Keep the accompanying MP4 files for review and checksum verification. Each camera must contain one 640 × 480 RGB image per 20 Hz observation. The 200 Hz control trace is separate.
 
 The converter checks the robot, task, scene, seed, sample count, timestamps and command semantics. An eligible episode has `outcome=success`, score 100 and a single terminal flag on the last frame. Joint angles are in radians and finger gaps in metres. Physical arm names determine the output order even when a recording lists the right arm first. Wrist cameras stay tied to the named arms.
 
-The example creates `runs/demo/smoke/panda_gripper/pi05/`. Check `episodes.jsonl` for the raw selection and `lerobot/<task>/episode_sources.jsonl` for the mapping from source paths, SHA-256 digests and recorded instructions to LeRobot episode and language IDs. Each Parquet episode contains float32 `state` and `actions` plus RGB images.
+The example creates `runs/conversion/smoke/panda_gripper/pi05/`. Check `episodes.jsonl` for the raw selection and `lerobot/<task>/episode_sources.jsonl` for the mapping from source paths, SHA-256 digests and recorded instructions to LeRobot episode and language IDs. Each Parquet episode contains float32 `state` and `actions` plus RGB images.
 
 | Robot | Front | Wrist |
 | --- | --- | --- |

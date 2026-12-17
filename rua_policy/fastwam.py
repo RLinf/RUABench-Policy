@@ -20,6 +20,9 @@ def run(ctx):
 def train_args(job, backbone):
     """Launch real SFT in both profiles. The upstream smoke probe disables saves."""
     datasets = [str(job.lerobot / task) for task in job.tasks]
+    train = job.cfg["train"]
+    profile = job.cfg["smoke"] if job.smoke else train
+    micro = profile["micro_batch_size"]
     command = [
         sys.executable,
         "-u",
@@ -31,6 +34,12 @@ def train_args(job, backbone):
         "actor.model.fastwam.config_name=resolved-config",
         "actor.model.fastwam.overrides=[]",
         "data.text_embedding_cache_dir=" + json.dumps(str(job.work / "text_cache"), ensure_ascii=False),
+        f"cluster.num_nodes={profile['nodes']}",
+        f"actor.micro_batch_size={micro}",
+        f"actor.optim.lr={train['learning_rate']}",
+        f"actor.optim.lr_warmup_steps_ratio={train['warmup_ratio']}",
+        f"actor.optim.weight_decay={train['weight_decay']}",
+        f"actor.optim.clip_grad={train['clip_grad']}",
         "runner.require_optimizer_step=true",
         "hydra.run.dir=" + json.dumps(str(job.work), ensure_ascii=False),
     ]
@@ -38,26 +47,33 @@ def train_args(job, backbone):
         # RLinf assigns physical GPU IDs to workers and replaces CUDA_VISIBLE_DEVICES.
         devices = os.getenv("CUDA_VISIBLE_DEVICES")
         visible = [int(v) for v in devices.split(",")] if devices is not None else []
-        count = int(os.getenv("FASTWAM_GPUS", len(visible) or 1))
+        count = int(os.getenv("FASTWAM_GPUS", len(visible) or profile["gpus_per_node"]))
         if count < 1 or (visible and count > len(visible)) or len(set(visible)) != len(visible):
             raise ValueError("FASTWAM_GPUS must fit within the allocated devices")
         selected = sorted(visible[:count]) if visible else list(range(count))
         if selected[0] < 0:
             raise ValueError("Select numeric GPU IDs for FastWAM training")
         placement = ",".join(map(str, selected))
-        steps = job.cfg["smoke"]["steps"]
-        micro = job.cfg["smoke"]["micro_batch_size"]
+        steps = profile["steps"]
         command.extend(
             [
-                "cluster.num_nodes=1",
                 "cluster.component_placement.actor=" + json.dumps(placement),
-                f"actor.micro_batch_size={micro}",
                 f"actor.global_batch_size={count * micro}",
                 "actor.fsdp_config.gradient_checkpointing=true",
+                # Gather one linear layer at a time instead of all 6B parameters on each smoke GPU.
+                "+actor.fsdp_config.wrap_policy.module_classes_to_wrap=[Linear]",
                 "data.num_workers=0",
                 "runner.max_epochs=-1",
                 f"runner.max_steps={steps}",
                 f"runner.save_interval={steps}",
+            ]
+        )
+    else:
+        command.extend(
+            [
+                f"actor.global_batch_size={train['global_batch_size']}",
+                f"runner.max_epochs={train['max_epochs']}",
+                f"runner.save_interval={train['save_interval']}",
             ]
         )
     arm = "SINGLE" if job.cfg["action_dim"] == 8 else "DUAL"
@@ -168,23 +184,15 @@ def infer(job, path):
         args.extend(["--text-cache", str(cache)])
     run_inference(args)
     elapsed = time.perf_counter() - started
-    predictions = np.load(actions, allow_pickle=False)
-    shape = (job.cfg["horizon"], job.cfg["action_dim"])
-    if predictions.shape != shape or not np.isfinite(predictions).all():
-        raise ValueError(f"Expected finite FastWAM actions with shape {shape}")
-    shared.write_json(
-        job.work / "inference.json",
-        {
-            **shared.identity(job),
-            "checkpoint": str(path),
-            "shape": shape,
-            "episode": f"{origin['task_id']}/{origin['episode_index']}",
-            "prompt": origin["training_instruction"],
-            "actions": predictions.tolist(),
-            "inference_seed": seed,
-            "model_inference_s": elapsed,
-            "exported_weights_match_dcp": True if parity else None,
-        },
+    shared.write_prediction(
+        job,
+        path,
+        episode=f"{origin['task_id']}/{origin['episode_index']}",
+        prompt=origin["training_instruction"],
+        actions=np.load(actions, allow_pickle=False),
+        model_inference_s=elapsed,
+        inference_seed=seed,
+        exported_weights_match_dcp=True if parity else None,
     )
 
 

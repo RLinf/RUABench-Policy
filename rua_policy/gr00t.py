@@ -172,6 +172,24 @@ def prepare(job, dataset):
         output.rename(dataset)
 
 
+def training_model(source, work):
+    """The pinned processor ignores --no-use-percentiles when restoring its config."""
+    source = Path(source).expanduser().resolve(strict=True)
+    files = shared.gr00t_files(source)
+    config = json.loads((source / "processor_config.json").read_text())
+    if config["processor_kwargs"].get("use_percentiles") is False:
+        return source
+    model = work / "base"
+    model.mkdir()
+    for file in files:
+        if file.name != "processor_config.json":
+            (model / file.name).symlink_to(file)
+    config["processor_kwargs"]["use_percentiles"] = False
+    shared.write_json(model / "processor_config.json", config)
+    print(f"Using min/max normalization with unmodified weights from {source}", flush=True)
+    return model
+
+
 def train(job, dataset):
     if shared.manifest(job, list(shared.episodes(job))) != json.loads(
         (dataset / "prepared.json").read_text()
@@ -179,17 +197,19 @@ def train(job, dataset):
         raise ValueError("GR00T input changed. Run prepare in a fresh work directory.")
     profile = job.cfg["smoke" if job.smoke else "train"]
     output = job.work / "checkpoints"
-    if output.exists() and os.environ.get("NODE_RANK", "0") == "0":
+    nodes = profile["NNODES"]
+    rank = int(os.getenv("NODE_RANK", "0" if nodes == 1 else "-1"))
+    if not 0 <= rank < nodes:
+        raise ValueError(f"Set NODE_RANK to a rank between 0 and {nodes - 1}")
+    if output.exists() and rank == 0:
         raise FileExistsError(f"Use a fresh GR00T run directory: {output}")
     env = dict(os.environ, **{k: str(v) for k, v in profile.items()})
     if not env.get("GR00T_MODEL"):
         raise ValueError("Set GR00T_MODEL to the local GR00T N1.7 base model directory")
-    env["GR00T_MODEL"] = str(Path(env["GR00T_MODEL"]).expanduser().resolve(strict=True))
     env.update(
         PYTHON_BIN=sys.executable,
         DATASET_PATH=str(dataset),
         RBENCH_DATASET=str(dataset),
-        BASE_MODEL_PATH=env["GR00T_MODEL"],
         OUTPUT_DIR=str(output),
         GR00T_OUTPUT=str(output),
         RESUME_FROM_CHECKPOINT="0",
@@ -198,21 +218,20 @@ def train(job, dataset):
     script = job.repo / "rbench_training" / job.cfg["trainer"]
     command = ["bash", str(script)]
     cosmos = env.get("GR00T_COSMOS_ROOT")
-    if cosmos:
-        # Both upstream scripts cd into their source tree. Ask them for the exact
-        # torchrun command so the hard-coded Hub ID resolves offline without
-        # installing links or downloaded files in that checkout.
-        backbone = Path(cosmos).expanduser().resolve() / "nvidia/Cosmos-Reason2-2B"
-        if not (backbone / "config.json").is_file():
-            raise FileNotFoundError(f"Missing local Cosmos backbone in {backbone}")
-        command = shlex.split(subprocess.check_output([*command, "--print-command"], env=env, text=True))
-        env.update(TOKENIZERS_PARALLELISM="false", NO_ALBUMENTATIONS_UPDATE="1")
-        with tempfile.TemporaryDirectory(dir=job.work) as cwd:
-            (Path(cwd) / "nvidia").symlink_to(backbone.parent, target_is_directory=True)
-            subprocess.run(command, env=env, cwd=cwd, check=True)
-    else:
-        subprocess.run(command, env=env, cwd=job.repo, check=True)
-    if env.get("NODE_RANK", "0") == "0":
+    with tempfile.TemporaryDirectory(dir=job.work) as temporary:
+        model = training_model(env["GR00T_MODEL"], Path(temporary))
+        env.update(GR00T_MODEL=str(model), BASE_MODEL_PATH=str(model))
+        if cosmos:
+            # The scripts change directories. Run their exact command here so
+            # nvidia/Cosmos-Reason2-2B resolves without writing to the checkout.
+            backbone = Path(cosmos).expanduser().resolve() / "nvidia/Cosmos-Reason2-2B"
+            if not (backbone / "config.json").is_file():
+                raise FileNotFoundError(f"Missing local Cosmos backbone in {backbone}")
+            command = shlex.split(subprocess.check_output([*command, "--print-command"], env=env, text=True))
+            env.update(TOKENIZERS_PARALLELISM="false", NO_ALBUMENTATIONS_UPDATE="1")
+            (Path(temporary) / "nvidia").symlink_to(backbone.parent, target_is_directory=True)
+        subprocess.run(command, env=env, cwd=temporary, check=True)
+    if rank == 0:
         steps = profile["MAX_STEPS"]
         path = output / f"checkpoint-{steps}"
         if json.loads((path / "trainer_state.json").read_text())["global_step"] != steps:
@@ -274,12 +293,13 @@ def main(job):
     if job.stage == "train":
         return train(job, dataset)
     path = shared.checkpoint(job)
+    files = shared.gr00t_files(path)
     verify = runpy.run_path(str(job.repo / "rbench_training/verify_checkpoint.py"))["verify_checkpoint"]
     report = verify(path, embodiment=job.cfg["robot"])
     if not report["ok"]:
         raise ValueError(f"Invalid GR00T checkpoint: {report['errors']}")
     if job.stage == "export":
-        return shared.export(job, path, [*path.glob("*.json"), *path.glob("*.safetensors")])
+        return shared.export(job, path, files)
     return infer(job, path)
 
 

@@ -35,15 +35,17 @@ Inspect `runs/released/smoke/dual_arx5_gripper/fastwam/inference.json` for the *
 
 ## Training and export
 
-Follow the [shared FastWAM environment setup](../../panda_gripper/fastwam/README.md#environment-for-both-grippers), set `RUA_DATA` and `DIFFSYNTH_MODEL_BASE_PATH`, and run from the repository root:
+Follow the [shared training setup and Wan download](../../panda_gripper/fastwam/README.md#environment-for-both-grippers). The three-step smoke run trains about 6B parameters with FSDP2 sharding each linear layer. This example uses six GPUs on one node. A single 24 GiB GPU supports the published-weight inference example above.
 
 ```bash
-export CUDA_VISIBLE_DEVICES=0
-python -m rua_policy dual_arx5_gripper fastwam run --smoke --output runs/demo
+export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5
+export FASTWAM_PREPROCESS_DEVICE=cpu
+python -m rua_policy.download dual_arx5_gripper --smoke
+python -m rua_policy dual_arx5_gripper fastwam run --smoke --smoke-gpus 6 --output runs/demo
 ```
 
 The smoke profile converts `B-COFFEE-01`, prepares `dataset_stats.json`, `resolved-config.yaml`, `action_dit.pt`, and `text_cache/` across `cam_high`, `cam_left_wrist`, and `cam_right_wrist`, runs three FSDP2 optimizer updates, exports `fastwam_global_step_3.pt`, and verifies a finite **32 × 14** prediction with zero-tolerance DCP parity (`exported_weights_match_dcp: true` in `inference.json`).
 
-To run stages individually, replace `run` with `prepare`, `train`, `export`, or `infer`. Override diffusion noise with `FASTWAM_INFERENCE_SEED` (default `42`), and pre-cache extra prompts before `prepare` via `FASTWAM_PROMPTS` when needed (see [reusing weights and custom prompts](../../panda_gripper/fastwam/README.md#reusing-weights-and-custom-prompts)).
+For individual stages, run `prepare`, `train`, `export`, then `infer`. Keep `--smoke-gpus` only for `train` and set it to the number of visible GPUs. Override diffusion noise with `FASTWAM_INFERENCE_SEED` (default `42`), and pre-cache extra prompts before `prepare` via `FASTWAM_PROMPTS` when needed (see [reusing weights and custom prompts](../../panda_gripper/fastwam/README.md#reusing-weights-and-custom-prompts)).
 
-Omit `--smoke` for the full 4-node, 32-GPU, 3-epoch training schedule with a 5% validation holdout per task. Hand off the exported `.pt` bundle (with its sibling `resolved-config.yaml`, `dataset_stats.json`, and `text_cache/`) to `policy.wam.fastwam.server` in [`RLinf/RUABench`](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) for bimanual benchmark evaluation.
+Omit `--smoke` and `--smoke-gpus` for the full 4-node, 32-GPU, 3-epoch training schedule with a 5% validation holdout per task. Hand off the exported `.pt` bundle (with its sibling `resolved-config.yaml`, `dataset_stats.json`, and `text_cache/`) to `policy.wam.fastwam.server` in [`RLinf/RUABench`](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) for bimanual benchmark evaluation.

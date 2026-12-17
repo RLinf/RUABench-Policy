@@ -21,7 +21,7 @@ def launch(ctx, source):
         f"rua_policy.{source}",
         ctx.stage,
         "--recipe",
-        str(ctx.recipe / "recipe.json"),
+        str(ctx.recipe),
         "--work",
         str(ctx.work),
         "--lerobot",
@@ -195,6 +195,24 @@ def checkpoint(job):
     return Path(data["checkpoint"]).resolve(strict=True)
 
 
+def gr00t_files(path):
+    """Resolve a GR00T checkpoint without following shard names outside its directory."""
+    names = {"config.json", "processor_config.json", "statistics.json", "embodiment_id.json"}
+    index = path / "model.safetensors.index.json"
+    if index.is_file():
+        shards = set(json.loads(index.read_text()).get("weight_map", {}).values())
+        if not shards or any(Path(name).name != name or not name.endswith(".safetensors") for name in shards):
+            raise ValueError(f"Invalid model shard names in {index}")
+        names.update(shards | {index.name})
+    else:
+        names.add("model.safetensors")
+    files = [path / name for name in sorted(names)]
+    for file in files:
+        if not file.is_file() or not file.stat().st_size:
+            raise ValueError(f"Missing or empty checkpoint file: {file}")
+    return files
+
+
 def export(job, path, files):
     """Both models already save inference-ready weights. Index them without copying."""
     digest = hashlib.sha256()
@@ -215,24 +233,30 @@ def export(job, path, files):
 
 
 def predict(job, path, backend):
+    obs = observation(job)
+    write_prediction(job, path, episode=obs["episode_id"], prompt=obs["prompt"], **backend(obs))
+
+
+def write_prediction(job, path, *, episode, prompt, actions, model_inference_s, **details):
+    """Validate the absolute target chunk before publishing the same result format for every model."""
     import numpy as np
 
-    obs = observation(job)
-    result = backend(obs)
-    actions = np.asarray(result["actions"])
+    actions = np.asarray(actions)
     shape = (job.cfg["horizon"], job.cfg["action_dim"])
     if actions.shape != shape or not np.isfinite(actions).all():
-        raise ValueError(f"Expected finite absolute actions with shape {shape}")
+        raise ValueError(f"Expected finite absolute actions with shape {shape}, got {actions.shape}")
     write_json(
         job.work / "inference.json",
         {
             **identity(job),
             "checkpoint": str(path),
-            "episode": obs["episode_id"],
-            "prompt": obs["prompt"],
+            "episode": episode,
+            "prompt": prompt,
             "shape": shape,
+            "execute_steps": job.cfg["inference"]["execute_steps"],
             "actions": actions.tolist(),
-            "model_inference_s": result["model_inference_s"],
+            "model_inference_s": model_inference_s,
+            **details,
         },
     )
-    print(f"Predicted {shape} actions for {obs['episode_id']} with {path}")
+    print(f"Predicted {shape} actions for {episode} with {path}")

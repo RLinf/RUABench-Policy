@@ -13,10 +13,10 @@ FOLDERS = {
     "dual_arx5_gripper": "dual-arm-arx5",
     "fr3_sharpa": "single-arm-sharpa",
 }
-SMOKE_TASKS = {
-    "panda_gripper": ("C-TR-01", "warehouse"),
-    "dual_arx5_gripper": ("B-COFFEE-01", "home"),
-    "fr3_sharpa": ("W-U08", "warehouse"),
+SMOKE_EPISODES = {
+    "panda_gripper": "C-TR-01/warehouse/episode_000001_seed_000000",
+    "dual_arx5_gripper": "B-COFFEE-01/home/seed_000000",
+    "fr3_sharpa": "W-U08/warehouse/episode_000001_seed_000000",
 }
 
 
@@ -33,10 +33,11 @@ def body_root(path, body):
     return (path if path.name == "data" else path / "data") / name
 
 
-def select(raw, tasks, scene, seed, limit):
+def select(raw, tasks, scene, seed, limit, reference=None):
     records = []
     counts = {}
-    for file in sorted(raw.glob("*/*/*/trajectory.hdf5")):
+    pattern = reference or "*/*/*"
+    for file in sorted(raw.glob(f"{pattern}/trajectory.hdf5")):
         rel = file.parent.relative_to(raw)
         task, location, name = rel.parts
         if (tasks and task not in tasks) or (scene and location != scene):
@@ -53,6 +54,10 @@ def select(raw, tasks, scene, seed, limit):
             {"path": rel.as_posix(), "task": task, "scene": location, "seed": digits, "episode": episode}
         )
         counts[task] = counts.get(task, 0) + 1
+    if reference and not records:
+        raise ValueError(
+            f"Missing reference episode {raw / reference}. Download it with --smoke or select --task."
+        )
     missing = set(tasks) - counts.keys()
     if not records or missing:
         raise ValueError(f"No matching trajectory.hdf5 under {raw} for {sorted(missing) or 'this selection'}")
@@ -90,7 +95,9 @@ def release_files(manifest):
 
 
 def prepare_selection(ctx, args):
-    rows = select(ctx.raw, args.task, args.scene, args.seed, args.limit or (1 if ctx.smoke else None))
+    rows = select(
+        ctx.raw, args.task, args.scene, args.seed, args.limit or (1 if ctx.smoke else None), args.reference
+    )
     manifest = ctx.raw.parent.parent / f"{ctx.raw.name}.json"
     if manifest.exists():
         release = release_files(manifest)

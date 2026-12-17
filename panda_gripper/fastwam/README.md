@@ -18,20 +18,42 @@
 
 ## Environment for both grippers
 
-Use the pinned `fastwam` and `rlinf` checkouts. The RLinf fork includes the [FSDP2 `bfloat16` gradient clipping fix](https://github.com/Iron-Wph/RLinf_v0.4/blob/3978e47047a69722c1b5091c84578c8746a801b8/rlinf/hybrid_engines/fsdp/utils.py#L786-L797). Share its CUDA environment across both `RUA_RLINF_PYTHON` and `RUA_FASTWAM_PYTHON`, passing `FASTWAM_PATH` during installation so RLinf imports the pinned FastWAM tree:
+Start in the repository root with the [launcher](../../third_party/README.md) active and [the gripper converter](../../data/README.md#gripper-conversion) configured. Set `RUA_DATA` to the dataset root. Pick one of the two setups below.
+
+**Published weights only.** The launcher imports FastWAM from the pinned checkout. This example uses PyTorch 2.7.1 with CUDA 12.6.
 
 ```bash
+python -m rua_policy.sources fastwam lerobot
+uv venv --python 3.11 .venv-fastwam
+export RUA_FASTWAM_PYTHON="$PWD/.venv-fastwam/bin/python"
+uv pip install --python "$RUA_FASTWAM_PYTHON" torch==2.7.1 torchvision==0.22.1 \
+  --index-url https://download.pytorch.org/whl/cu126
+uv pip install --python "$RUA_FASTWAM_PYTHON" accelerate==1.12.0 av boto3 datasets==3.6.0 \
+  einops gitpython hydra-core==1.3.2 imageio jsonlines numpy==1.26.4 pillow pyarrow==20.0.0 \
+  rich sentencepiece termcolor transformers==4.53.2
+```
+
+**Training and inference.** Use the RLinf fork with the [FSDP2 `bfloat16` gradient clipping fix](https://github.com/Iron-Wph/RLinf_v0.4/blob/3978e47047a69722c1b5091c84578c8746a801b8/rlinf/hybrid_engines/fsdp/utils.py#L786-L797). Set `FASTWAM_PATH` during installation to reuse the pinned FastWAM tree.
+
+```bash
+python -m rua_policy.sources fastwam rlinf lerobot
+export RUA_RLINF_ROOT="${RUA_RLINF_ROOT:-$PWD/third_party/rlinf}"
+export RUA_FASTWAM_ROOT="${RUA_FASTWAM_ROOT:-$PWD/third_party/fastwam}"
 (cd "$RUA_RLINF_ROOT" && FASTWAM_PATH="$RUA_FASTWAM_ROOT" bash requirements/install.sh embodied --model fastwam)
 export RUA_RLINF_PYTHON="$RUA_RLINF_ROOT/.venv/bin/python"
 export RUA_FASTWAM_PYTHON="$RUA_RLINF_PYTHON"
-export DIFFSYNTH_MODEL_BASE_PATH=/path/to/models
+export DIFFSYNTH_MODEL_BASE_PATH=/models/fastwam/wan
+hf download Wan-AI/Wan2.2-TI2V-5B --revision 921dbaf3f1674a56f47e83fb80a34bac8a8f203e \
+  --include 'diffusion_pytorch_model*' --include 'Wan2.2_VAE.pth' \
+  --include 'models_t5_umt5-xxl-enc-bf16.pth' --include 'google/umt5-xxl/*' \
+  --local-dir "$DIFFSYNTH_MODEL_BASE_PATH/Wan-AI/Wan2.2-TI2V-5B"
 ```
 
-For training, place [`Wan2.2-TI2V-5B`](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/tree/921dbaf3f1674a56f47e83fb80a34bac8a8f203e) under `$DIFFSYNTH_MODEL_BASE_PATH/Wan-AI/Wan2.2-TI2V-5B/` (including the DiT shards, `Wan2.2_VAE.pth`, `models_t5_umt5-xxl-enc-bf16.pth`, and `google/umt5-xxl/`). Set `FASTWAM_ACTION_DIT` to reuse an existing preprocessed ActionDiT backbone during `prepare`.
+The [Wan base files](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/tree/921dbaf3f1674a56f47e83fb80a34bac8a8f203e) total about 34 GB. To build the ActionDiT backbone in host memory, set `FASTWAM_PREPROCESS_DEVICE=cpu` before `prepare` (default `cuda:0`). To reuse a preprocessed backbone, set `FASTWAM_ACTION_DIT` to its absolute path.
 
 ## Inference with published weights
 
-Request access to [`EDuoLong/fastwam`](https://huggingface.co/EDuoLong/fastwam/tree/4f0e891df9148f7aa07f4f83e9e71abf5f18c760) and sign in with `hf auth login`. Set `RUA_DATA`, `RUA_DATA_PYTHON`, and `RUA_FASTWAM_PYTHON` as in [environment setup](../../third_party/README.md). The published embedding cache omits the exact instruction from the Panda `C-TR-01` reference episode. Download the Wan UMT5 encoder and tokenizer below so `infer` can encode that instruction once.
+Request access to [`EDuoLong/fastwam`](https://huggingface.co/EDuoLong/fastwam/tree/4f0e891df9148f7aa07f4f83e9e71abf5f18c760) and sign in with `hf auth login`. Set `RUA_DATA`, `RUA_DATA_PYTHON`, and `RUA_FASTWAM_PYTHON` as in [environment setup](../../third_party/README.md). The released Panda checkpoint uses `resolved-fastwam.yaml`. Local training writes `resolved-config.yaml`. Keep each file beside its checkpoint. The release lacks the exact `C-TR-01` prompt, so download the Wan UMT5 encoder and tokenizer to encode it once.
 
 ```bash
 export FASTWAM_BUNDLE=/models/fastwam
@@ -53,14 +75,18 @@ To replay this instruction with the [RUABench FastWAM server](https://github.com
 
 ## Training and export
 
-From the repository root, set `RUA_DATA` and allocate sufficient GPU memory for the 5B model and optimizer (`RAY_TMPDIR` can be set to a short writable directory if needed for Ray sockets):
+The three-step smoke run trains both the 5B video and 1B action experts. It shards linear layers individually with FSDP2 to avoid gathering all 6B parameters on every GPU. The full schedule keeps the upstream wrapping policy. A single 24 GiB GPU supports inference but lacks space for this training run.
+
+Set `CUDA_VISIBLE_DEVICES` to the physical GPU IDs on one node and `--smoke-gpus` to their count. Each GPU contributes one sample per optimizer step. For long paths, set `RAY_TMPDIR` to a short writable directory.
 
 ```bash
-export CUDA_VISIBLE_DEVICES=0
-python -m rua_policy panda_gripper fastwam run --smoke --output runs/demo
+export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5
+export FASTWAM_PREPROCESS_DEVICE=cpu
+python -m rua_policy.download panda_gripper --smoke
+python -m rua_policy panda_gripper fastwam run --smoke --smoke-gpus 6 --output runs/demo
 ```
 
-Replace `run` with a stage name below to run step by step under `runs/demo/smoke/panda_gripper/fastwam/`:
+Run each stage below in order for step-by-step execution. Keep `--smoke-gpus` only for `train`. Results appear under `runs/demo/smoke/panda_gripper/fastwam/`.
 
 | Stage | Result |
 | --- | --- |
@@ -69,7 +95,7 @@ Replace `run` with a stage name below to run step by step under `runs/demo/smoke
 | `export` | Extracts `mot` and `proprio_encoder` tensors from the DCP into a standalone `fastwam_global_step_<N>.pt` bundle and records its SHA-256 in `export.json`. |
 | `infer` | Reloads the exported `.pt` bundle (and compares against the local DCP at zero tolerance when present) to predict **32 × 8** actions on a recorded observation (`inference.json`). |
 
-For full 4-node × 8-GPU training, omit `--smoke` (requires at least 2 episodes per task for the 5% validation split), run `prepare` once on shared storage, start a [4-node Ray cluster](https://github.com/Iron-Wph/RLinf_v0.4/blob/3978e47047a69722c1b5091c84578c8746a801b8/examples/sft/README_rbench_fastwam.md#L49) (`RAY_ADDRESS`, `NCCL_SOCKET_IFNAME`, `GLOO_SOCKET_IFNAME`, `RLINF_COMM_NET_DEVICES`), and launch `train` once from the head node.
+For full 4-node × 8-GPU training, omit `--smoke` and `--smoke-gpus` (requires at least 2 episodes per task for the 5% validation split), run `prepare` once on shared storage, start a [4-node Ray cluster](https://github.com/Iron-Wph/RLinf_v0.4/blob/3978e47047a69722c1b5091c84578c8746a801b8/examples/sft/README_rbench_fastwam.md#L49) (`RAY_ADDRESS`, `NCCL_SOCKET_IFNAME`, `GLOO_SOCKET_IFNAME`, `RLINF_COMM_NET_DEVICES`), and launch `train` once from the head node.
 
 ## Reusing weights and custom prompts
 

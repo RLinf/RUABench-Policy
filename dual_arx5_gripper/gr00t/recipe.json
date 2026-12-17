@@ -46,11 +46,12 @@
       "config.json",
       "processor_config.json",
       "statistics.json",
+      "embodiment_id.json",
       "model*.safetensors"
     ],
     "action_horizon": 16,
     "execute_steps": 16,
-    "action_representation": "relative_arm_delta_rad_plus_abs_gap_m",
+    "action_representation": "absolute_joint_rad_plus_abs_gap_m",
     "normalization": "min_max",
     "default_seed": 0,
     "ruabench_policy": "gr00t",

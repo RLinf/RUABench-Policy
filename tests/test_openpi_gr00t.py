@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rua_policy import artifacts, openpi
+from rua_policy import artifacts, gr00t, openpi
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,7 +57,6 @@ def test_openpi_exports_the_recorded_step_and_requires_matching_stats(tmp_path):
     job = SimpleNamespace(cfg=cfg, stage="export", smoke=True, checkpoint=None, work=tmp_path)
     step = tmp_path / "1"
     (step / "params").mkdir(parents=True)
-    (step / "params/shard").write_bytes(b"test")
     artifacts.trained(job, step, 2)
     (tmp_path / "9999").mkdir()
     with pytest.raises(ValueError, match="norm_stats"):
@@ -66,6 +65,13 @@ def test_openpi_exports_the_recorded_step_and_requires_matching_stats(tmp_path):
     stats.mkdir(parents=True)
     values = {key: [1.0] * 8 for key in ("mean", "std", "q01", "q99")}
     artifacts.write_json(stats / "norm_stats.json", {"norm_stats": {"state": values, "actions": values}})
+    (step / "params/_METADATA").write_text("{}")
+    (step / "params/manifest.ocdbt").write_bytes(b"manifest")
+    with pytest.raises(ValueError, match="Incomplete Orbax"):
+        openpi.main(job)
+    data = step / "params/ocdbt.process_0/d"
+    data.mkdir(parents=True)
+    (data / "shard").write_bytes(b"test")
     openpi.main(job)
     job.stage = "infer"
     assert artifacts.checkpoint(job) == step
@@ -74,13 +80,42 @@ def test_openpi_exports_the_recorded_step_and_requires_matching_stats(tmp_path):
         artifacts.checkpoint(job)
 
 
+def test_openpi_multi_host_launch_matches_recipe(monkeypatch):
+    cfg = json.loads((ROOT / "panda_gripper/pi05/recipe.json").read_text())
+    job = SimpleNamespace(cfg=cfg, smoke=False)
+    monkeypatch.delenv("OPENPI_JAX_COORDINATOR", raising=False)
+    with pytest.raises(ValueError, match="COORDINATOR"):
+        openpi.training_rank(job)
+    monkeypatch.setenv("OPENPI_JAX_COORDINATOR", "host:29626")
+    monkeypatch.setenv("OPENPI_JAX_PROCESS_COUNT", "4")
+    monkeypatch.setenv("OPENPI_JAX_PROCESS_ID", "2")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    with pytest.raises(ValueError, match="visible GPUs"):
+        openpi.training_rank(job)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0,1,2,3,4,5,6,7")
+    assert openpi.training_rank(job) == 2
+
+
+def test_gr00t_training_uses_min_max_without_changing_source(tmp_path):
+    source = tmp_path / "nvidia"
+    source.mkdir()
+    config = {"processor_kwargs": {"use_percentiles": True, "use_relative_action": True}}
+    artifacts.write_json(source / "processor_config.json", config)
+    for name in ("config.json", "statistics.json", "embodiment_id.json", "model.safetensors"):
+        (source / name).write_bytes(b"test")
+    model = gr00t.training_model(source, tmp_path)
+    assert json.loads((source / "processor_config.json").read_text()) == config
+    assert (model / "model.safetensors").samefile(source / "model.safetensors")
+    config["processor_kwargs"]["use_percentiles"] = False
+    assert json.loads((model / "processor_config.json").read_text()) == config
+    assert gr00t.training_model(model, tmp_path) == model
+
+
 @pytest.mark.parametrize("embodiment,dim", [("panda_gripper", 8), ("dual_arx5_gripper", 14)])
 def test_native_openpi_and_gr00t_infer_payloads(tmp_path, monkeypatch, embodiment, dim):
     import sys
 
     import numpy as np
-
-    from rua_policy import gr00t
 
     pi_cfg = json.loads((ROOT / embodiment / "pi05/recipe.json").read_text())
     gr_cfg = json.loads((ROOT / embodiment / "gr00t/recipe.json").read_text())

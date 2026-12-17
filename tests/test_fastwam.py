@@ -33,10 +33,14 @@ def test_fastwam_profiles(tmp_path, monkeypatch, robot, task):
     assert f"runner.save_interval={job.cfg['smoke']['steps']}" in command
     assert "actor.global_batch_size=2" in command
     assert 'cluster.component_placement.actor="2,4"' in command
+    assert "+actor.fsdp_config.wrap_policy.module_classes_to_wrap=[Linear]" in command
     assert "data.train_data_paths=" + json.dumps([str(job.lerobot / task)], ensure_ascii=False) in command
     job.smoke = False
+    job.cfg["train"].update(nodes=2, max_epochs=4, learning_rate=0.0002)
     full, _ = fastwam.train_args(job, tmp_path / "backbone.pt")
-    assert not any(arg.startswith(("runner.max_steps=", "cluster.num_nodes=")) for arg in full)
+    assert {"cluster.num_nodes=2", "runner.max_epochs=4", "actor.optim.lr=0.0002"} <= set(full)
+    assert not any(arg.startswith(("runner.max_steps=", "cluster.component_placement.")) for arg in full)
+    assert not any("wrap_policy" in arg for arg in full)
 
 
 def test_match_the_exported_checkpoint_to_its_dcp(tmp_path, monkeypatch):

@@ -115,9 +115,11 @@ def test_publish_sdk_layout(model, tmp_path, monkeypatch):
     ):
         (dex / subpath).parent.mkdir(exist_ok=True, parents=True)
         (dex / subpath).touch()
-    (tmp_path / "paligemma_tokenizer.model").touch()
-    monkeypatch.setenv("RUA_WAVE_PI05_BASE", str(tmp_path))
-    monkeypatch.setenv("RUA_WAVE_COSMOS", str(tmp_path / "dex"))
+    # A self-contained release takes precedence over training environment paths.
+    monkeypatch.setenv("RUA_WAVE_PI05_BASE", str(tmp_path / "missing"))
+    monkeypatch.setenv("RUA_WAVE_COSMOS", str(tmp_path / "missing"))
+    (source / "paligemma_tokenizer.model").touch()
+    (source / "nvidia/Cosmos-Reason2-2B").mkdir(parents=True)
     for name in (
         "model.safetensors",
         "contract.json",
@@ -144,6 +146,12 @@ def test_publish_sdk_layout(model, tmp_path, monkeypatch):
     assert (sdk / "model.safetensors").samefile(source / "model.safetensors")
     for name in ("infer.py", "joints.json"):
         assert (sdk / ("rbench_cuda" if job.pi else "") / name).is_file()
+    if job.pi:
+        assert (sdk / "validation/base/paligemma_tokenizer.model").samefile(
+            source / "paligemma_tokenizer.model"
+        )
+    else:
+        assert (sdk / "nvidia/Cosmos-Reason2-2B").samefile(source / "nvidia/Cosmos-Reason2-2B")
 
 
 def test_pi05_warm_start_is_explicit_and_smoke_only(sample, tmp_path, monkeypatch):
@@ -177,30 +185,21 @@ def test_pi05_warm_start_is_explicit_and_smoke_only(sample, tmp_path, monkeypatc
     assert json.loads((tmp_path / "initialization.json").read_text())["source"] == str(base.resolve())
 
 
-def test_pi05_export_reuses_bundled_tokenizer_without_base_env(tmp_path, monkeypatch):
-    monkeypatch.delenv("RUA_WAVE_PI05_BASE", raising=False)
-    source = tmp_path / "published_sft"
-    source.mkdir()
-    for name in ("model.safetensors", "contract.json", "paligemma_tokenizer.model"):
-        (source / name).write_bytes(name.encode())
-    dex = tmp_path / "dex"
-    (dex / "rbench_cuda").mkdir(parents=True)
-    for name in ("joints.json", "data.py", "infer.py"):
-        (dex / "rbench_cuda" / name).write_text("[]")
-    job = SimpleNamespace(
-        pi=True,
-        dex=dex,
-        checkpoint=source,
-        work=tmp_path / "work",
-        smoke=True,
-        cfg={"model": "pi05", "embodiment": "fr3_sharpa"},
-        dexjoco=dex,
-        rlinf=dex,
-    )
-    job.work.mkdir()
-    wave01.export(job)
-    sdk = Path(json.loads((job.work / "export.json").read_text())["checkpoint"])
-    assert (sdk / "validation/base/paligemma_tokenizer.model").samefile(source / "paligemma_tokenizer.model")
+def test_wave01_launch_checks_before_loading_weights(tmp_path, monkeypatch):
+    cfg = json.loads((Path(__file__).resolve().parents[1] / "fr3_sharpa/pi05/recipe.json").read_text())
+    job = SimpleNamespace(pi=True, cfg=cfg, work=tmp_path, smoke=False)
+    monkeypatch.setenv("NNODES", "4")
+    monkeypatch.delenv("NODE_RANK", raising=False)
+    with pytest.raises(ValueError, match="NODE_RANK"):
+        wave01._launch_train(job, tmp_path)
+    monkeypatch.setenv("NNODES", "1")
+    monkeypatch.setenv("RUA_WAVE_GPUS_PER_NODE", "2")
+    monkeypatch.setenv("RUA_WAVE_MICROBATCH", "3")
+    with pytest.raises(ValueError, match="microbatch"):
+        wave01._launch_train(job, tmp_path)
+    job.smoke = True
+    with pytest.raises(ValueError, match="global_batch=1"):
+        wave01._launch_train(job, tmp_path)
 
 
 @pytest.mark.parametrize("model", ["pi05", "gr00t"])

@@ -34,8 +34,9 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
             assert 0 < inf["execute_steps"] <= cfg["horizon"]
             assert inf["checkpoint_layout"] and inf["ruabench_policy"]
 
-            task = patterns(body, None, True)[0].split("/")[2]
-            assert parse(cmd).task == [task]
+            parsed = parse(cmd)
+            task = parsed.task[0]
+            assert patterns(body, None, True) == [f"data/{FOLDERS[body]}/{parsed.reference}/*"]
             main(cmd)
             preview = capsys.readouterr().out
             if body != "fr3_sharpa":
@@ -51,6 +52,36 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
             )
     assert count == 8
     assert not list(tmp_path.iterdir())
+
+
+def test_scale_smoke_without_editing_the_source_recipe(tmp_path, monkeypatch):
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0,3")
+    monkeypatch.setattr(Run, "repo", lambda self, name: tmp_path / name)
+    commands = []
+    monkeypatch.setattr(Run, "exec", lambda self, cmd, **kw: commands.append(cmd))
+    for body, model, batch_key in (
+        ("panda_gripper", "pi05", "batch_size"),
+        ("dual_arx5_gripper", "gr00t", "GLOBAL_BATCH_SIZE"),
+        ("fr3_sharpa", "gr00t", "global_batch"),
+        ("panda_gripper", "fastwam", "gpus_per_node"),
+    ):
+        args = parse([body, model, "train", "--smoke", "--smoke-gpus", "2", "--output", str(tmp_path)])
+        run = Run(args)
+        run.work.mkdir(parents=True)
+        saved = {"lerobot": str(run.lerobot), "tasks": ["task"], "recipe": run.cfg}
+        (run.work / "input.json").write_text(json.dumps(saved))
+        run.execute(args)
+        cmd = commands[-1]
+        profile = Path(cmd[cmd.index("--recipe") + 1])
+        assert profile == run.work / "train-recipe.json"
+        scaled = json.loads(profile.read_text())
+        assert scaled["smoke"][batch_key] == 2
+        assert scaled["train"] == run.cfg["train"]
+        assert json.loads((ROOT / body / model / "recipe.json").read_text()) == run.cfg
+    with pytest.raises(SystemExit):
+        parse(["panda_gripper", "pi05", "train", "--smoke", "--smoke-gpus", "4"])
+    with pytest.raises(SystemExit):
+        parse(["panda_gripper", "pi05", "train", "--smoke-gpus", "2"])
 
 
 def test_run_never_reuses_an_old_checkpoint(tmp_path):
@@ -75,6 +106,11 @@ def test_reject_mismatched_video_and_dataset_revision(tmp_path):
     ctx.work.mkdir(parents=True)
     folder = ctx.raw / "W-U08/warehouse/episode_000001_seed_000000"
     folder.mkdir(parents=True)
+    earlier = ctx.raw / "W-U08/laboratory/episode_000001_seed_000042"
+    earlier.mkdir(parents=True)
+    (earlier / "trajectory.hdf5").touch()
+    custom = parse(["fr3_sharpa", "pi05", "prepare", "--smoke", "--scene", "laboratory", "--dry-run"])
+    assert custom.reference is None and custom.task == ["W-U08"]
     files = {}
     for name in ["trajectory.hdf5", "external.mp4", "wrist.mp4"]:
         f = folder / name
