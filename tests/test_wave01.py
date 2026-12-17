@@ -10,7 +10,10 @@ import h5py
 import numpy as np
 import pytest
 
-from rua_policy import wave01, wave01_data
+from fr3_sharpa import data
+from fr3_sharpa.gr00t import infer as gr00t_infer
+from fr3_sharpa.pi05 import infer as pi_infer
+from fr3_sharpa.pi05 import train as pi_train
 
 
 @pytest.fixture
@@ -65,7 +68,7 @@ def test_selection_and_joint_order(sample, tmp_path):
             video.write(np.full((24, 32, 3), i, dtype=np.uint8))
         video.release()
     stage = tmp_path / "stage"
-    wave01_data.prepare(raw, entries, dex, stage, "gr00t")
+    data.prepare(raw, entries, dex, stage, cache_joints=True)
     release = stage / "assets/datasets/RUABench-Dexhand-clean"
     assert json.loads((release / "manifest.json").read_text())["by_task"] == {"BOOK-EXTRACT-01": 1}
     assert (release / "dataset" / rel / "videos/external.mp4").samefile(ep / "external.mp4")
@@ -88,17 +91,17 @@ def test_reject_bad_episode(sample, tmp_path):
     with h5py.File(path, "r+") as f:
         f.attrs["outcome"] = "failure"
     with pytest.raises(ValueError, match="successful"):
-        wave01_data.read_episode(*args)
+        data.read_episode(*args)
     with h5py.File(path, "r+") as f:
         f.attrs["outcome"] = "success"
         f.attrs["instruction"] = ""
     with pytest.raises(ValueError, match="instruction"):
-        wave01_data.read_episode(*args)
+        data.read_episode(*args)
     with h5py.File(path, "r+") as f:
         f.attrs["instruction"] = "Pick up the book."
         f["action_valid"][2, 30] = False
     with pytest.raises(ValueError, match="action"):
-        wave01_data.read_episode(*args)
+        data.read_episode(*args)
 
 
 @pytest.mark.parametrize("model", ["pi05", "gr00t"])
@@ -131,7 +134,6 @@ def test_publish_sdk_layout(model, tmp_path, monkeypatch):
         (source / name).write_text("{}")
     cfg = {"model": model, "embodiment": "fr3_sharpa"}
     job = SimpleNamespace(
-        pi=model == "pi05",
         dex=dex,
         checkpoint=source,
         work=tmp_path,
@@ -141,12 +143,13 @@ def test_publish_sdk_layout(model, tmp_path, monkeypatch):
         rlinf=dex,
         gr00t=dex,
     )
-    wave01.export(job)
+    adapter = pi_infer if model == "pi05" else gr00t_infer
+    adapter.export(job)
     sdk = Path(json.loads((tmp_path / "export.json").read_text())["checkpoint"])
     assert (sdk / "model.safetensors").samefile(source / "model.safetensors")
     for name in ("infer.py", "joints.json"):
-        assert (sdk / ("rbench_cuda" if job.pi else "") / name).is_file()
-    if job.pi:
+        assert (sdk / ("rbench_cuda" if model == "pi05" else "") / name).is_file()
+    if model == "pi05":
         assert (sdk / "validation/base/paligemma_tokenizer.model").samefile(
             source / "paligemma_tokenizer.model"
         )
@@ -176,30 +179,34 @@ def test_pi05_warm_start_is_explicit_and_smoke_only(sample, tmp_path, monkeypatc
     monkeypatch.setenv("NODE_RANK", "0")
     job = SimpleNamespace(dex=dex, dexjoco=dex, rlinf=dex, work=tmp_path, smoke=False)
     with pytest.raises(ValueError, match="--smoke"):
-        wave01.pi_sdk(job, tmp_path, training=True)
+        pi_train.initialize(job, tmp_path)
     job.smoke = True
     root = tmp_path / "smoke"
     root.mkdir()
-    wave01.pi_sdk(job, root, training=True)
+    pi_train.initialize(job, root)
     assert (root / "validation/base/weights.sha256").read_text() == contract["checkpoint_sha256"]
     assert json.loads((tmp_path / "initialization.json").read_text())["source"] == str(base.resolve())
 
 
 def test_wave01_launch_checks_before_loading_weights(tmp_path, monkeypatch):
     cfg = json.loads((Path(__file__).resolve().parents[1] / "fr3_sharpa/pi05/recipe.json").read_text())
-    job = SimpleNamespace(pi=True, cfg=cfg, work=tmp_path, smoke=False)
+    job = SimpleNamespace(cfg=cfg, work=tmp_path, smoke=False, episodes=tmp_path / "episodes.jsonl")
+    job.episodes.touch()
+    prepared = tmp_path / "prepared.json"
+    prepared.write_text(json.dumps(data.selection(job)))
     monkeypatch.setenv("NNODES", "4")
     monkeypatch.delenv("NODE_RANK", raising=False)
     with pytest.raises(ValueError, match="NODE_RANK"):
-        wave01._launch_train(job, tmp_path)
+        pi_train.train(job)
     monkeypatch.setenv("NNODES", "1")
     monkeypatch.setenv("RUA_WAVE_GPUS_PER_NODE", "2")
     monkeypatch.setenv("RUA_WAVE_MICROBATCH", "3")
     with pytest.raises(ValueError, match="microbatch"):
-        wave01._launch_train(job, tmp_path)
+        pi_train.train(job)
     job.smoke = True
+    prepared.write_text(json.dumps(data.selection(job)))
     with pytest.raises(ValueError, match="global_batch=1"):
-        wave01._launch_train(job, tmp_path)
+        pi_train.train(job)
 
 
 @pytest.mark.parametrize("model", ["pi05", "gr00t"])
@@ -250,15 +257,14 @@ def test_wave01_native_infer_from_exported_sdk(tmp_path, monkeypatch, model):
         monkeypatch.setitem(sys.modules, "infer", SimpleNamespace(WavePolicy=StubWaveModel))
 
     job = SimpleNamespace(
-        pi=model == "pi05",
         cfg=cfg,
         work=tmp_path / "work",
-        data=data_dir,
         checkpoint=sdk,
         smoke=True,
         stage="infer",
     )
-    wave01.infer(job)
+    adapter = pi_infer if model == "pi05" else gr00t_infer
+    adapter.infer(job)
     out = json.loads((job.work / "inference.json").read_text())
     assert out["shape"] == [25, 29] and out["execute_steps"] == 8
     assert seen["torch_seed"] == seen["numpy_seed"] == out["inference_seed"] == 68

@@ -8,6 +8,9 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+from rua_policy import artifacts
+from shared.gripper import data as gripper_data
+
 
 def compose_config(job, backbone):
     """Resolve the same task, data and model settings for SFT, export and inference."""
@@ -139,9 +142,7 @@ def prepare(job):
     from omegaconf import OmegaConf
     from prepare_rbench import prepare_stats
 
-    from . import artifacts as shared
-
-    rows = list(shared.episodes(job))
+    rows = list(gripper_data.episodes(job))
     for task in job.tasks:
         info = json.loads((job.lerobot / task / "meta/info.json").read_text())
         if not job.smoke and info["total_episodes"] < 2:
@@ -182,11 +183,11 @@ def prepare(job):
     if not backbone.is_file():
         raise FileNotFoundError(backbone)
     prompts = prepare_text(job, cfg)
-    shared.write_json(
+    artifacts.write_json(
         job.work / "prepared.json",
         {
-            **shared.identity(job),
-            **shared.manifest(job, rows),
+            **artifacts.identity(job),
+            **gripper_data.manifest(job, rows),
             "backbone": str(backbone),
             "prompt_count": prompts,
         },

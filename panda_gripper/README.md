@@ -2,7 +2,7 @@
 
 Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two 640 × 480 RGB cameras at **20 Hz**. The [pinned RUABench dataset release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data/single-arm-panda) provides **3,840 successful demonstrations across 32 tasks** under `data/single-arm-panda/`.
 
-[Repository Overview](../README.md) · [Environment Setup](../third_party/README.md) · [Data Conversion](../data/README.md) · [Verification Guide](../docs/validation.md)
+[Repository Overview](../README.md) · [Environment Setup](../third_party/README.md) · [Data mapping](data.py) · [Data conversion](../docs/data.md) · [Verification Guide](../docs/validation.md)
 
 ## Embodiment specification
 
@@ -26,7 +26,7 @@ Three recordings in this release have only a seed in the directory name. Keep th
 
 ## Start with one recording
 
-Set up the [launcher and model environment](../third_party/README.md) and the [CPU converter](../data/README.md#gripper-conversion). From the repository root, download the reference episode and preview your recipe.
+Set up the [launcher and model environment](../third_party/README.md) and the [CPU converter](../docs/data.md#gripper-conversion). From the repository root, download the reference episode and preview your recipe.
 
 ```bash
 export RUA_DATA=/datasets/RUABench

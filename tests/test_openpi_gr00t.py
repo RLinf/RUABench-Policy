@@ -1,12 +1,14 @@
 """CPU tests of the gripper data boundary and native checkpoint hand-off."""
 
 import json
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from rua_policy import artifacts, gr00t, openpi
+from rua_policy import artifacts
+from shared.gripper import data, gr00t, openpi
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,14 +44,14 @@ def test_dual_arm_joint_order_and_instruction(tmp_path):
     )
     (meta / "tasks.jsonl").write_text(json.dumps({"task": "Lift the tray.", "task_index": 0}))
     job = SimpleNamespace(cfg={"embodiment": "dual_arx5_gripper"}, tasks=[folder.name], lerobot=tmp_path)
-    assert list(artifacts.episodes(job)) == [(origin, folder / "episode_0.parquet")]
+    assert list(data.episodes(job)) == [(origin, folder / "episode_0.parquet")]
     (meta / "tasks.jsonl").write_text(json.dumps({"task": "__PENDING__", "task_index": 0}))
     with pytest.raises(ValueError, match="instruction"):
-        list(artifacts.episodes(job))
+        list(data.episodes(job))
     features["names"] = joint_order[7:] + joint_order[:7]
     artifacts.write_json(meta / "info.json", info)
     with pytest.raises(ValueError, match="joint order"):
-        list(artifacts.episodes(job))
+        list(data.episodes(job))
 
 
 def test_openpi_exports_the_recorded_step_and_requires_matching_stats(tmp_path):
@@ -60,7 +62,7 @@ def test_openpi_exports_the_recorded_step_and_requires_matching_stats(tmp_path):
     artifacts.trained(job, step, 2)
     (tmp_path / "9999").mkdir()
     with pytest.raises(ValueError, match="norm_stats"):
-        openpi.main(job)
+        openpi.export(job)
     stats = step / "assets" / cfg["asset_id"]
     stats.mkdir(parents=True)
     values = {key: [1.0] * 8 for key in ("mean", "std", "q01", "q99")}
@@ -68,11 +70,11 @@ def test_openpi_exports_the_recorded_step_and_requires_matching_stats(tmp_path):
     (step / "params/_METADATA").write_text("{}")
     (step / "params/manifest.ocdbt").write_bytes(b"manifest")
     with pytest.raises(ValueError, match="Incomplete Orbax"):
-        openpi.main(job)
+        openpi.export(job)
     data = step / "params/ocdbt.process_0/d"
     data.mkdir(parents=True)
     (data / "shard").write_bytes(b"test")
-    openpi.main(job)
+    openpi.export(job)
     job.stage = "infer"
     assert artifacts.checkpoint(job) == step
     job.smoke = False
@@ -128,7 +130,7 @@ def test_native_openpi_and_gr00t_infer_payloads(tmp_path, monkeypatch, embodimen
         "prompt": "Move the object.",
         **{view: np.full((480, 640, 3), i, dtype=np.uint8) for i, view in enumerate(views)},
     }
-    monkeypatch.setattr(artifacts, "observation", lambda job: obs)
+    monkeypatch.setattr(data, "observation", lambda job: obs)
 
     class StubPiPolicy:
         def infer(self, payload):
@@ -150,7 +152,8 @@ def test_native_openpi_and_gr00t_infer_payloads(tmp_path, monkeypatch, embodimen
     )
     monkeypatch.setitem(sys.modules, "openpi.training.config", SimpleNamespace(get_config=lambda name: name))
     pi_job = SimpleNamespace(cfg=pi_cfg, smoke=True, work=tmp_path)
-    openpi.infer(pi_job, tmp_path)
+    monkeypatch.setattr(openpi, "checkpoint_files", lambda job: (tmp_path, None, None))
+    import_module(f"{embodiment}.pi05.infer").infer(pi_job)
     pi_out = json.loads((tmp_path / "inference.json").read_text())
     np.testing.assert_array_equal(pi_out["actions"], np.tile(obs["state"], (50, 1)))
 
@@ -187,6 +190,7 @@ def test_native_openpi_and_gr00t_infer_payloads(tmp_path, monkeypatch, embodimen
         SimpleNamespace(Gr00tPolicy=lambda tag, p, device, strict: StubGrPolicy()),
     )
     gr_job = SimpleNamespace(cfg=gr_cfg, smoke=True, work=tmp_path)
-    gr00t.infer(gr_job, tmp_path)
+    monkeypatch.setattr(gr00t, "checkpoint_files", lambda job: (tmp_path, []))
+    import_module(f"{embodiment}.gr00t.infer").infer(gr_job)
     gr_out = json.loads((tmp_path / "inference.json").read_text())
     np.testing.assert_array_equal(gr_out["actions"], np.tile(obs["state"], (16, 1)))

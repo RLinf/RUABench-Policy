@@ -1,6 +1,8 @@
 # Dual ARX5 grippers · GR00T N1.7
 
-[Recipe](recipe.json) · [Dual ARX5 overview](../README.md) · [Repository setup](../../README.md) · [Upstream ARX5 code](https://github.com/Iron-Wph/Gr00t/tree/4f63d5baf663a54d99381b443f22f90a4b7442be/rbench_training/arx5_dual)
+[Recipe](recipe.json) · [Training](train.py) · [Inference](infer.py) · [Shared implementation](../../shared/gripper/gr00t.py)
+
+[Dual ARX5 overview](../README.md) · [Repository setup](../../README.md) · [Upstream ARX5 code](https://github.com/Iron-Wph/Gr00t/tree/4f63d5baf663a54d99381b443f22f90a4b7442be/rbench_training/arx5_dual)
 
 Dual ARX5 uses front, physical left-wrist and physical right-wrist RGB views. The `new_embodiment` processor encodes arm targets relative to the measured state and keeps gripper gaps absolute. It uses min/max statistics. The decoded **16 × 14** output contains absolute targets at 20 Hz, with six angles in radians and one gap in metres per arm, left arm first.
 
@@ -25,7 +27,7 @@ export GR00T_COSMOS_ROOT=/models
 hf download Nuoya/sft-ckpt --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --include 'gr00t-n17-rbench-dual-arx5-b1280-40k/*' --local-dir /models/sft-ckpt
 python -m rua_policy dual_arx5_gripper gr00t prepare --data-only --smoke --output runs/replay
-python -m rua_policy dual_arx5_gripper gr00t infer --smoke --output runs/replay \
+python -m dual_arx5_gripper.gr00t.infer --smoke --output runs/replay \
   --checkpoint /models/sft-ckpt/gr00t-n17-rbench-dual-arx5-b1280-40k
 ```
 
@@ -68,7 +70,7 @@ Launch `train` on every host with the same shared paths, `MASTER_ADDR` and `MAST
 ```bash
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 export MASTER_ADDR="${MASTER_ADDR:?}" MASTER_PORT="${MASTER_PORT:-29552}" NODE_RANK="${NODE_RANK:?}"
-python -m rua_policy dual_arx5_gripper gr00t train --output runs/full-training
+python -m dual_arx5_gripper.gr00t.train --output runs/full-training
 ```
 
 When all hosts finish, run `export` and `infer` once on one host using the same output directory. For [RUABench evaluation](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst), use `policy.vla.gr00t.server` with the checkpoint recorded in `export.json` and `--contract policy/vla/gr00t/arx5_dual_14dof.yaml` (port 8779).

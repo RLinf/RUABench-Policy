@@ -4,11 +4,11 @@ Set `RUA_DATA` to a local [RLinf/RUABench](https://huggingface.co/datasets/RLinf
 
 | Embodiment | Directory under `data/` | State and action layout |
 | --- | --- | --- |
-| Panda gripper | `single-arm-panda/` | 7 arm joints and full finger gap |
-| Dual ARX5 grippers | `dual-arm-arx5/` | Left then right, each with 6 arm joints and full finger gap |
-| FR3 Sharpa | `single-arm-sharpa/` | See [Wave01 data and videos](fr3_sharpa/README.md) |
+| [Panda gripper](../panda_gripper/data.py) | `single-arm-panda/` | 7 arm joints and full finger gap |
+| [Dual ARX5 grippers](../dual_arx5_gripper/data.py) | `dual-arm-arx5/` | Left then right, each with 6 arm joints and full finger gap |
+| FR3 Sharpa | `single-arm-sharpa/` | See [Wave01 data and videos](../fr3_sharpa/README.md#recording-format) |
 
-Each episode lives in `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/`. Preserve the original digits, including leading zeros. During `prepare` or `run`, repeat `--task` to select tasks and use `--scene`, `--seed` and `--limit` to narrow the selection. The limit applies per task. Without any filters, `--smoke` uses the [exact reference episode](../docs/validation.md#reference-smoke-trajectories) fetched by `rua_policy.download --smoke`, even in a full snapshot. With filters, it takes the first matching episode per selected task unless you specify a different `--limit`. If you omit `--task` in smoke mode, the reference task still applies. A full run selects every local episode for the embodiment unless filtered.
+Each episode lives in `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/`. Preserve the original digits, including leading zeros. During `prepare` or `run`, repeat `--task` to select tasks and use `--scene`, `--seed` and `--limit` to narrow the selection. The limit applies per task. Without any filters, `--smoke` uses the [exact reference episode](validation.md#reference-smoke-trajectories) fetched by `rua_policy.download --smoke`, even in a full snapshot. With filters, it takes the first matching episode per selected task unless you specify a different `--limit`. If you omit `--task` in smoke mode, the reference task still applies. A full run selects every local episode for the embodiment unless filtered.
 
 ## Download only what you need
 
@@ -25,7 +25,7 @@ The [pinned release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c
 
 ## Gripper conversion
 
-The three gripper models share a CPU conversion step. Reuse an OpenPI environment with the [pinned LeRobot v2.1 writer](../third_party/sources.json), or create a separate environment from the repository root. This minimal environment installs the dataset writer dependencies only.
+The three gripper models share a [CPU converter](../shared/gripper/data.py). Reuse an OpenPI environment with the [pinned LeRobot v2.1 writer](../third_party/sources.json), or create a separate environment from the repository root. This minimal environment installs the dataset writer dependencies only.
 
 ```bash
 python -m rua_policy.sources lerobot

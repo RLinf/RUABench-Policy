@@ -30,12 +30,18 @@ rua-policy-sources = "rua_policy.sources:main"
 
 [tool.setuptools]
 include-package-data = false
-packages = ["rua_policy", "panda_gripper", "dual_arx5_gripper", "fr3_sharpa", "third_party"]
+
+[tool.setuptools.packages.find]
+include = [
+    "rua_policy", "shared", "shared.gripper", "third_party",
+    "panda_gripper", "panda_gripper.*",
+    "dual_arx5_gripper", "dual_arx5_gripper.*",
+    "fr3_sharpa", "fr3_sharpa.*",
+]
+exclude = ["*.__pycache__"]
 
 [tool.setuptools.package-data]
-panda_gripper = ["*/recipe.json"]
-dual_arx5_gripper = ["*/recipe.json"]
-fr3_sharpa = ["*/recipe.json"]
+"*" = ["recipe.json"]
 third_party = ["sources.json"]
 
 [tool.ruff]

@@ -1,6 +1,6 @@
 # FR3 + Sharpa Wave01 (`fr3_sharpa`)
 
-[Repository Overview](../README.md) · [Environment Setup](../third_party/README.md) · [Wave01 Data Format](../data/fr3_sharpa/README.md) · [Verification Guide](../docs/validation.md)
+[Repository Overview](../README.md) · [Environment Setup](../third_party/README.md) · [Recording format](#recording-format) · [Data adapter](data.py) · [SDK](sdk.py) · [Verification Guide](../docs/validation.md)
 
 Single-arm Franka Research 3 (7 arm joints) paired with a 22-DoF Sharpa Wave01 dexterous hand. Both policies consume external and right-wrist RGB views, a measured 29-joint state in radians (`SharpaDex-v1.0` active columns `29:58`), and the task instruction at **20 Hz**, predicting **25 × 29** absolute joint targets in radians (with an 8-step downstream execution window).
 
@@ -11,7 +11,7 @@ Single-arm Franka Research 3 (7 arm joints) paired with a 22-DoF Sharpa Wave01 d
 
 ## Setup
 
-Activate the [launcher](../third_party/README.md#launcher-and-pinned-sources) from the repository root. Set up one model environment using the [π0.5](pi05/README.md#environment) or [GR00T](gr00t/README.md#environment) commands. Follow the [dataset access instructions](../data/README.md#download-only-what-you-need) to download the 401-frame `W-U08` recording.
+Activate the [launcher](../third_party/README.md#launcher-and-pinned-sources) from the repository root. Set up one model environment using the [π0.5](pi05/README.md#environment) or [GR00T](gr00t/README.md#environment) commands. Follow the [dataset access instructions](../docs/data.md#download-only-what-you-need) to download the 401-frame `W-U08` recording.
 
 ```bash
 export RUA_DATA=/datasets/RUABench
@@ -83,3 +83,25 @@ python -m rua_policy fr3_sharpa "$model" infer --output "$output"
 ```
 
 By default, `export` packages the final step in `trained.json`. To use the 12,000-step π0.5 snapshot, add `--checkpoint "$output/full/fr3_sharpa/pi05/training/checkpoint_012000"` to the export command. Pass the SDK path recorded in `export.json` to [RUABench](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) (`pi05-wave01` or `gr00t-wave01`) for Isaac Sim evaluation.
+
+## Recording format
+
+Use the [single-arm-sharpa release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data/single-arm-sharpa) under `$RUA_DATA/data/`. Each episode needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`.
+
+The adapter reads the instruction and success outcome directly from HDF5 attributes. The task, scene and seed must match the selected episode. It checks the SharpaDex joint layout, radians, 20 Hz frame times, terminal frame and both videos.
+
+| HDF5 dataset | Meaning |
+| --- | --- |
+| `observations/qpos` | Measured 65-column joint state |
+| `action` | Applied 65-column absolute joint setpoints |
+| `observations/qpos_valid`, `action_valid` | Per-frame masks marking the 29 active columns |
+| `timestamp`, `done` | Sample time in seconds and terminal flag |
+
+The right arm uses columns `29:36` and the hand uses `36:58`. The 29 active values must be finite and their names must match the [DexHand joint order](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/rbench_cuda/joints.json).
+
+### Preparation outputs
+
+Each model gets its own workspace. The adapter translates the HDF5 attributes into DexHand metadata, creates a frame index from the timestamps and links the source datasets under the names required by the [upstream loader](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/rbench_cuda/data.py#L40-L86). It links the two videos and saves the first observation for inference. Keep the downloaded files in place.
+
+- π0.5 uses DexHand's RGB and joint cache with training-set normalization and a masked left wrist.
+- GR00T uses DexHand's LeRobot v2.1 converter, linked videos and native statistics. Each episode needs at least 25 frames.

@@ -1,14 +1,17 @@
 """Build a local DexHand release view for one selection without touching raw data."""
 
+import hashlib
 import json
+import tempfile
 from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
 
-import cv2
-import h5py
-import numpy as np
-
-from .dataset import selected_episodes
+FOLDER = "single-arm-sharpa"
+SMOKE_EPISODE = "W-U08/warehouse/episode_000001_seed_000000"
+INPUT_FILES = ("trajectory.hdf5", "external.mp4", "wrist.mp4")
+prepare_lerobot = None
+RELEASE = Path("assets/datasets/RUABench-Dexhand-clean")
 
 # The DexHand loader uses the same 65 columns with different dataset names.
 _FIELDS = {
@@ -20,6 +23,9 @@ _FIELDS = {
 
 
 def read_episode(source, selected, joints, dest):
+    import h5py
+    import numpy as np
+
     path = (source / "trajectory.hdf5").resolve(strict=True)
     with h5py.File(path, "r") as f:
         a = f.attrs
@@ -89,6 +95,9 @@ def read_episode(source, selected, joints, dest):
 
 
 def camera(path, frames):
+    import cv2
+    import numpy as np
+
     capture = cv2.VideoCapture(str(path))
     try:
         ok, bgr = capture.read()
@@ -100,12 +109,39 @@ def camera(path, frames):
         capture.release()
 
 
-def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, model: str):
+def selection(job):
+    from rua_policy.artifacts import identity
+
+    return {**identity(job), "selection_sha256": hashlib.sha256(job.episodes.read_bytes()).hexdigest()}
+
+
+@contextmanager
+def staging(job, *, cache_joints=False):
+    """Publish a selection only after the model's own preparation and checks succeed."""
+    from rua_policy.artifacts import write_json
+
+    selected = selection(job)
+    dest = job.work / "data"
+    if dest.exists():
+        raise FileExistsError(f"Use a fresh work directory: {dest} exists")
+    with tempfile.TemporaryDirectory(dir=job.work) as temp:
+        output = Path(temp) / "data"
+        summary = prepare(job.raw, job.episodes, job.dex, output, cache_joints=cache_joints)
+        yield output
+        output.rename(dest)
+    write_json(job.work / "prepared.json", {**selected, **summary})
+
+
+def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, *, cache_joints: bool):
     """Stage only selected episodes. Preserve absolute references to both videos and HDF5."""
+    import numpy as np
+
+    from rua_policy.dataset import selected_episodes
+
     joints = json.loads((dexhand / "rbench_cuda/joints.json").read_text())
     if len(set(joints)) != 29 or len(joints) != 29:
         raise ValueError("Expected 29 distinct joints in the DexHand adapter")
-    release = output / "assets/datasets/RUABench-Dexhand-clean"
+    release = output / RELEASE
     by_task = Counter()
     records, rows = [], []
     shape = None
@@ -117,7 +153,7 @@ def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, model: str):
         (out / "videos").mkdir(parents=True)
         meta, arrays = read_episode(src, selected, joints, out)
         n = meta["frame_count"]
-        if model == "gr00t" and n < 25:
+        if cache_joints and n < 25:
             raise ValueError(f"{rel}: GR00T requires at least 25 frames")
         (out / "metadata.json").write_text(json.dumps(meta))
         images = {}
@@ -141,7 +177,7 @@ def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, model: str):
         records.append({"path": str(rel), "split": "train"})
         # GR00T reads only joint arrays from the shared schema. Avoid a second
         # full RGB cache and a dependency on the pi05 training environment.
-        if model == "gr00t":
+        if cache_joints:
             slot = f"{i:06d}"
             target = output / "cache" / slot
             target.mkdir(parents=True)
@@ -162,3 +198,4 @@ def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, model: str):
     if rows:
         (output / "cache/rows.json").write_text(json.dumps(rows))
     print(json.dumps(summary))
+    return summary

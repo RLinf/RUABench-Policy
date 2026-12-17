@@ -1,6 +1,8 @@
 # FastWAM · Panda gripper
 
-[Recipe](recipe.json) · [Panda overview](../README.md) · [Repository setup](../../README.md) · [RLinf FastWAM guide](https://github.com/Iron-Wph/RLinf_v0.4/blob/3978e47047a69722c1b5091c84578c8746a801b8/examples/sft/README_rbench_fastwam.md)
+[Recipe](recipe.json) · [Training](train.py) · [Inference](infer.py) · [Shared implementation](../../shared/gripper/fastwam.py)
+
+[Panda overview](../README.md) · [Repository setup](../../README.md) · [RLinf FastWAM guide](https://github.com/Iron-Wph/RLinf_v0.4/blob/3978e47047a69722c1b5091c84578c8746a801b8/examples/sft/README_rbench_fastwam.md)
 
 [This recipe](recipe.json) places the external and wrist RGB images side by side (`192 × 512`), encodes instructions to 128 UMT5-XXL tokens, and uses an action shift of `1.0`. Each 20 Hz prediction returns **32 × 8** absolute targets (`7` arm joint angles in radians and `1` gripper width in metres).
 
@@ -18,7 +20,7 @@
 
 ## Environment for both grippers
 
-Start in the repository root with the [launcher](../../third_party/README.md) active and [the gripper converter](../../data/README.md#gripper-conversion) configured. Set `RUA_DATA` to the dataset root. Pick one of the two setups below.
+Start in the repository root with the [launcher](../../third_party/README.md) active and [the gripper converter](../../docs/data.md#gripper-conversion) configured. Set `RUA_DATA` to the dataset root. Pick one of the two setups below.
 
 **Published weights only.** The launcher imports FastWAM from the pinned checkout. This example uses PyTorch 2.7.1 with CUDA 12.6.
 
@@ -65,7 +67,7 @@ hf download Wan-AI/Wan2.2-TI2V-5B --revision 921dbaf3f1674a56f47e83fb80a34bac8a8
   --local-dir "$DIFFSYNTH_MODEL_BASE_PATH/Wan-AI/Wan2.2-TI2V-5B"
 python -m rua_policy.download panda_gripper --smoke
 python -m rua_policy panda_gripper fastwam prepare --data-only --smoke --output runs/released
-python -m rua_policy panda_gripper fastwam infer --smoke --output runs/released \
+python -m panda_gripper.fastwam.infer --smoke --output runs/released \
   --checkpoint "$FASTWAM_BUNDLE/single_arm/global_step_65877/fastwam_65877.pt"
 ```
 
