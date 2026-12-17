@@ -1,4 +1,4 @@
-"""Download one reference episode or selected tasks from a fixed RUABench release."""
+"""Download a reference episode, selected tasks or one full embodiment."""
 
 import argparse
 import os
@@ -54,25 +54,31 @@ def fetch(root, body, include):
 
 
 def main():
-    p = argparse.ArgumentParser(prog="python -m infra.download", description=__doc__)
+    p = argparse.ArgumentParser(prog="python -m infra.download", description=__doc__, allow_abbrev=False)
     p.add_argument("embodiment", choices=FOLDERS)
     p.add_argument("--data", type=Path, default=os.getenv("RUA_DATA"), help="snapshot destination")
     group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument("--all", action="store_true", help="all recordings for this embodiment")
     group.add_argument("--smoke", action="store_true", help="only the reference episode for this embodiment")
     group.add_argument("--task", action="append", help="all scenes for a task ID (repeatable)")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
-    try:
-        selected = patterns(args.embodiment, args.task, args.smoke)
-    except ValueError as exc:
-        p.error(str(exc))
+    if args.all:
+        selected = [f"data/{FOLDERS[args.embodiment]}/*"]
+    else:
+        try:
+            selected = patterns(args.embodiment, args.task, args.smoke)
+        except ValueError as exc:
+            p.error(str(exc))
     if args.dry_run:
         print(DATASET, REVISION, *selected, sep="\n")
         return
     if not args.data:
         p.error("Use --data or set RUA_DATA")
-    root = body_root(args.data, args.embodiment).parent.parent
-    fetch(root, args.embodiment, selected)
+    directory = body_root(args.data, args.embodiment)
+    if directory.parent.name != "data":
+        p.error("Downloads require a snapshot root, its data/ directory or data/<embodiment-folder>")
+    fetch(directory.parent.parent, args.embodiment, selected)
 
 
 if __name__ == "__main__":

@@ -27,14 +27,12 @@ The [GR00T release](gr00t/README.md) is a 40,000-step checkpoint from a separate
 
 ## Start with one recording
 
-Set up the [launcher and model environment](../upstream_deps/README.md) and the [CPU converter](../docs/data.md#gripper-conversion). From the repository root, download the reference episode and preview your recipe.
+Activate the [launcher](../upstream_deps/README.md#launcher-and-pinned-sources), request [dataset access](../docs/data.md#download-only-what-you-need) and run from the repository root. The same recording works for all three models.
 
 ```bash
+hf auth login
 export RUA_DATA=/datasets/RUABench
 python -m infra.download dual_arx5_gripper --smoke
-python -m infra dual_arx5_gripper pi05 run --smoke --dry-run
 ```
 
-For a real run, follow [π0.5](pi05/README.md), [GR00T N1.7](gr00t/README.md) or [FastWAM](fastwam/README.md). Each guide covers checkpoint selection and the commands to predict actions or train a model.
-
-The converter reads RGB frames from the trajectory HDF5 file. To reuse LeRobot v2.1 Parquet files across models, optionally set `RUA_LEROBOT_DIR` to a shared directory for **one embodiment and one episode selection**. When switching from smoke to full training, unset it or choose a new cache and output directory.
+Follow the model link above for weights and commands. To share a conversion across models, set `RUA_LEROBOT_DIR` for one robot and one selection only. Use a fresh cache and output path when switching to full training.

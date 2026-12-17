@@ -10,81 +10,42 @@ from . import dataset, sources
 from .runner import STAGES, Run
 
 
-def parse(argv=None, *, target=None):
+def _parser(target):
+    """Expose only relevant flags for a model's train or infer entry point."""
     p = argparse.ArgumentParser(prog=f"python -m {target or 'infra'}", description=__doc__)
     stage = None
     if target:
-        embodiment, model, stage = target.split(".")
+        body, model, stage = target.split(".")
         action = "Train" if stage == "train" else "Run inference with"
-        p.description = f"{action} {embodiment}/{model} using its prepared workspace."
+        p.description = f"{action} {body}/{model} using its prepared workspace."
+        p.set_defaults(embodiment=body, model=model, stage=stage, checkpoint=None, smoke_gpus=None)
         p.set_defaults(
-            embodiment=embodiment,
-            model=model,
-            stage=stage,
-            data=None,
-            task=[],
-            scene=None,
-            seed=None,
-            limit=None,
-            data_only=False,
-            checkpoint=None,
-            smoke_gpus=None,
-            lerobot_dir=None,
+            data=None, task=[], scene=None, seed=None, limit=None, data_only=False, lerobot_dir=None
         )
     else:
         p.add_argument("embodiment", choices=dataset.BODIES)
         p.add_argument("model", help="model directory in the selected embodiment")
-        p.add_argument(
-            "stage",
-            choices=(*STAGES, "run"),
-            help="run executes prepare, train, export and infer sequentially",
-        )
-        p.add_argument(
-            "--task",
-            action="append",
-            default=[],
-            help="training task ID (repeatable). Defaults to the reference smoke task when --smoke is set",
-        )
-        p.add_argument("--scene", help="restrict training examples to this scene")
-        p.add_argument("--seed", help="exact training seed digits including leading zeros")
-        p.add_argument("--limit", type=int, help="maximum episodes per training task")
-        p.add_argument(
-            "--data-only",
-            action="store_true",
-            help="prepare gripper observations for existing weights without building training artifacts",
-        )
-        p.add_argument(
-            "--data",
-            type=Path,
-            default=os.getenv("RUA_DATA"),
-            help="HF snapshot root, data/ or embodiment directory",
-        )
-    p.add_argument(
-        "--output", type=Path, default=Path("runs"), help="parent for smoke|full/<embodiment>/<model>"
-    )
-    if not target or dataset.BODIES[embodiment].prepare_lerobot:
-        p.add_argument(
-            "--lerobot-dir",
-            type=Path,
-            help="shared task-local LeRobot v2.1 cache for gripper models (defaults to <work>/lerobot)",
-        )
-    p.add_argument(
-        "--smoke",
-        action="store_true",
-        help="use the smoke workspace and short training schedule",
-    )
+        p.add_argument("stage", choices=(*STAGES, "run"), help="run executes all four stages in order")
+        p.add_argument("--data", type=Path, default=os.getenv("RUA_DATA"), help="local dataset root")
+        p.add_argument("--task", action="append", default=[], help="task ID (repeatable)")
+        p.add_argument("--scene", help="select one scene")
+        p.add_argument("--seed", help="exact seed digits including leading zeros")
+        p.add_argument("--limit", type=int, help="maximum episodes per task")
+        p.add_argument("--data-only", action="store_true", help="prepare gripper data for released weights")
+    if not target or dataset.BODIES[body].prepare_lerobot:
+        p.add_argument("--lerobot-dir", type=Path, help="shared LeRobot v2.1 cache for one gripper dataset")
     if stage != "infer":
-        p.add_argument(
-            "--smoke-gpus",
-            type=int,
-            metavar="N",
-            help="use N visible GPUs on one host with one sample per GPU for smoke training",
-        )
+        p.add_argument("--smoke-gpus", type=int, metavar="N", help="smoke train with one sample per GPU")
     if stage != "train":
-        p.add_argument("--checkpoint", type=Path, help="explicit weights for export or infer")
-    p.add_argument(
-        "--dry-run", action="store_true", help="preview commands without reading data or running frameworks"
-    )
+        p.add_argument("--checkpoint", type=Path, help="existing weights for export or inference")
+    p.add_argument("--output", type=Path, default=Path("runs"), help="output root (default runs/)")
+    p.add_argument("--smoke", action="store_true", help="use the reference episode and short schedule")
+    p.add_argument("--dry-run", action="store_true", help="preview commands without data or GPU access")
+    return p
+
+
+def parse(argv=None, *, target=None):
+    p = _parser(target)
     args = p.parse_args(argv)
     if (
         not args.model.isidentifier()
@@ -101,7 +62,8 @@ def parse(argv=None, *, target=None):
                 p.error("CUDA_VISIBLE_DEVICES must list exactly --smoke-gpus distinct devices")
     if args.limit is not None and args.limit < 1:
         p.error("--limit must be positive")
-    gripper = dataset.BODIES[args.embodiment].prepare_lerobot is not None
+    body = dataset.BODIES[args.embodiment]
+    gripper = body.prepare_lerobot is not None
     if args.lerobot_dir and not gripper:
         p.error("--lerobot-dir applies to gripper embodiments only")
     if gripper and not args.lerobot_dir and os.getenv("RUA_LEROBOT_DIR"):

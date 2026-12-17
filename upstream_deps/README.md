@@ -1,6 +1,6 @@
 # Upstream dependencies and environment setup
 
-Use a Linux GPU machine with Git, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/). Keep separate Python virtual environments for the lightweight launcher, the CPU LeRobot converter, and each model framework. Commands assume the repository root.
+Use Linux, Git and [uv](https://docs.astral.sh/uv/). Run commands from the repository root. Keep the launcher active and use a separate environment for each model framework.
 
 ## Launcher and pinned sources
 
@@ -10,25 +10,25 @@ source .venv/bin/activate
 uv pip install -e .
 ```
 
-Fetch only the repositories listed for your model below. [`sources.json`](sources.json) pins the revision of each dependency. The launcher checks the revision and tracked files before running a stage. Use `python -m infra.sources --check openpi lerobot` to verify existing checkouts without downloading anything.
+Pick one row. The linked setup commands fetch the [pinned revisions](sources.json) under `upstream_deps/`. Set each interpreter to an absolute path. Unset interpreters fall back to the launcher.
 
-Checkouts default to `upstream_deps/<name>`. To reuse a clean checkout in another location, set `RUA_<NAME>_ROOT` before setup, for example `export RUA_OPENPI_ROOT=/src/openpi`.
-
-**Upgrading?** Reinstall the launcher with `uv pip install -e .`. In scripts, replace `python -m runtime` or `python -m rua_policy` with `python -m infra`, including `infra.download` and `infra.sources`. The installed `rua-policy`, `rua-policy-download` and `rua-policy-sources` commands keep their names.
-
-| Recipe family | Arguments for `python -m infra.sources` | Python interpreter variables |
+| Policy | Environment | Additional setup |
 | --- | --- | --- |
-| Gripper π0.5 | `openpi lerobot` | `RUA_OPENPI_PYTHON`, `RUA_DATA_PYTHON` |
-| Gripper GR00T N1.7 | `gr00t lerobot` | `RUA_GR00T_PYTHON`, `RUA_DATA_PYTHON` |
-| Gripper FastWAM | `fastwam rlinf lerobot` | `RUA_RLINF_PYTHON`, `RUA_FASTWAM_PYTHON`, `RUA_DATA_PYTHON` |
-| Wave01 π0.5 | `dexhand dexjoco wave_rlinf` | `RUA_DEXHAND_PYTHON` |
-| Wave01 GR00T N1.7 | `dexhand wave_gr00t` | `RUA_WAVE_GR00T_PYTHON` |
+| Gripper π0.5 | [OpenPI](#openpi) | [CPU converter](../docs/data.md#gripper-conversion) |
+| Gripper GR00T | [GR00T](#gr00t) | [CPU converter](../docs/data.md#gripper-conversion) and [Cosmos](#cosmos-backbone) |
+| Gripper FastWAM | [Published inference](../panda_gripper/fastwam/README.md#published-weights-only) or [training](../panda_gripper/fastwam/README.md#training-and-inference) | [CPU converter](../docs/data.md#gripper-conversion) |
+| Wave01 π0.5 | [DexHand and RLinf](../fr3_sharpa/pi05/README.md#environment) | [FR3 recordings](../fr3_sharpa/README.md#setup) |
+| Wave01 GR00T | [Isaac-GR00T](../fr3_sharpa/gr00t/README.md#environment) | [FR3 recordings](../fr3_sharpa/README.md#setup) and [Cosmos](#cosmos-backbone) |
 
-Keep `.venv` active. Set each `RUA_*_PYTHON` variable to an absolute interpreter path. Unset variables fall back to the active launcher interpreter. Both gripper embodiments share [the CPU LeRobot v2.1 converter](../docs/data.md#gripper-conversion) (`RUA_DATA_PYTHON`).
+To reuse clean checkouts, set `RUA_<NAME>_ROOT` before setup, e.g. `export RUA_OPENPI_ROOT=/src/openpi`. Verify without downloading with `python -m infra.sources --check openpi lerobot`.
+
+**Upgrading?** Run `uv pip install -e .` again and replace `python -m runtime` or `python -m rua_policy` with `python -m infra` in scripts. The installed `rua-policy`, `rua-policy-download` and `rua-policy-sources` commands keep their names.
 
 ## Model environments
 
-**Gripper π0.5.** Install [OpenPI](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/installation.md) and verify both JAX training configurations. The [upstream training guide](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/training.md) describes base parameters. For offline inference, follow the [tokenizer cache instructions](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/evaluation.md) and set `OPENPI_DATA_HOME` before running OpenPI.
+### OpenPI
+
+Install [OpenPI](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/installation.md) and verify both JAX training configurations. The [upstream training guide](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/training.md) describes base parameters. For offline inference, follow the [tokenizer cache instructions](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/evaluation.md) and set `OPENPI_DATA_HOME` before running OpenPI.
 
 ```bash
 python -m infra.sources openpi lerobot
@@ -38,7 +38,9 @@ export RUA_OPENPI_PYTHON="$RUA_OPENPI_ROOT/.venv/bin/python"
 "$RUA_OPENPI_PYTHON" -c 'from openpi.training.config import get_config as get; print(get("pi05_rbench_panda").name, get("pi05_rbench_arx5").name)'
 ```
 
-**Gripper GR00T N1.7.** Use the pinned GR00T Python 3.12 environment with FFmpeg 4–7 (`libx264`) and compatible PyAV / TorchCodec decoder libraries. Set `GR00T_MODEL` to the local N1.7 model directory and `GR00T_COSMOS_ROOT` to the parent directory of `nvidia/Cosmos-Reason2-2B/` for [offline execution](#cosmos-backbone).
+### GR00T
+
+Use the pinned GR00T Python 3.12 environment with FFmpeg 4–7 (`libx264`) and compatible PyAV / TorchCodec decoder libraries. Set `GR00T_MODEL` to the local N1.7 model directory and `GR00T_COSMOS_ROOT` to the parent directory of `nvidia/Cosmos-Reason2-2B/` for [offline execution](#cosmos-backbone).
 
 ```bash
 python -m infra.sources gr00t lerobot
@@ -48,15 +50,6 @@ export RUA_GR00T_PYTHON="$RUA_GR00T_ROOT/.venv/bin/python"
 uv pip install --python "$RUA_GR00T_PYTHON" av==17.0.0
 "$RUA_GR00T_PYTHON" -c 'import av, torchcodec, pyarrow'
 ```
-
-**Gripper FastWAM.** The `train` stage needs the RLinf checkout. For inference with a published bundle, fetch `fastwam` and `lerobot` and set `RUA_FASTWAM_PYTHON`. For training, define the RLinf and FastWAM checkout paths, then follow the [shared installation and Wan2.2 weight guide](../panda_gripper/fastwam/README.md#environment-for-both-grippers). Both `RUA_RLINF_PYTHON` and `RUA_FASTWAM_PYTHON` use the same RLinf CUDA environment importing the pinned FastWAM checkout:
-
-```bash
-export RUA_RLINF_ROOT="${RUA_RLINF_ROOT:-$PWD/upstream_deps/rlinf}"
-export RUA_FASTWAM_ROOT="${RUA_FASTWAM_ROOT:-$PWD/upstream_deps/fastwam}"
-```
-
-**FR3 + Sharpa Wave01.** Use the dedicated [Wave01 π0.5](../fr3_sharpa/pi05/) or [Wave01 GR00T N1.7](../fr3_sharpa/gr00t/) environment. Note that Wave01 π0.5 uses RLinf's PyTorch checkpoint layout whereas gripper π0.5 uses OpenPI's JAX layout, and Wave01 GR00T registers its own 29-DoF modality configuration.
 
 ## Cosmos backbone
 
@@ -68,10 +61,6 @@ export RUA_WAVE_COSMOS="$GR00T_COSMOS_ROOT/nvidia/Cosmos-Reason2-2B"
 hf download nvidia/Cosmos-Reason2-2B --revision 9ce19a195e423419c349abfc86fd07178b230561 \
   --local-dir "$RUA_WAVE_COSMOS"
 ```
-
-## Benchmark evaluation
-
-Closed-loop Isaac Sim evaluation is managed separately in [`RLinf/RUABench`](https://github.com/RLinf/RUABench/blob/main/docs/source-en/start/installation.rst). Once `export` and `infer` succeed in this repository, pass the checkpoint recorded in `export.json` to the baseline policy servers in `RLinf/RUABench`.
 
 ## Environment variables
 
@@ -86,7 +75,7 @@ Closed-loop Isaac Sim evaluation is managed separately in [`RLinf/RUABench`](htt
 | **Gripper GR00T** | `RUA_GR00T_PYTHON` | GR00T (Python 3.12, PyTorch + FFmpeg/PyAV) interpreter |
 | | `GR00T_MODEL` | Local `GR00T-N1.7-3B` base model or published SFT directory |
 | | `GR00T_COSMOS_ROOT` | Parent directory containing `nvidia/Cosmos-Reason2-2B/` for offline runs |
-| **Gripper FastWAM** | `RUA_RLINF_PYTHON` / `RUA_FASTWAM_PYTHON` | Shared RLinf FSDP2 + FastWAM interpreter |
+| **Gripper FastWAM** | `RUA_RLINF_PYTHON` / `RUA_FASTWAM_PYTHON` | RLinf for training and FastWAM for other stages. For a released bundle only the FastWAM interpreter is needed |
 | | `DIFFSYNTH_MODEL_BASE_PATH` | Parent directory containing `Wan-AI/Wan2.2-TI2V-5B/` |
 | | `FASTWAM_PREPROCESS_DEVICE` | Optional device for training data preparation (use `cpu` when GPU memory is limited) |
 | | `FASTWAM_INFERENCE_SEED` | Diffusion noise seed for `infer` (defaults to `42`) |

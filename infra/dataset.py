@@ -86,6 +86,22 @@ def release_files(manifest):
     return release["files"]
 
 
+def _verify_episode(raw, row, body, release):
+    """The gripper converter hashes the trajectory itself when it builds the cache."""
+    checksums = {}
+    for filename in body.INPUT_FILES:
+        name = f"data/{raw.name}/{row['path']}/{filename}"
+        if name not in release:
+            raise ValueError(f"Missing {name} in {raw.name}.json")
+        checksums[filename] = release[name]
+        if body.prepare_lerobot and filename == "trajectory.hdf5":
+            continue
+        with (raw / row["path"] / filename).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != release[name]:
+                raise ValueError(f"SHA-256 mismatch for {name}")
+    row.update(dataset=DATASET, revision=REVISION, sha256=checksums)
+
+
 def prepare_selection(ctx, args):
     rows = select(
         ctx.raw, args.task, args.scene, args.seed, args.limit or (1 if ctx.smoke else None), args.reference
@@ -94,18 +110,7 @@ def prepare_selection(ctx, args):
     if manifest.exists():
         release = release_files(manifest)
         for row in rows:
-            checksums = {}
-            for filename in BODIES[ctx.embodiment].INPUT_FILES:
-                name = f"data/{ctx.raw.name}/{row['path']}/{filename}"
-                if name not in release:
-                    raise ValueError(f"Missing {name} in {manifest}")
-                checksums[filename] = release[name]
-                # The gripper converter already hashes every source for its LeRobot manifest.
-                if BODIES[ctx.embodiment].prepare_lerobot is None or filename != "trajectory.hdf5":
-                    with (ctx.raw / row["path"] / filename).open("rb") as f:
-                        if hashlib.file_digest(f, "sha256").hexdigest() != release[name]:
-                            raise ValueError(f"SHA-256 mismatch for {name}")
-            row.update(dataset=DATASET, revision=REVISION, sha256=checksums)
+            _verify_episode(ctx.raw, row, BODIES[ctx.embodiment], release)
     text = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
     if ctx.episodes.exists() and ctx.episodes.read_text() != text:
         raise ValueError("Selection differs from the saved run. Choose a new --output.")

@@ -1,26 +1,28 @@
-# FastWAM · Dual ARX5 grippers
+# Dual ARX5 grippers · FastWAM
 
 [Recipe](recipe.json) · [Training](train.py) · [Inference](infer.py) · [Shared implementation](../../shared/gripper/fastwam.py)
 
 [Dual ARX5 overview](../README.md) · [Repository setup](../../README.md) · [Shared FastWAM guide](../../panda_gripper/fastwam/README.md)
 
-[This recipe](recipe.json) places the external view above the two wrist views in a `384 × 320` mosaic, encodes instructions to 160 UMT5-XXL tokens, and uses an action shift of `5.0`. Each 20 Hz prediction returns **32 × 14** absolute targets ordered **physical left arm first, then right arm** (`6` joint angles in radians + `1` gripper width in metres per arm).
-
 ## Configuration summary
 
 | Parameter | Setting |
 | --- | --- |
-| Upstream trainer & config | RLinf FSDP2 + FastWAM · `task=rbench_dual_arx5` · `rbench_fastwam_arx5_dual` |
-| Visual, text & state inputs | External-over-wrists 3-view mosaic (`384 × 320`) · UMT5-XXL (`context_length=160`) · 14-D (`left` 7-D, `right` 7-D) |
-| Action space & diffusion | **32 × 14** absolute targets · `action_shift=5.0` · `denoise_steps=10` |
-| Full schedule (`train`) | 3 epochs · global batch 256 (`micro=8`) · `lr=1e-4` · 4 × 8 GPUs (Ray FSDP2) · 5% validation split |
-| Smoke schedule (`--smoke`) | 3 steps · single-node local Ray · `micro_batch_size=1` · `val_set_proportion=0.0` |
-| Backbone & released weights | `DIFFSYNTH_MODEL_BASE_PATH` (`Wan-AI/Wan2.2-TI2V-5B`) · released bundle: `EDuoLong/fastwam/dual_arm/global_step_17500` |
-| RUABench evaluation hand-off | Policy `fastwam` (`wam`) · contract `policy/wam/fastwam/arx5_dual_14dof.yaml` · default port `8781` |
+| Trainer | RLinf FSDP2 · `task=rbench_dual_arx5` · `rbench_fastwam_arx5_dual` |
+| Inputs | External RGB above the two wrist views (`384 × 320`) · UMT5-XXL (160 tokens) · 14-D state |
+| Output at 20 Hz | **32 × 14** absolute targets · physical left arm then right · 6 joint angles (rad) and gripper width (m) per arm |
+| Diffusion | `action_shift=5.0` · 10 denoising steps · default seed 42 |
+| Full training | 4 nodes × 8 GPUs · 3 epochs · global batch 256 · microbatch 8 · LR `1e-4` · 5% held out per task |
+| Smoke training | 1 node · 3 steps · 1 sample per GPU · no holdout |
+| RUABench | `fastwam` · `policy/wam/fastwam/arx5_dual_14dof.yaml` · port `8781` |
+
+## Setup
+
+Follow the [shared FastWAM setup](../../panda_gripper/fastwam/README.md#environment-for-both-grippers). Keep the launcher active with `RUA_DATA`, `RUA_DATA_PYTHON` and `RUA_FASTWAM_PYTHON` set.
 
 ## Inference with published weights
 
-Follow the [shared FastWAM environment setup](../../panda_gripper/fastwam/README.md#environment-for-both-grippers) and obtain access to [`EDuoLong/fastwam`](https://huggingface.co/EDuoLong/fastwam/tree/4f0e891df9148f7aa07f4f83e9e71abf5f18c760). With `RUA_DATA` and the data and FastWAM interpreters configured, run the reference coffee episode using the released dual-arm checkpoint and its own normalization statistics.
+Request access to [EDuoLong/fastwam](https://huggingface.co/EDuoLong/fastwam/tree/4f0e891df9148f7aa07f4f83e9e71abf5f18c760). The dual-arm bundle includes the exact `B-COFFEE-01` prompt. A single 24 GiB GPU can run this example.
 
 ```bash
 export FASTWAM_BUNDLE=/models/fastwam
@@ -33,21 +35,39 @@ python -m dual_arx5_gripper.fastwam.infer --smoke --output runs/released \
   --checkpoint "$FASTWAM_BUNDLE/dual_arm/global_step_17500/fastwam_17500.pt"
 ```
 
-Inspect `runs/released/smoke/dual_arx5_gripper/fastwam/inference.json` for the **32 × 14** prediction. The DCP parity field is `null` for published weights. The bundle includes the exact `B-COFFEE-01` reference prompt. For an uncached instruction, [download the Wan UMT5 encoder and tokenizer](../../panda_gripper/fastwam/README.md#inference-with-published-weights) before inference.
+Inspect `runs/released/smoke/dual_arx5_gripper/fastwam/inference.json` for **32 × 14** actions. The checkpoint supplies the normalization statistics. Published weights have no local distributed checkpoint (DCP), so `exported_weights_match_dcp` is `null`. For an uncached instruction, [download the Wan UMT5 encoder and tokenizer](../../panda_gripper/fastwam/README.md#uncached-instructions) before inference.
 
 ## Training and export
 
-Follow the [shared training setup and Wan download](../../panda_gripper/fastwam/README.md#environment-for-both-grippers). The three-step smoke run trains about 6B parameters with FSDP2 sharding each linear layer. This example uses six GPUs on one node. A single 24 GiB GPU supports the published-weight inference example above.
+Complete the [training setup and Wan download](../../panda_gripper/fastwam/README.md#training-and-inference). Smoke training fine-tunes both experts with FSDP2 sharding each linear layer. [Allow about 60 GiB](../../docs/validation.md#gpu-memory-and-launch-scope) for the DCP alone.
+
+### Three-step smoke run
+
+Use a fresh output directory. Match `--smoke-gpus` to the number of allocated GPU IDs on one node.
 
 ```bash
-export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5
-export FASTWAM_PREPROCESS_DEVICE=cpu
 python -m infra.download dual_arx5_gripper --smoke
-python -m infra dual_arx5_gripper fastwam run --smoke --smoke-gpus 6 --output runs/demo
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5 FASTWAM_PREPROCESS_DEVICE=cpu \
+  python -m infra dual_arx5_gripper fastwam run --smoke --smoke-gpus 6 --output runs/demo
 ```
 
-The smoke profile converts `B-COFFEE-01`, prepares `dataset_stats.json`, `resolved-config.yaml`, `action_dit.pt`, and `text_cache/` across `cam_high`, `cam_left_wrist`, and `cam_right_wrist`, runs three FSDP2 optimizer updates, exports `fastwam_global_step_3.pt`, and verifies a finite **32 × 14** prediction with zero-tolerance DCP parity (`exported_weights_match_dcp: true` in `inference.json`).
+`run` prepares `B-COFFEE-01` with `cam_high`, `cam_left_wrist` and `cam_right_wrist`, trains for three steps, exports `fastwam_global_step_3.pt` and compares it against the DCP at zero tolerance. Check `runs/demo/smoke/dual_arx5_gripper/fastwam/inference.json` for finite **32 × 14** actions and `exported_weights_match_dcp: true`.
 
-For individual stages, run `prepare`, `train`, `export`, then `infer`. Keep `--smoke-gpus` only for `train` and set it to the number of visible GPUs. Override diffusion noise with `FASTWAM_INFERENCE_SEED` (default `42`), and pre-cache extra prompts before `prepare` via `FASTWAM_PROMPTS` when needed (see [reusing weights and custom prompts](../../panda_gripper/fastwam/README.md#reusing-weights-and-custom-prompts)).
+### Full training
 
-Omit `--smoke` and `--smoke-gpus` for the full 4-node, 32-GPU, 3-epoch training schedule with a 5% validation holdout per task. Hand off the exported `.pt` bundle (with its sibling `resolved-config.yaml`, `dataset_stats.json`, and `text_cache/`) to `policy.wam.fastwam.server` in [`RLinf/RUABench`](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) for bimanual benchmark evaluation.
+Each task needs at least two episodes for the 5% holdout. This example downloads one complete task. For all 13, use the full ARX5 snapshot and omit `--task` from `prepare`. Prepare once on shared storage. Unset `RUA_LEROBOT_DIR` if it points to the smoke cache.
+
+```bash
+python -m infra.download dual_arx5_gripper --task B-COFFEE-01
+python -m infra dual_arx5_gripper fastwam prepare --task B-COFFEE-01 --output runs/train
+```
+
+Start the [four-node Ray cluster](../../panda_gripper/fastwam/README.md#four-node-ray-setup) with eight GPUs per node. Run these commands once on the head node.
+
+```bash
+python -m dual_arx5_gripper.fastwam.train --output runs/train
+python -m infra dual_arx5_gripper fastwam export --output runs/train
+python -m dual_arx5_gripper.fastwam.infer --output runs/train
+```
+
+For [RUABench evaluation](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst), pass the exported `.pt` bundle to `policy.wam.fastwam.server`. See [reusing weights and custom prompts](../../panda_gripper/fastwam/README.md#reusing-weights-and-custom-prompts) for the required sibling files, `FASTWAM_PROMPTS` and `FASTWAM_INFERENCE_SEED`.

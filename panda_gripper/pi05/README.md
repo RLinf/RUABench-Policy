@@ -4,16 +4,16 @@
 
 [Panda overview](../README.md) · [Repository setup](../../README.md) · [OpenPI configuration](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/src/openpi/training/rbench/panda.py)
 
-OpenPI uses the JAX config `pi05_rbench_panda`. Panda uses external and wrist RGB images. Each of the **50 × 8** predicted steps contains seven arm angles in radians followed by one finger gap in metres. Training uses arm deltas from the start of the window, absolute gaps and `q01`/`q99` quantile normalization. The policy returns absolute targets at 20 Hz.
+OpenPI reads the front and wrist RGB images. Each **50 × 8** prediction gives seven arm angles in radians and one gripper gap in metres per step. The JAX config `pi05_rbench_panda` uses arm deltas from the first state, absolute gaps and `q01`/`q99` normalization. Inference returns absolute targets at 20 Hz.
 
 ## Setup
 
-Complete the [environment setup](../../upstream_deps/README.md) and [download the reference recording](../README.md#start-with-one-recording). Keep `RUA_DATA`, `RUA_DATA_PYTHON` and `RUA_OPENPI_PYTHON` set in your shell.
+[Activate the launcher and download one recording](../README.md#start-with-one-recording). Set up [OpenPI](../../upstream_deps/README.md#openpi) and the [CPU converter](../../docs/data.md#gripper-conversion) in the same shell.
 
-OpenPI fetches `gs://big_vision/paligemma_tokenizer.model` on first use, including inference. For offline runs, populate the cache on a connected host and copy it to the same path on each training host.
+OpenPI downloads its tokenizer on first use. For offline runs, populate the cache on a connected host and copy it to each host.
 
 ```bash
-export OPENPI_DATA_HOME="$HOME/.cache/openpi"
+export OPENPI_DATA_HOME="${OPENPI_DATA_HOME:-$HOME/.cache/openpi}"
 mkdir -p "$OPENPI_DATA_HOME/big_vision"
 curl -fL https://storage.googleapis.com/big_vision/paligemma_tokenizer.model \
   -o "$OPENPI_DATA_HOME/big_vision/paligemma_tokenizer.model"
@@ -21,26 +21,23 @@ curl -fL https://storage.googleapis.com/big_vision/paligemma_tokenizer.model \
 
 ## Inference with released weights
 
-Sign in with `hf auth login` using an account with access to the [published checkpoint](https://huggingface.co/Nuoya/sft-ckpt/tree/971465930aed4f34c71ffd139f3cb6fa49ff2f73/pi05_rbench_jax_60000). Keep `params/` and `assets/rbench-pi05-mixed-v2-h50/norm_stats.json` together.
+Keep `params/` and `assets/rbench-pi05-mixed-v2-h50/norm_stats.json` together in the [released checkpoint](https://huggingface.co/Nuoya/sft-ckpt/tree/971465930aed4f34c71ffd139f3cb6fa49ff2f73/pi05_rbench_jax_60000).
 
 ```bash
-export CUDA_VISIBLE_DEVICES=0
-export XLA_PYTHON_CLIENT_PREALLOCATE=false
+export CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false
 hf download Nuoya/sft-ckpt --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --include 'pi05_rbench_jax_60000/*' --local-dir /models/sft-ckpt
 python -m infra panda_gripper pi05 prepare --data-only --smoke --output runs/replay
 XLA_FLAGS="--xla_gpu_autotune_level=0 --xla_gpu_deterministic_ops=true" \
-  python -m panda_gripper.pi05.infer --smoke --output runs/replay \
+  python -m infra panda_gripper pi05 infer --smoke --output runs/replay \
   --checkpoint /models/sft-ckpt/pi05_rbench_jax_60000
 ```
 
-Inspect `runs/replay/smoke/panda_gripper/pi05/inference.json`. The first prediction includes JAX compilation.
-
-The example fixes XLA autotuning and requests deterministic GPU operations for comparisons across fresh processes. Apply the same flags to both processes.
+For the first frame, check that `shape` is `[50, 8]` in `runs/replay/smoke/panda_gripper/pi05/inference.json`. The first call includes JAX compilation. Match XLA flags when [comparing predictions](../../docs/validation.md#comparing-predictions-across-processes).
 
 ## Training
 
-The [pinned training recipe](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/training.md) starts from `gs://openpi-assets/checkpoints/pi05_base/params`. Set `RBENCH_PI05_BASE_PARAMS` to the local **params directory** for offline training. On a connected host, download the parameters once with `gsutil` (Google Cloud CLI). The `params/` from a released SFT checkpoint can also initialize a new fine-tuning run with a fresh optimizer.
+The [upstream training recipe](https://github.com/Iron-Wph/openpi/blob/948ebd40d0a8d99a15d0688a2228b52e6e1550b2/docs/rbench/training.md) starts from π0.5 base. Cache it with `gsutil`. To fine-tune the release instead, skip this block and set `RBENCH_PI05_BASE_PARAMS` to `/models/sft-ckpt/pi05_rbench_jax_60000/params`. Either choice starts a fresh optimizer.
 
 ```bash
 export RBENCH_PI05_BASE_PARAMS=/models/pi05_base/params
@@ -48,36 +45,48 @@ mkdir -p "$RBENCH_PI05_BASE_PARAMS"
 gsutil -m cp -r 'gs://openpi-assets/checkpoints/pi05_base/params/*' "$RBENCH_PI05_BASE_PARAMS/"
 ```
 
-This single-GPU command needs enough memory for the full model, gradients, AdamW state and EMA. A 24 GB RTX 4090 ran out of memory during initialization. For smaller GPUs, see [multi-GPU smoke training](../../docs/validation.md#multi-gpu-smoke-training).
+### Smoke training
+
+The single-GPU default exceeded 24 GB during initialization. On four RTX 4090s, use one sample per GPU with FSDP and allow paging into host RAM. Reserve enough host memory and use a fresh output directory. This changes only the [smoke profile](../../docs/validation.md#multi-gpu-smoke-training).
 
 ```bash
-export RBENCH_PI05_BASE_PARAMS=/models/pi05_base/params
-export CUDA_VISIBLE_DEVICES=0
-export XLA_PYTHON_CLIENT_PREALLOCATE=false
-python -m infra panda_gripper pi05 run --smoke --output runs/demo
+export CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false
+python -m infra panda_gripper pi05 prepare --smoke --output runs/demo
+CUDA_VISIBLE_DEVICES=0,1,2,3 TF_FORCE_UNIFIED_MEMORY=1 XLA_PYTHON_CLIENT_MEM_FRACTION=1.30 \
+  python -m panda_gripper.pi05.train --smoke --smoke-gpus 4 --output runs/demo
+python -m infra panda_gripper pi05 export --smoke --output runs/demo
+python -m panda_gripper.pi05.infer --smoke --output runs/demo
 ```
 
-The smoke profile computes statistics from one trajectory and runs two full-parameter updates with batch 1, one FSDP device and no loader workers. The trainer indexes saves from zero, so the second update appears in checkpoint directory `1`.
+OpenPI updates all parameters twice and numbers saves from zero. The final checkpoint directory is `1`. On a single GPU with sufficient memory, use `python -m infra panda_gripper pi05 run --smoke --output runs/single` instead.
 
 ### Multi-host training
 
-The pinned Panda config defaults to two FSDP devices. This recipe follows the 32-GPU experiment and selects eight. The full schedule uses four hosts, batch 256, 60,000 steps, EMA 0.99 and saves every 1,000 steps. AdamW warms up for 1,000 steps to `2.5e-5` and decays to `2.5e-6` by step 30,000.
+The upstream Panda config defaults to two FSDP devices. This recipe uses eight to match the 32-GPU experiment. Train on 4 × 8 GPUs for 60,000 steps with global batch 256, EMA 0.99 and saves every 1,000 steps. AdamW warms up to `2.5e-5` in 1,000 steps and decays to `2.5e-6` by step 30,000.
 
-Download the desired tasks and run `prepare` once on shared storage. Without task filters the launcher uses every locally available episode for this embodiment.
+**Prepare once on one host.** Use a fresh shared output path mounted identically on all hosts. The download below fetches all tasks for this robot. Skip it if you have a complete snapshot or [select tasks](../../docs/data.md#download-only-what-you-need) for a smaller run.
 
 ```bash
+unset RUA_LEROBOT_DIR
+python -m infra.download panda_gripper --all
 python -m infra panda_gripper pi05 prepare --output runs/full-training
 ```
 
-Run the following on all four hosts with the same `MASTER_ADDR` and a distinct `NODE_RANK` from 0 through 3. Each host needs the same dataset, tokenizer, base parameters and output paths.
+**Train on every host.** Use the same tokenizer and `RBENCH_PI05_BASE_PARAMS`. Set `MASTER_ADDR` to the rank 0 address and `NODE_RANK` to a unique rank from 0 to 3.
 
 ```bash
-export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-export OPENPI_JAX_COORDINATOR="${MASTER_ADDR:?}:29626"
-export OPENPI_JAX_PROCESS_COUNT=4
-export OPENPI_JAX_PROCESS_ID="${NODE_RANK:?}"
-export XLA_PYTHON_CLIENT_PREALLOCATE=false
-python -m panda_gripper.pi05.train --output runs/full-training
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 \
+OPENPI_JAX_COORDINATOR="${MASTER_ADDR:?}:29626" OPENPI_JAX_PROCESS_COUNT=4 \
+OPENPI_JAX_PROCESS_ID="${NODE_RANK:?}" XLA_PYTHON_CLIENT_PREALLOCATE=false \
+  python -m infra panda_gripper pi05 train --output runs/full-training
 ```
 
-Once all hosts finish, run `export` and `infer` on one host using the same output directory. For [RUABench evaluation](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst), use the checkpoint root recorded in `export.json` with `policy.vla.pi05.server`, `--contract policy/vla/pi05/panda_8dof.yaml` (port 8780).
+**Export and infer on one host** after all workers finish.
+
+```bash
+export CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false
+python -m infra panda_gripper pi05 export --output runs/full-training
+python -m infra panda_gripper pi05 infer --output runs/full-training
+```
+
+For [RUABench evaluation](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst), pass the checkpoint directory from `export.json` to `policy.vla.pi05.server` with `--checkpoint`, `--openpi-config pi05_rbench_panda`, `--contract policy/vla/pi05/panda_8dof.yaml` and port 8780.
