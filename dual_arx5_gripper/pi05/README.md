@@ -8,7 +8,7 @@ OpenPI uses the JAX config `pi05_rbench_arx5`. OpenPI receives `cam_high`, `cam_
 
 ## Setup
 
-Complete the [environment setup](../../third_party/README.md) and [download the reference recording](../README.md#start-with-one-recording). Keep `RUA_DATA`, `RUA_DATA_PYTHON` and `RUA_OPENPI_PYTHON` set in your shell.
+Complete the [environment setup](../../upstream/README.md) and [download the reference recording](../README.md#start-with-one-recording). Keep `RUA_DATA`, `RUA_DATA_PYTHON` and `RUA_OPENPI_PYTHON` set in your shell.
 
 OpenPI fetches `gs://big_vision/paligemma_tokenizer.model` on first use, including inference. For offline runs, populate the cache on a connected host and copy it to the same path on each training host.
 
@@ -28,7 +28,7 @@ export CUDA_VISIBLE_DEVICES=0
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 hf download Nuoya/sft-ckpt --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --include 'pi05_rbench_dual_jax_60000/*' --local-dir /models/sft-ckpt
-python -m rua_policy dual_arx5_gripper pi05 prepare --data-only --smoke --output runs/replay
+python -m runtime dual_arx5_gripper pi05 prepare --data-only --smoke --output runs/replay
 XLA_FLAGS="--xla_gpu_autotune_level=0 --xla_gpu_deterministic_ops=true" \
   python -m dual_arx5_gripper.pi05.infer --smoke --output runs/replay \
   --checkpoint /models/sft-ckpt/pi05_rbench_dual_jax_60000
@@ -54,7 +54,7 @@ This single-GPU command needs enough memory for the full model, gradients, AdamW
 export RBENCH_PI05_BASE_PARAMS=/models/pi05_base/params
 export CUDA_VISIBLE_DEVICES=0
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
-python -m rua_policy dual_arx5_gripper pi05 run --smoke --output runs/demo
+python -m runtime dual_arx5_gripper pi05 run --smoke --output runs/demo
 ```
 
 The smoke profile computes statistics from one trajectory and runs two full-parameter updates with batch 1, one FSDP device and no loader workers. The trainer indexes saves from zero, so the second update appears in checkpoint directory `1`.
@@ -66,7 +66,7 @@ The pinned dual-arm config already uses eight FSDP devices. The full schedule us
 Download the desired tasks and run `prepare` once on shared storage. Without task filters the launcher uses every locally available episode for this embodiment.
 
 ```bash
-python -m rua_policy dual_arx5_gripper pi05 prepare --output runs/full-training
+python -m runtime dual_arx5_gripper pi05 prepare --output runs/full-training
 ```
 
 Run the following on all four hosts with the same `MASTER_ADDR` and a distinct `NODE_RANK` from 0 through 3. Each host needs the same dataset, tokenizer, base parameters and output paths.

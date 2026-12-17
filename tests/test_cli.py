@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from rua_policy import artifacts
-from rua_policy.__main__ import main, parse
-from rua_policy.dataset import FOLDERS
-from rua_policy.download import patterns
-from rua_policy.runner import Run, stage_module
+from runtime import artifacts
+from runtime.__main__ import main, parse
+from runtime.dataset import FOLDERS
+from runtime.download import patterns
+from runtime.runner import Run, stage_module
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,7 +46,7 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
                 assert f"--tasks {task}" in preview
             assert f"smoke/{body}/{model}" in preview
             assert "[eval]" not in preview and "[serve]" not in preview
-            assert "third_party/ruabench" not in preview
+            assert "upstream/ruabench" not in preview
             assert (
                 preview.index("[prepare]")
                 < preview.index("[train]")
@@ -100,7 +100,7 @@ def test_run_never_reuses_an_old_checkpoint(tmp_path):
 def test_reject_mismatched_video_and_dataset_revision(tmp_path):
     import hashlib
 
-    from rua_policy import dataset
+    from runtime import dataset
 
     args = parse(
         ["fr3_sharpa", "pi05", "prepare", "--smoke", "--data", str(tmp_path), "--output", str(tmp_path)]

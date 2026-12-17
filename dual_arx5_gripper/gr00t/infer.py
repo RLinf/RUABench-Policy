@@ -11,6 +11,6 @@ infer = partial(
 
 
 if __name__ == "__main__":
-    from rua_policy.__main__ import main
+    from runtime.__main__ import main
 
     main(target=__spec__.name)

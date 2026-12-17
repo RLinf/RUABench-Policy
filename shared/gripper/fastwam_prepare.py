@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from rua_policy import artifacts
+from runtime import artifacts
 from shared.gripper import data as gripper_data
 
 

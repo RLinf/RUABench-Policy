@@ -8,7 +8,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from rua_policy.dataset import BODIES, selected_episodes
+from runtime.dataset import BODIES, selected_episodes
 
 SHAPE = (480, 640, 3)
 FPS = 20

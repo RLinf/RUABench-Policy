@@ -12,7 +12,7 @@ import time
 from contextlib import chdir, nullcontext
 from pathlib import Path
 
-from rua_policy import artifacts, sources
+from runtime import artifacts, sources
 from shared.gr00t import gr00t_files
 from shared.gripper import data as gripper_data
 

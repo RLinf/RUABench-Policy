@@ -9,4 +9,6 @@ __pycache__/
 .env
 .DS_Store
 /runs/
-/third_party/*/
+/upstream/*/
+# Existing local dependency checkouts from before the rename.
+/third_party/

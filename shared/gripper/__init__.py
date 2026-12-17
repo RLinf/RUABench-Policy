@@ -1,6 +1,6 @@
 """Data preparation shared by Panda and dual ARX5."""
 
-from rua_policy import sources
+from runtime import sources
 
 
 def prepare_lerobot(ctx):

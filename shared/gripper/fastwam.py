@@ -10,7 +10,7 @@ import time
 from contextlib import nullcontext
 from pathlib import Path
 
-from rua_policy import artifacts, sources
+from runtime import artifacts, sources
 from shared.gripper import data as gripper_data
 from shared.gripper import fastwam_prepare
 

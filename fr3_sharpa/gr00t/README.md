@@ -18,11 +18,11 @@
 
 ## Environment
 
-From the repository root, activate the [launcher](../../third_party/README.md#launcher-and-pinned-sources). Install FFmpeg 4–7 shared libraries for TorchCodec, then create a separate Python 3.12 environment. The pinned [Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T/tree/708617f5716c63fc0a327391492ea2b91977ae90) environment supplies PyArrow and TorchCodec. The recording adapter also needs h5py.
+From the repository root, activate the [launcher](../../upstream/README.md#launcher-and-pinned-sources). Install FFmpeg 4–7 shared libraries for TorchCodec, then create a separate Python 3.12 environment. The pinned [Isaac-GR00T](https://github.com/NVIDIA/Isaac-GR00T/tree/708617f5716c63fc0a327391492ea2b91977ae90) environment supplies PyArrow and TorchCodec. The recording adapter also needs h5py.
 
 ```bash
-python -m rua_policy.sources dexhand wave_gr00t
-export RUA_WAVE_GR00T_ROOT="${RUA_WAVE_GR00T_ROOT:-$PWD/third_party/wave_gr00t}"
+python -m runtime.sources dexhand wave_gr00t
+export RUA_WAVE_GR00T_ROOT="${RUA_WAVE_GR00T_ROOT:-$PWD/upstream/wave_gr00t}"
 (cd "$RUA_WAVE_GR00T_ROOT" && uv sync --frozen --python 3.12)
 export RUA_WAVE_GR00T_PYTHON="$RUA_WAVE_GR00T_ROOT/.venv/bin/python"
 uv pip install --python "$RUA_WAVE_GR00T_PYTHON" h5py==3.16.0
@@ -30,7 +30,7 @@ uv pip install --python "$RUA_WAVE_GR00T_PYTHON" h5py==3.16.0
 export CUDA_VISIBLE_DEVICES=0
 ```
 
-[Fetch the reference recording](../README.md#setup) and [download the Cosmos backbone](../../third_party/README.md#cosmos-backbone). Keep `RUA_DATA` and `RUA_WAVE_COSMOS` set. The latter points directly to `/models/nvidia/Cosmos-Reason2-2B`.
+[Fetch the reference recording](../README.md#setup) and [download the Cosmos backbone](../../upstream/README.md#cosmos-backbone). Keep `RUA_DATA` and `RUA_WAVE_COSMOS` set. The latter points directly to `/models/nvidia/Cosmos-Reason2-2B`.
 
 ## Published checkpoint
 
@@ -44,8 +44,8 @@ hf download Nuoya/sft-ckpt "$name/config.json" "$name/processor_config.json" \
   "$name/model-00002-of-00002.safetensors" --revision 971465930aed4f34c71ffd139f3cb6fa49ff2f73 \
   --local-dir /models/sft-ckpt
 weights="/models/sft-ckpt/$name"
-python -m rua_policy fr3_sharpa gr00t prepare --smoke --output runs/published
-python -m rua_policy fr3_sharpa gr00t export --smoke --output runs/published --checkpoint "$weights"
+python -m runtime fr3_sharpa gr00t prepare --smoke --output runs/published
+python -m runtime fr3_sharpa gr00t export --smoke --output runs/published --checkpoint "$weights"
 python -m fr3_sharpa.gr00t.infer --smoke --output runs/published
 ```
 
@@ -59,11 +59,11 @@ Choose six available GPU IDs on one host. The example uses one sample per GPU, s
 
 ```bash
 export RUA_WAVE_GR00T_BASE=/models/sft-ckpt/gr00t-n17-dexhand-8tasks-42k
-python -m rua_policy fr3_sharpa gr00t prepare --smoke --output runs/demo
+python -m runtime fr3_sharpa gr00t prepare --smoke --output runs/demo
 CUDA_VISIBLE_DEVICES=0,3,4,5,6,7 NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1 \
   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   python -m fr3_sharpa.gr00t.train --smoke --smoke-gpus 6 --output runs/demo
-python -m rua_policy fr3_sharpa gr00t export --smoke --output runs/demo
+python -m runtime fr3_sharpa gr00t export --smoke --output runs/demo
 CUDA_VISIBLE_DEVICES=0 python -m fr3_sharpa.gr00t.infer --smoke --output runs/demo
 ```
 
