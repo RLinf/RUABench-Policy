@@ -139,13 +139,8 @@ def dcp_directory(path):
 
 def train(job, *, arm):
     _environment(job)
-    prepared = json.loads((job.work / "prepared.json").read_text())
-    inputs = {
-        **artifacts.identity(job),
-        **gripper_data.manifest(job, list(gripper_data.episodes(job))),
-    }
-    if any(prepared[k] != v for k, v in inputs.items()):
-        raise ValueError("Training inputs differ from prepare. Use a new work directory.")
+    selection = {**artifacts.identity(job), **gripper_data.manifest(job, gripper_data.episodes(job))}
+    prepared = artifacts.prepared(job.work, selection, allow_metadata=True)
     destination = job.work / "train" / job.cfg["training_config"] / "checkpoints"
     if destination.exists():
         raise FileExistsError(f"Refusing to mix training runs in {destination}")
@@ -171,10 +166,8 @@ def export(job):
     step = dcp.parents[1].name
     checkpoint = job.work.resolve() / f"fastwam_{step}.pt"
     export_checkpoint(dcp, checkpoint)
-    digest = hashlib.sha256()
     with checkpoint.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
-            digest.update(chunk)
+        digest = hashlib.file_digest(stream, "sha256")
     artifacts.write_json(
         job.work / "export.json",
         {

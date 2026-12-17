@@ -38,8 +38,7 @@ class Run:
             / self.model
         )
         self.episodes = self.work / "episodes.jsonl"
-        self._explicit_lerobot = args.lerobot_dir.expanduser().resolve() if args.lerobot_dir else None
-        self.lerobot = self._explicit_lerobot or (self.work / "lerobot")
+        self.lerobot = args.lerobot_dir.expanduser().resolve() if args.lerobot_dir else self.work / "lerobot"
         self.raw = dataset.body_root(args.data or "RUABench", self.embodiment)
         self.tasks = tuple(args.task)
         self.stage = args.stage
@@ -55,16 +54,8 @@ class Run:
 
     def launch(self, runtime, *, paths, **options):
         """Run one stage in its isolated interpreter, with the local package visible."""
-        cmd = [
-            self.python(runtime),
-            "-m",
-            "infra.runner",
-            self.stage,
-            "--recipe",
-            self.recipe,
-            "--work",
-            self.work,
-        ]
+        cmd = [self.python(runtime), "-m", "infra.runner", self.stage]
+        cmd.extend(["--recipe", self.recipe, "--work", self.work])
         for name, value in options.items():
             cmd.append("--" + name)
             cmd.extend(value if name == "tasks" else [value])
@@ -72,22 +63,20 @@ class Run:
             cmd.append("--smoke")
         if self.checkpoint:
             cmd.extend(["--checkpoint", self.checkpoint])
-        env = {
-            "PYTHONPATH": os.pathsep.join(map(str, paths)),
-            "PYTHONDONTWRITEBYTECODE": "1",
-        }
-        self.exec(list(map(str, cmd)), cwd=sources.ROOT, env=env)
+        self.exec(list(map(str, cmd)), cwd=sources.ROOT, env={"PYTHONPATH": os.pathsep.join(map(str, paths))})
 
     def exec(self, cmd, *, cwd, env=None):
         command = shlex.join(cmd)
         print(f"[{self.stage}] {command}", flush=True)
         if self.dry_run:
             return
+        env = {"PYTHONDONTWRITEBYTECODE": "1", **(env or {})}
         log_name = self.stage
         if self.stage == "train":
-            rank_key = getattr(self.backend, "RANK_ENV", "NODE_RANK")
-            if rank_key in os.environ:
-                log_name += f".{int(os.environ[rank_key])}"
+            env.update(self.train_env)
+            rank = os.getenv(getattr(self.backend, "RANK_ENV", "NODE_RANK"))
+            if rank is not None:
+                log_name += f".{int(rank)}"
         log_path = self.work / f"{log_name}.log"
         print(f"Log: {log_path}", flush=True)
         with log_path.open("a", encoding="utf-8") as log:
@@ -95,7 +84,7 @@ class Run:
             proc = subprocess.run(
                 cmd,
                 cwd=cwd,
-                env={**os.environ, **(env or {}), **(self.train_env if self.stage == "train" else {})},
+                env={**os.environ, **env},
                 stdout=log,
                 stderr=subprocess.STDOUT,
             )
@@ -136,29 +125,34 @@ class Run:
         if not self.dry_run:
             write_json(self.recipe, {**self.cfg, "smoke": profile})
 
+    def open_workspace(self, args):
+        self.work.mkdir(parents=True, exist_ok=True)
+        if self.stage == "run" and any(self.work.iterdir()):
+            raise FileExistsError(f"Use a fresh --output for run. Found existing files in {self.work}")
+        saved = self.work / "input.json"
+        if not saved.exists():
+            if self.stage in ("train", "infer"):
+                raise ValueError(f"Run prepare first under {self.work}")
+            return
+        info = json.loads(saved.read_text())
+        if self.stage == "train":
+            if (self.work / "trained.json").exists():
+                raise FileExistsError(f"Training already completed in {self.work}. Use a fresh --output.")
+            if info.get("data_only"):
+                raise ValueError("Run prepare without --data-only before training")
+        cache = Path(info["lerobot"])
+        if (
+            info["recipe"] != self.cfg
+            or (self.stage == "prepare" and info["raw"] != str(self.raw))
+            or (args.lerobot_dir and cache != self.lerobot)
+        ):
+            raise ValueError("Recipe, dataset root or LeRobot path changed. Use a fresh --output.")
+        self.lerobot = cache
+        self.tasks = tuple(info["tasks"])
+
     def execute(self, args):
         if not self.dry_run:
-            if args.stage == "run" and self.work.exists() and any(self.work.iterdir()):
-                raise FileExistsError(f"Use a fresh --output for run. Found existing files in {self.work}")
-            self.work.mkdir(parents=True, exist_ok=True)
-            saved = self.work / "input.json"
-            if saved.exists():
-                info = json.loads(saved.read_text())
-                if args.stage == "train" and (self.work / "trained.json").exists():
-                    raise FileExistsError(f"Training already completed in {self.work}. Use a fresh --output.")
-                if args.stage == "train" and info.get("data_only"):
-                    raise ValueError("Run prepare without --data-only before training")
-                saved_lerobot = Path(info["lerobot"])
-                if (
-                    info["recipe"] != self.cfg
-                    or (args.stage == "prepare" and info["raw"] != str(self.raw))
-                    or (self._explicit_lerobot and self._explicit_lerobot != saved_lerobot)
-                ):
-                    raise ValueError("Recipe, dataset root or LeRobot path changed. Use a fresh --output.")
-                self.lerobot = saved_lerobot
-                self.tasks = tuple(info["tasks"])
-            elif args.stage in ("train", "infer"):
-                raise ValueError(f"Run prepare first under {self.work}")
+            self.open_workspace(args)
         stages = STAGES if args.stage == "run" else (args.stage,)
         for self.stage in stages:
             if self.stage == "prepare":

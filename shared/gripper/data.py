@@ -1,7 +1,5 @@
 """Convert selected RUABench gripper trajectories to task-local LeRobot v2.1 datasets."""
 
-from __future__ import annotations
-
 import argparse
 import hashlib
 import json
@@ -150,9 +148,7 @@ def convert(raw, selection, output, embodiment):
     for task, origins in sources(raw, selection).items():
         dest = output / task
         if dest.exists():
-            previous = [
-                json.loads(line) for line in (dest / "episode_sources.jsonl").read_text().splitlines()
-            ]
+            previous = _lines(dest / "episode_sources.jsonl")
             if len(origins) != len(previous) or any(
                 any(old.get(k) != v for k, v in row.items())
                 for row, old in zip(origins, previous, strict=True)
@@ -240,12 +236,13 @@ def episodes(job):
 def manifest(job, rows):
     """Bind preparation to the selected data, including episode order and instructions."""
     digest = hashlib.sha256()
-    for origin, file in rows:
+    count = 0
+    for count, (origin, file) in enumerate(rows, 1):
         stat = file.stat()
         digest.update(
             json.dumps([origin, str(file), stat.st_size, stat.st_mtime_ns], sort_keys=True).encode()
         )
-    return {"tasks": list(job.tasks), "episodes": len(rows), "input_fingerprint": digest.hexdigest()}
+    return {"tasks": list(job.tasks), "episodes": count, "input_fingerprint": digest.hexdigest()}
 
 
 def observation(job):

@@ -21,42 +21,22 @@ The released models can each run one prediction on a 24 GB RTX 4090. Training ha
 - With the one-device gripper π0.5 smoke profile, XLA reported about 50 GiB for the input and output buffers of training state initialization on both robots. Allow extra memory for the training step.
 - Wave01 π0.5 ran out of memory during distributed initialization. The pinned trainer uses FP32 with DDP and ZeRO-1. Its 3.35 billion trainable parameters and their gradients alone require about 25 GiB **per GPU**. Additional 24 GB cards cannot hold these replicas. Use GPUs with more memory for this recipe.
 - Wave01 GR00T ran out of memory in the first backward pass on one RTX 4090. The [six-GPU example](../fr3_sharpa/gr00t/README.md#training) completed two optimizer updates using DeepSpeed ZeRO-2.
-- FastWAM fine-tunes both experts. On six RTX 4090s, gathering the entire model for the first forward pass exhausted GPU memory. The smoke profile shards linear layers individually with RLinf FSDP2. The full profile uses the upstream wrapping policy. Allow about 60 GiB for a three-step distributed checkpoint plus space for the exported bundle. See [the six-GPU commands](../README.md#run-individual-stages).
+- FastWAM fine-tunes both experts. On six RTX 4090s, gathering the entire model for the first forward pass exhausted GPU memory. The smoke profile shards linear layers individually with RLinf FSDP2. The full profile uses the upstream wrapping policy. Allow about 60 GiB for a three-step distributed checkpoint plus space for the exported bundle. See [the six-GPU commands](../dual_arx5_gripper/fastwam/README.md#three-step-smoke-run).
 - Run a full multi-host job as separate stages. Use the model guide for host and GPU counts. A `run` launched independently on every host would have each host preparing the same output directory.
 
 ## Multi-GPU smoke training
 
 Use `--smoke-gpus N` with `train --smoke` or `run --smoke` on one host. It assigns one example per GPU and writes the effective training configuration to `train-recipe.json` in the run directory. The source recipe and full training schedule stay unchanged. If you set `CUDA_VISIBLE_DEVICES`, list exactly N distinct allocated devices. Otherwise the trainer uses devices 0 through N−1.
 
-The examples below assume the [model environments](../upstream_deps/README.md), the reference episode and the indicated model files are available. They use 24 GB RTX 4090 cards. Choose a fresh output directory for a repeat run.
+The commands below link to the setup and smoke steps for each recipe. They assume a single host with 24 GB RTX 4090s. Adjust GPU IDs to your allocation. Use a fresh output path per run.
 
-### Gripper π0.5 on four GPUs
-
-For this memory-constrained example, use one FSDP group of four and allow JAX to page into system RAM. Reserve sufficient host memory. These settings can slow training. The example warm-starts from the [Panda release](../panda_gripper/pi05/). To use dual ARX5, change `body` to `dual_arx5_gripper` and the parameter directory to `pi05_rbench_dual_jax_60000/params`.
-
-```bash
-body=panda_gripper
-export RBENCH_PI05_BASE_PARAMS=/models/sft-ckpt/pi05_rbench_jax_60000/params
-export XLA_PYTHON_CLIENT_PREALLOCATE=false
-export CUDA_VISIBLE_DEVICES=0
-python -m infra "$body" pi05 prepare --smoke --output runs/pi-multi
-CUDA_VISIBLE_DEVICES=0,1,2,3 TF_FORCE_UNIFIED_MEMORY=1 XLA_PYTHON_CLIENT_MEM_FRACTION=1.30 \
-  python -m infra "$body" pi05 train --smoke --smoke-gpus 4 --output runs/pi-multi
-python -m infra "$body" pi05 export --smoke --output runs/pi-multi
-XLA_FLAGS="--xla_gpu_autotune_level=0 --xla_gpu_deterministic_ops=true" \
-  python -m infra "$body" pi05 infer --smoke --output runs/pi-multi
-```
-
-### Gripper GR00T on two GPUs
-
-Use the [N1.7 base model](../panda_gripper/gr00t/README.md#training) and [Cosmos](../upstream_deps/README.md#cosmos-backbone). The multi-GPU trainer uses DeepSpeed ZeRO-2. Expandable segments reduce fragmentation during the first AdamW step. To run dual ARX5, substitute `dual_arx5_gripper` for `panda_gripper`.
-
-```bash
-export GR00T_MODEL=/models/GR00T-N1.7-3B
-export GR00T_COSMOS_ROOT=/models
-CUDA_VISIBLE_DEVICES=0,1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-  python -m infra panda_gripper gr00t run --smoke --smoke-gpus 2 --output runs/gr00t-multi
-```
+| Recipe | GPUs | Training profile |
+| --- | ---: | --- |
+| π0.5 on [Panda](../panda_gripper/pi05/README.md#smoke-training) or [dual ARX5](../dual_arx5_gripper/pi05/README.md#smoke-training) | 4 | JAX FSDP with host memory paging |
+| GR00T on [Panda](../panda_gripper/gr00t/README.md#smoke-training) or [dual ARX5](../dual_arx5_gripper/gr00t/README.md#smoke-training) | 2 | DeepSpeed ZeRO-2 with expandable allocator segments |
+| FastWAM on [Panda](../panda_gripper/fastwam/README.md#three-step-smoke-run) or [dual ARX5](../dual_arx5_gripper/fastwam/README.md#three-step-smoke-run) | 6 | RLinf FSDP2 with linear layer sharding |
+| [Wave01 GR00T](../fr3_sharpa/gr00t/README.md#training) | 6 | DeepSpeed ZeRO-2 |
+| [Wave01 π0.5](../fr3_sharpa/pi05/README.md#training) | — | Needs more memory per GPU |
 
 ## Stage verification checklist
 
@@ -68,7 +48,7 @@ Use the logs and saved files to check training updates. The launcher checks inpu
 | --- | --- | --- |
 | `prepare` | `input.json`, `episodes.jsonl`, `prepare.log`, `prepared.json` (`mixed/prepared.json` for gripper GR00T), converted dataset | For downloads with a manifest, the dataset revision and file hashes match. Check camera frames, 20 Hz timestamps, joint order and recorded instructions. Verify that the training loader can read the selected data. |
 | `train` | `train.log` (or `train.<rank>.log` when a host rank is set), `trained.json`, checkpoint directory | Loss and gradient/optimizer moments are finite, the target step checkpoint exists on disk, and trainable parameter tensors change relative to initialization. |
-| `export` | `export.log`, `export.json`, packaged weights (`.pt` or `sdk/`) | Check the indexed files, `sha256` and `bytes`. Also keep any linked SDK resources, normalization statistics and text caches required by the model. |
+| `export` | `export.log`, `export.json`, indexed π0.5 or GR00T gripper directory, FastWAM `.pt` or Wave01 `sdk/` | Check the indexed files, `sha256` and `bytes`. Also keep any linked SDK resources, normalization statistics and text caches required by the model. |
 | `infer` | `infer.log`, `inference.json` | A fresh process reloads the exported checkpoint without training state and predicts a finite `[H, D]` action chunk from a real recorded observation. For FastWAM runs with a local DCP, `exported_weights_match_dcp` must be `true` (zero-tolerance tensor and action parity). |
 
 ## Dataset and training notes

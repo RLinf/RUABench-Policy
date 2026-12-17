@@ -1,80 +1,78 @@
 # FR3 + Sharpa Wave01 (`fr3_sharpa`)
 
-[Repository Overview](../README.md) · [Environment Setup](../upstream_deps/README.md) · [Recording format](#recording-format) · [Data adapter](data.py) · [SDK](sdk.py) · [Verification Guide](../docs/validation.md)
+[Repository overview](../README.md) · [Recording format](#recording-format) · [Data adapter](data.py) · [SDK](sdk.py) · [Verification guide](../docs/validation.md)
 
-Single-arm Franka Research 3 (7 arm joints) paired with a 22-DoF Sharpa Wave01 dexterous hand. Both policies consume external and right-wrist RGB views, a measured 29-joint state in radians (`SharpaDex-v1.0` active columns `29:58`), and the task instruction at **20 Hz**, predicting **25 × 29** absolute joint targets in radians (with an 8-step downstream execution window).
+Both policies take external and right-wrist RGB images, 29 measured joint angles (7 arm + 22 hand) and a task instruction. Each prediction contains **25 × 29** absolute joint targets in radians at **20 Hz**. RUABench reorders the joints, applies hand limits and executes the first 8 steps before requesting another prediction.
 
-| Model | Recipe | Prediction (`H × D`) | Base weights | Full training schedule | Released SFT weights |
-| --- | --- | --- | --- | --- | --- |
-| [π0.5](pi05/README.md) | [`recipe.json`](pi05/recipe.json) | `25 × 29` | Converted RLinf π0.5 | 14,000 steps (eval snapshot at 12,000) · batch 512 · 4 × 8 GPUs | `Nuoya/sft-ckpt/pi05-dexhand-8tasks-12k` |
-| [GR00T N1.7](gr00t/README.md) | [`recipe.json`](gr00t/recipe.json) | `25 × 29` | `GR00T-N1.7-3B` | 42,200 scheduled steps (`stop_after=42000`) · batch 512 · 4 × 8 GPUs | `Nuoya/sft-ckpt/gr00t-n17-dexhand-8tasks-42k` |
+| Model | Recipe | Published checkpoint | Full training (4 × 8 GPUs, global batch 512) |
+| --- | --- | --- | --- |
+| [π0.5](pi05/README.md) | [recipe.json](pi05/recipe.json) | [12k](pi05/README.md#published-checkpoint) | Converted RLinf π0.5 · 14,000 steps |
+| [GR00T N1.7](gr00t/README.md) | [recipe.json](gr00t/recipe.json) | [42k](gr00t/README.md#published-checkpoint) | GR00T-N1.7-3B · 42,200 scheduled steps, stop at 42,000 |
 
 ## Setup
 
-Activate the [launcher](../upstream_deps/README.md#launcher-and-pinned-sources) from the repository root. Set up one model environment using the [π0.5](pi05/README.md#environment) or [GR00T](gr00t/README.md#environment) commands. Follow the [dataset access instructions](../docs/data.md#download-only-what-you-need) to download the 401-frame `W-U08` recording.
+Activate the [launcher](../upstream_deps/README.md#launcher-and-pinned-sources) and run all commands from the repository root. Request access to the [dataset](../docs/data.md#download-only-what-you-need) and, for replay or warm-start training, [Nuoya/sft-ckpt](https://huggingface.co/Nuoya/sft-ckpt) separately. Replace the example paths with writable directories.
+
+Download the 401-frame `W-U08` recording once for both models. For full training, set `RUA_DATA` on shared storage and use the [eight-task download](#full-multi-node-schedule) instead.
 
 ```bash
+hf auth login
 export RUA_DATA=/datasets/RUABench
 python -m infra.download fr3_sharpa --smoke
 ```
 
+Keep the launcher active and follow one model guide from **Environment** onward. Each guide sets a separate Python interpreter for the model.
+
+- [π0.5 environment](pi05/README.md#environment) → [12k replay](pi05/README.md#published-checkpoint) → [training](pi05/README.md#training)
+- [GR00T environment](gr00t/README.md#environment) → [42k replay](gr00t/README.md#published-checkpoint) → [training](gr00t/README.md#training)
+
 ## Inference from a published checkpoint
 
-Request access to [Nuoya/sft-ckpt](https://huggingface.co/Nuoya/sft-ckpt) separately from the dataset, then follow the [π0.5 12k](pi05/README.md#published-checkpoint) or [GR00T 42k](gr00t/README.md#published-checkpoint) commands. They run `prepare`, `export` and `infer` without training. `export` combines the published weights with the pinned inference code and creates a local SDK. Keep the source directories accessible because the SDK uses symlinks.
+Both releases ran on one 24 GB RTX 4090. Use `prepare`, `export --checkpoint <weights-directory>` and `infer` in order. If you already have an SDK, run `prepare` followed by `infer --checkpoint <sdk-directory>`. Keep the recordings, weights and upstream checkouts in place because the cache and SDK use links.
 
-The prediction in `inference.json` contains all 25 steps in checkpoint joint order. The first observation uses the recording's episode seed, also saved as `inference_seed`. RUABench's evaluation client reorders the joints, applies the hand limits and executes the first 8 steps.
-
-The camera names, control rate, action layout and inference settings in `recipe.json` describe the pinned adapters and released checkpoints. Change training settings under `train` or `smoke` before `prepare`. The SDK reads its inference settings from the model contract or processor.
+Check `runs/published/smoke/fr3_sharpa/<model>/inference.json` for `shape: [25, 29]`, the action chunk in checkpoint joint order and the episode seed (`inference_seed`). This replays the first observation. For Isaac Sim evaluation, pass the SDK path in `export.json` to the [RUABench server](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) for `pi05-wave01` or `gr00t-wave01`.
 
 ## Smoke training and native inference
 
-A smoke run still fine-tunes every parameter. A single 24 GB RTX 4090 ran inference for both released checkpoints. For training, choose a configuration that fits the model.
+A smoke run fine-tunes all parameters for two updates. [GR00T](gr00t/README.md#training) completed both updates on six RTX 4090s using DeepSpeed ZeRO-2. [π0.5](pi05/README.md#training) needs more memory per device even with multiple GPUs. Both exceeded memory on a single RTX 4090.
 
-- [GR00T](gr00t/README.md#training) completed two updates on six RTX 4090s with `--smoke-gpus 6`. The upstream trainer uses DeepSpeed ZeRO-2 on multiple GPUs. The default single-GPU run ran out of memory during backpropagation on this card.
-- [π0.5](pi05/README.md#training) needs more memory per GPU. Its trainer shards the optimizer and keeps a copy of the FP32 parameters and gradients on every GPU. These alone require about 25 GiB, so adding more 24 GB cards cannot fit this recipe.
+Use a fresh `--output` for each new run and keep it unchanged across stages. The smoke examples write to `runs/demo/smoke/fr3_sharpa/<model>/`. Change training settings in `recipe.json` before `prepare`. The SDK reads inference settings from the checkpoint contract or processor.
 
-On a larger-memory GPU, set the π0.5 training variables and choose a fresh output directory.
-
-```bash
-python -m infra fr3_sharpa pi05 run --smoke --output runs/demo
-```
-
-For step-by-step execution, replace `run` with an individual stage.
-
-| Stage | Output & behavior |
+| Stage | Result |
 | --- | --- |
-| `prepare` | Validates the selected recordings, builds the model's dataset cache and statistics, saves `data/sample.npz` from the first frame, and checks one training sample per task with the upstream loader. |
-| `train` | Runs two real optimizer updates in `--smoke` mode (single-GPU `--diagnostic` mode for π0.5) and records the saved checkpoint in `trained.json`. |
-| `export` | Assembles a local SDK under `<work>/sdk/<checkpoint_name>` with weights, inference entry points (`JointPolicy` or `WavePolicy`), and `joints.json`. The path is recorded in `export.json`. |
-| `infer` | Reloads the exported SDK bundle natively on `sample.npz` and writes the verified **25 × 29** radians prediction and latency to `inference.json`. |
+| `prepare` | Validates recordings, builds the cache and statistics, checks one training sample per task and saves the first observation in `data/sample.npz`. |
+| `train` | Records the saved checkpoint and completed updates in `trained.json`. |
+| `export` | Packages weights, joint order and native inference code under `sdk/<checkpoint_name>/` and records the SDK path in `export.json`. |
+| `infer` | Runs `JointPolicy` or `WavePolicy` on the saved sample and writes the finite prediction and latency to `inference.json`. |
 
 ## Full multi-node schedule
 
-Set the model's base weights as described in [π0.5 training](pi05/README.md#training) or [GR00T training](gr00t/README.md#training). Use the same absolute paths on all nodes. On one host, fetch the eight tasks and run `prepare` once. The full selection should contain 864 episodes. Check the counts in `prepared.json` before allocating GPUs.
+First follow the base-weight instructions for [π0.5](pi05/README.md#full-training) or [GR00T](gr00t/README.md#full-training). On **each host**, use the same model environment, base weights, `RUA_DATA` and shared output path. Keep `model=pi05` or `model=gr00t` as set in the selected guide.
 
 ```bash
-export model=pi05  # or gr00t
 export output=/shared/runs/wave01
-python -m infra.download fr3_sharpa \
-  --task BOOK-EXTRACT-01 --task COLD-RETRIEVE-01 --task CUP-SEARCH-01 --task D-LEAK-02 \
-  --task W-U02 --task W-U08 --task W-U15 --task WORD-ASSEMBLY-01
+```
+
+On **one host**, download the eight tasks and run `prepare` once. Check that `prepared.json` lists all eight tasks and 864 episodes before starting training.
+
+```bash
+python -m infra.download fr3_sharpa --all
 python -m infra fr3_sharpa "$model" prepare --output "$output"
 cat "$output/full/fr3_sharpa/$model/prepared.json"
 ```
 
-Launch `train` once on **each** host with the same model, output, base model environment and rendezvous address. Replace `node0` with the address of the first host and assign a different `NODE_RANK` from 0 to 3 on each host. Expose all eight allocated GPUs on each node.
+On **each host**, replace `node0` with the first host's address, assign a unique `NODE_RANK` from 0 to 3 and start training once. Each host writes `train.<NODE_RANK>.log`.
 
 ```bash
-export model=pi05 output=/shared/runs/wave01
 export NNODES=4 RUA_WAVE_GPUS_PER_NODE=8
 export NODE_RANK=0 MASTER_ADDR=node0 MASTER_PORT=29500
 export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
 python -m infra fr3_sharpa "$model" train --output "$output"
 ```
 
-The global batch (512) must be divisible by the total GPU count. Full π0.5 training needs at least two GPUs and a global batch divisible by `world_size × RUA_WAVE_MICROBATCH` (default microbatch 16). Use `train.<NODE_RANK>.log` to inspect each node.
+The global batch (512) must be divisible by the total GPU count. Full π0.5 training requires at least two GPUs and a global batch divisible by `world_size × RUA_WAVE_MICROBATCH` (default microbatch 16).
 
-After all hosts finish, run `export` and `infer` once on a single host.
+After all hosts finish, run the last two stages on **one host**. By default, `export` uses the final checkpoint in `trained.json`. For the 12,000-step π0.5 snapshot, add `--checkpoint "$output/full/fr3_sharpa/pi05/training/checkpoint_012000"` to `export`.
 
 ```bash
 export CUDA_VISIBLE_DEVICES=0
@@ -82,13 +80,9 @@ python -m infra fr3_sharpa "$model" export --output "$output"
 python -m infra fr3_sharpa "$model" infer --output "$output"
 ```
 
-By default, `export` packages the final step in `trained.json`. To use the 12,000-step π0.5 snapshot, add `--checkpoint "$output/full/fr3_sharpa/pi05/training/checkpoint_012000"` to the export command. Pass the SDK path recorded in `export.json` to [RUABench](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst) (`pi05-wave01` or `gr00t-wave01`) for Isaac Sim evaluation.
-
 ## Recording format
 
-Use the [single-arm-sharpa release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data/single-arm-sharpa) under `$RUA_DATA/data/`. Each episode needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`.
-
-The adapter reads the instruction and success outcome directly from HDF5 attributes. The task, scene and seed must match the selected episode. It checks the SharpaDex joint layout, radians, 20 Hz frame times, terminal frame and both videos.
+Each episode in the [single-arm-sharpa release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data/single-arm-sharpa) needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`. The adapter reads the instruction and success outcome from HDF5 attributes and checks task, scene, seed, joint layout, timestamps and both videos.
 
 | HDF5 dataset | Meaning |
 | --- | --- |
@@ -97,11 +91,11 @@ The adapter reads the instruction and success outcome directly from HDF5 attribu
 | `observations/qpos_valid`, `action_valid` | Per-frame masks marking the 29 active columns |
 | `timestamp`, `done` | Sample time in seconds and terminal flag |
 
-The right arm uses columns `29:36` and the hand uses `36:58`. The 29 active values must be finite and their names must match the [DexHand joint order](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/rbench_cuda/joints.json).
+In `SharpaDex-v1.0`, the right arm uses columns `29:36` and the hand uses `36:58`. The active values must be finite and follow the [DexHand joint order](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/rbench_cuda/joints.json).
 
 ### Preparation outputs
 
-Each model gets its own workspace. The adapter translates the HDF5 attributes into DexHand metadata, creates a frame index from the timestamps and links the source datasets under the names required by the [upstream loader](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/rbench_cuda/data.py#L40-L86). It links the two videos and saves the first observation for inference. Keep the downloaded files in place.
+Each model has its own workspace. The adapter translates HDF5 attributes into DexHand metadata, creates a frame index and links the source datasets and videos under the names required by the [upstream loader](https://github.com/Iron-Wph/RUABench-DexHand/blob/b9a5d9a5ff5ed9570bc7f3895a7032001e1e51ee/rbench_cuda/data.py#L40-L86).
 
 - π0.5 uses DexHand's RGB and joint cache with training-set normalization and a masked left wrist.
 - GR00T uses DexHand's LeRobot v2.1 converter, linked videos and native statistics. Each episode needs at least 25 frames.

@@ -66,7 +66,7 @@ def prepare(job):
     from openpi.training import data_loader
     from openpi.training.rbench import stats
 
-    selected = gripper_data.manifest(job, list(gripper_data.episodes(job)))
+    selected = gripper_data.manifest(job, gripper_data.episodes(job))
     stats.compute(config)
     data = config.data.create(config.assets_dirs, config.model)
     data.validate_training_inputs()
@@ -106,9 +106,7 @@ def training_rank(job):
 def train(job):
     config = configure(job)
     rank = training_rank(job)
-    selected = gripper_data.manifest(job, list(gripper_data.episodes(job)))
-    if selected != json.loads((job.work / "prepared.json").read_text()):
-        raise ValueError("Selected data changed. Run prepare again in a fresh work directory.")
+    artifacts.prepared(job.work, gripper_data.manifest(job, gripper_data.episodes(job)))
     logging.basicConfig(level=logging.INFO)
     runpy.run_path(str(job.repo / "scripts/train.py"))["main"](config)
     if rank == 0:

@@ -166,8 +166,7 @@ def prepare(job):
     rows = list(gripper_data.episodes(job))
     selected = gripper_data.manifest(job, rows)
     if dataset.exists():
-        if selected != json.loads((dataset / "prepared.json").read_text()):
-            raise ValueError("GR00T input changed. Use a fresh work directory.")
+        artifacts.prepared(dataset, selected)
         return verify_loader(job, dataset, rows)
     with tempfile.TemporaryDirectory(dir=job.work) as temporary:
         output = Path(temporary) / "mixed"
@@ -197,10 +196,7 @@ def training_model(source, work):
 
 def train(job):
     dataset = job.work / "mixed"
-    if gripper_data.manifest(job, list(gripper_data.episodes(job))) != json.loads(
-        (dataset / "prepared.json").read_text()
-    ):
-        raise ValueError("GR00T input changed. Run prepare in a fresh work directory.")
+    artifacts.prepared(dataset, gripper_data.manifest(job, gripper_data.episodes(job)))
     profile = job.cfg["smoke" if job.smoke else "train"]
     output = job.work / "checkpoints"
     nodes = profile["NNODES"]

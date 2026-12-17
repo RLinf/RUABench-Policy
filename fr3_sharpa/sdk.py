@@ -71,9 +71,7 @@ class TrainingPlan(NamedTuple):
 
 def training_plan(job):
     """Check the prepared selection and build the two models' common torchrun arguments."""
-    record = json.loads((job.work / "prepared.json").read_text())
-    if any(record[k] != v for k, v in data.selection(job).items()):
-        raise ValueError("Prepared run does not match this training profile")
+    artifacts.prepared(job.work, data.selection(job), allow_metadata=True)
     train_cfg = job.cfg["train"]
     profile = job.cfg["smoke"] if job.smoke else train_cfg
     nodes = int(os.getenv("NNODES", profile["nodes"]))

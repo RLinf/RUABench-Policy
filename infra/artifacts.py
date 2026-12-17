@@ -15,6 +15,15 @@ def identity(job):
     return {"model": job.cfg["model"], "embodiment": job.cfg["embodiment"], "smoke": job.smoke}
 
 
+def prepared(directory, selection, *, allow_metadata=False):
+    """Check the saved data selection before loading model weights."""
+    record = json.loads((directory / "prepared.json").read_text())
+    inputs = {key: record.get(key) for key in selection} if allow_metadata else record
+    if inputs != selection:
+        raise ValueError("Training inputs changed. Run prepare again in a fresh work directory.")
+    return record
+
+
 def trained(job, path, steps):
     if not path.is_dir():
         raise FileNotFoundError(f"Training finished without producing {path}")
@@ -30,7 +39,10 @@ def checkpoint(job):
         if not path.exists():
             raise FileNotFoundError(path)
         return path
-    record = job.work / ("trained.json" if job.stage == "export" else "export.json")
+    stage, name = ("train", "trained.json") if job.stage == "export" else ("export", "export.json")
+    record = job.work / name
+    if not record.is_file():
+        raise FileNotFoundError(f"Run {stage} first under {job.work} or pass --checkpoint")
     data = json.loads(record.read_text())
     if any(data[k] != v for k, v in identity(job).items()):
         raise ValueError(f"Run mismatch in {record}")
