@@ -4,13 +4,18 @@
 
 Dual ARX5 uses front, physical left-wrist and physical right-wrist RGB views. The `new_embodiment` processor encodes arm targets relative to the measured state and keeps gripper gaps absolute. It uses min/max statistics. The decoded **16 × 14** output contains absolute targets at 20 Hz, with six angles in radians and one gap in metres per arm, left arm first.
 
+**Full training defaults to B640** (global batch 640), matching the [upstream training script](https://github.com/Iron-Wph/Gr00t/blob/4f63d5baf663a54d99381b443f22f90a4b7442be/rbench_training/arx5_dual/train.sh). The inference example uses a checkpoint from a separate B1280 run.
+
+| Run | GPUs | Global batch | Learning rate | Training schedule |
+| --- | ---: | ---: | ---: | --- |
+| [Default training](recipe.json) | 16 | 640 | `1e-4` | 100,000 steps |
+| [Published checkpoint](https://huggingface.co/Nuoya/sft-ckpt/blob/971465930aed4f34c71ffd139f3cb6fa49ff2f73/gr00t-n17-rbench-dual-arx5-b1280-40k/experiment_cfg/config.yaml) | 32 | 1,280 | `1.4142e-4` | 50,000 steps, released at step 40,000 |
+
 ## Setup
 
 Follow the [GR00T environment instructions](../../third_party/README.md), [download the Cosmos backbone](../../third_party/README.md#cosmos-backbone) and [fetch the reference recording](../README.md#start-with-one-recording). Keep `RUA_DATA`, `RUA_DATA_PYTHON` and `RUA_GR00T_PYTHON` set. For offline runs, point `GR00T_COSMOS_ROOT` to the parent directory of `nvidia/Cosmos-Reason2-2B/`.
 
 ## Inference with released weights
-
-The [published 40k snapshot](https://huggingface.co/Nuoya/sft-ckpt/blob/971465930aed4f34c71ffd139f3cb6fa49ff2f73/gr00t-n17-rbench-dual-arx5-b1280-40k/experiment_cfg/config.yaml) came from a separate 32-GPU run with batch 1,280, a 50,000-step schedule and learning rate `1.4142e-4`. The [local recipe](recipe.json) follows the pinned 16-GPU launch script.
 
 Sign in with `hf auth login` using an account with [checkpoint access](https://huggingface.co/Nuoya/sft-ckpt/tree/971465930aed4f34c71ffd139f3cb6fa49ff2f73/gr00t-n17-rbench-dual-arx5-b1280-40k). Keep both model shards, the index and the JSON files together, including `embodiment_id.json`.
 
@@ -28,7 +33,7 @@ Inspect `runs/replay/smoke/dual_arx5_gripper/gr00t/inference.json`. The launcher
 
 ## Training
 
-The [upstream training script](https://github.com/Iron-Wph/Gr00t/blob/4f63d5baf663a54d99381b443f22f90a4b7442be/rbench_training/arx5_dual/train.sh) uses `arx5_dual/dual_config.py` and starts from [GR00T-N1.7-3B](https://huggingface.co/nvidia/GR00T-N1.7-3B). Point `GR00T_MODEL` at a local model directory. Using the released checkpoint here starts a new fine-tuning run from those weights with a fresh optimizer.
+Training uses `arx5_dual/dual_config.py` and starts from [GR00T-N1.7-3B](https://huggingface.co/nvidia/GR00T-N1.7-3B). Point `GR00T_MODEL` at a local model directory. Using the released checkpoint here starts a new fine-tuning run from those weights with a fresh optimizer.
 
 ```bash
 hf download nvidia/GR00T-N1.7-3B --revision 373d34e2723d928870157d07dc216a19a624b5bb \
@@ -50,7 +55,7 @@ The smoke profile requests two optimizer updates with batch 1 and a save at step
 
 ### Multi-host training
 
-The full recipe runs 100,000 updates on 2 hosts with 8 GPUs each, DeepSpeed ZeRO-2, global batch 640 (40 per GPU), learning rate `1e-4`, warmup ratio 0.05 and weight decay `1e-5`. It saves every 5,000 steps.
+The B640 recipe uses DeepSpeed ZeRO-2 on 2 hosts with 8 GPUs each and 40 samples per GPU. It uses a warmup ratio of 0.05 and weight decay of `1e-5`, and saves every 5,000 steps.
 
 Download the desired tasks and run `prepare` once on shared storage with a fresh output directory. Without task filters it selects every local episode for this embodiment.
 
