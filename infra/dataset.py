@@ -11,7 +11,7 @@ from panda_gripper import data as panda
 
 BODIES = {body.__package__: body for body in (panda, arx5, wave01)}
 DATASET = "RLinf/RUABench"
-REVISION = "9ce114c78024c1b47702dbff50fa52e2c0382135"
+REVISION = "main"
 EPISODE = re.compile(r"(?:episode_(\d+)_)?seed_(\d+)")
 FOLDERS = {name: body.FOLDER for name, body in BODIES.items()}
 SMOKE_EPISODES = {name: body.SMOKE_EPISODE for name, body in BODIES.items()}
@@ -82,7 +82,9 @@ def selected_episodes(path):
 def release_files(manifest):
     release = json.loads(manifest.read_text())
     if release.get("revision") != REVISION or release.get("dataset") != DATASET:
-        raise ValueError(f"{manifest} does not describe {DATASET} at {REVISION}")
+        raise ValueError(
+            f"{manifest} does not describe {DATASET} at {REVISION}. Use a fresh RUA_DATA directory."
+        )
     return release["files"]
 
 

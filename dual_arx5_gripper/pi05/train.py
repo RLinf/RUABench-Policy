@@ -1,4 +1,4 @@
-"""Prepare dual ARX5 statistics and train π0.5 with OpenPI's pi05_rbench_arx5 configuration."""
+"""Prepare ARX5 data and train π0.5."""
 
 from shared.gripper import openpi as backend
 

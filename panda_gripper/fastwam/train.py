@@ -1,4 +1,4 @@
-"""Train FastWAM using RLinf's RBENCH_SINGLE_* paths."""
+"""Prepare Panda data and train FastWAM."""
 
 from functools import partial
 

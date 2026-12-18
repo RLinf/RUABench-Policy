@@ -150,7 +150,7 @@ def test_native_openpi_and_gr00t_infer_payloads(tmp_path, monkeypatch, embodimen
         "openpi.policies.policy_config",
         SimpleNamespace(create_trained_policy=lambda cfg, path: StubPiPolicy()),
     )
-    monkeypatch.setitem(sys.modules, "openpi.training.config", SimpleNamespace(get_config=lambda name: name))
+    monkeypatch.setattr(openpi, "native_config", lambda job: job.cfg)
     pi_job = SimpleNamespace(cfg=pi_cfg, smoke=True, work=tmp_path)
     monkeypatch.setattr(openpi, "checkpoint_files", lambda job: (tmp_path, None, None))
     import_module(f"{embodiment}.pi05.infer").infer(pi_job)

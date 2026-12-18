@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 from contextlib import nullcontext
+from importlib import import_module
 from pathlib import Path
 
 from infra import artifacts, sources
@@ -39,12 +40,12 @@ def _environment(job):
         if not (root / "Wan-AI/Wan2.2-TI2V-5B/Wan2.2_VAE.pth").is_file():
             raise FileNotFoundError("Set DIFFSYNTH_MODEL_BASE_PATH to the parent of Wan-AI/Wan2.2-TI2V-5B/")
         os.environ["DIFFSYNTH_MODEL_BASE_PATH"] = str(root)
+    os.environ.pop(f"{fastwam_prepare.namespace(job.repo).upper()}_SMOKE_EPISODES", None)
     os.environ.update(
         DIFFSYNTH_SKIP_DOWNLOAD="true",
         HF_DATASETS_OFFLINE="1",
         HF_HUB_OFFLINE="1",
         HF_DATASETS_CACHE=str(job.work / "arrow_cache"),
-        RBENCH_SMOKE_EPISODES="",
         OMP_NUM_THREADS="1",
         OPENBLAS_NUM_THREADS="1",
         TOKENIZERS_PARALLELISM="false",
@@ -58,6 +59,10 @@ def prepare(job):
     fastwam_prepare.prepare(job)
 
 
+def training_config(job):
+    return f"{fastwam_prepare.namespace(job.repo)}_{job.cfg['training_config']}"
+
+
 def train_args(job, backbone, arm):
     """Launch real SFT in both profiles. The upstream smoke probe disables saves."""
     datasets = [str(job.lerobot / task) for task in job.tasks]
@@ -69,7 +74,7 @@ def train_args(job, backbone, arm):
         "-u",
         str(job.rlinf / "examples/sft/train_vla_sft.py"),
         "--config-name",
-        job.cfg["training_config"],
+        training_config(job),
         "data.train_data_paths=" + json.dumps(datasets, ensure_ascii=False),
         "actor.model.fastwam.config_dir=" + json.dumps(str(job.work), ensure_ascii=False),
         "actor.model.fastwam.config_name=resolved-config",
@@ -117,13 +122,14 @@ def train_args(job, backbone, arm):
                 f"runner.save_interval={train['save_interval']}",
             ]
         )
+    prefix = fastwam_prepare.namespace(job.repo).upper()
     env = {
         "EMBODIED_PATH": str(job.rlinf / "examples/sft"),
-        "RBENCH_FASTWAM_ROOT": str(job.repo),
-        f"RBENCH_{arm}_DATA_ROOT": str(job.lerobot),
-        f"RBENCH_{arm}_FASTWAM_ARTIFACTS": str(job.work),
-        f"RBENCH_{arm}_ACTION_DIT_PATH": str(backbone),
-        f"RBENCH_{arm}_RUN_DIR": str(job.work / "train"),
+        f"{prefix}_FASTWAM_ROOT": str(job.repo),
+        f"{prefix}_{arm}_DATA_ROOT": str(job.lerobot),
+        f"{prefix}_{arm}_FASTWAM_ARTIFACTS": str(job.work),
+        f"{prefix}_{arm}_ACTION_DIT_PATH": str(backbone),
+        f"{prefix}_{arm}_RUN_DIR": str(job.work / "train"),
         "RAY_USAGE_STATS_ENABLED": "0",
     }
     return command, env
@@ -141,7 +147,7 @@ def train(job, *, arm):
     _environment(job)
     selection = {**artifacts.identity(job), **gripper_data.manifest(job, gripper_data.episodes(job))}
     prepared = artifacts.prepared(job.work, selection, allow_metadata=True)
-    destination = job.work / "train" / job.cfg["training_config"] / "checkpoints"
+    destination = job.work / "train" / training_config(job) / "checkpoints"
     if destination.exists():
         raise FileExistsError(f"Refusing to mix training runs in {destination}")
     command, env = train_args(job, Path(prepared["backbone"]).resolve(strict=True), arm)
@@ -160,12 +166,12 @@ def train(job, *, arm):
 
 def export(job):
     _environment(job)
-    from rbench_infer import export_checkpoint
+    adapter = import_module(f"{fastwam_prepare.namespace(job.repo)}_infer")
 
     dcp = dcp_directory(artifacts.checkpoint(job))
     step = dcp.parents[1].name
     checkpoint = job.work.resolve() / f"fastwam_{step}.pt"
-    export_checkpoint(dcp, checkpoint)
+    adapter.export_checkpoint(dcp, checkpoint)
     with checkpoint.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256")
     artifacts.write_json(
@@ -188,7 +194,8 @@ def infer(job):
         raise ValueError("Use the exported FastWAM .pt file for infer.")
 
     import numpy as np
-    from rbench_infer import main as run_inference
+
+    adapter = import_module(f"{fastwam_prepare.namespace(job.repo)}_infer")
 
     origin, episode = next(gripper_data.episodes(job))
     tasks = job.lerobot / origin["task_id"] / "meta/tasks.jsonl"
@@ -220,7 +227,7 @@ def infer(job):
     else:
         cache = fastwam_prepare.inference_cache(job, path, origin["training_instruction"])
         args.extend(["--text-cache", str(cache)])
-    run_inference(args)
+    adapter.main(args)
     elapsed = time.perf_counter() - started
     artifacts.write_prediction(
         job,

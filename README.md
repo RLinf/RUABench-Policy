@@ -1,52 +1,67 @@
-# RUABench VLA/WAM Training and Inference
+# RUABench Policy
 
-Choose a robot and click a model cell for setup, released checkpoints and training commands. Each cell shows **predicted steps × action dimensions** at 20 Hz.
+Train or replay eight policies on [official RUABench demonstrations](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data). The [released checkpoints](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt) are public. Select a robot and model below. Each link opens its training and inference guide.
 
-| Robot embodiment | π0.5 (VLA) | GR00T N1.7 (VLA) | FastWAM (WAM) | Official demonstrations |
+| Robot | π0.5 · VLA | GR00T N1.7 · VLA | FastWAM · WAM | Demonstrations |
 | --- | --- | --- | --- | --- |
-| [Panda with a parallel gripper](panda_gripper/) | [50 × 8](panda_gripper/pi05/) | [16 × 8](panda_gripper/gr00t/) | [32 × 8](panda_gripper/fastwam/) | 32 tasks · 3,840 episodes |
-| [Dual ARX5 with parallel grippers](dual_arx5_gripper/) | [50 × 14](dual_arx5_gripper/pi05/) | [16 × 14](dual_arx5_gripper/gr00t/) | [32 × 14](dual_arx5_gripper/fastwam/) | 13 tasks · 1,560 episodes |
-| [FR3 with a Sharpa Wave01 hand](fr3_sharpa/) | [25 × 29](fr3_sharpa/pi05/) | [25 × 29](fr3_sharpa/gr00t/) | — | 8 tasks · 864 episodes |
+| [Panda](panda_gripper/) | [50 × 8](panda_gripper/pi05/) | [16 × 8](panda_gripper/gr00t/) | [32 × 8](panda_gripper/fastwam/) | 3,840 across 32 tasks |
+| [Dual ARX5](dual_arx5_gripper/) | [50 × 14](dual_arx5_gripper/pi05/) | [16 × 14](dual_arx5_gripper/gr00t/) | [32 × 14](dual_arx5_gripper/fastwam/) | 1,560 across 13 tasks |
+| [FR3 + Sharpa Wave01](fr3_sharpa/) | [25 × 29](fr3_sharpa/pi05/) | [25 × 29](fr3_sharpa/gr00t/) | — | 864 across 8 tasks |
 
-Gripper policies return the full action chunk. Wave01 executes 8 of 25 steps before predicting again.
+Shapes are **predicted steps × action dimensions** at 20 Hz. Grippers execute the full prediction. Wave01 uses the first eight steps. The vision-language-action (VLA) models use OpenPI or GR00T. FastWAM is a world action model (WAM) with a Wan video backbone.
 
-## Preview a recipe
+## Run a released policy
 
-From the repository root with Python 3.11+, preview the four stages without downloading data or using a GPU.
+Use Linux, Bash, Git, [uv](https://docs.astral.sh/uv/), a CUDA GPU, FFmpeg with libx264 and storage that supports symlinks. Run all steps in the same shell. A single 24 GB GPU was sufficient for each reference prediction.
+
+**1. Install the launcher.**
+
+```bash
+git clone https://github.com/RLinf/RUABench-Policy.git
+cd RUABench-Policy
+uv venv --python 3.11 .venv
+source .venv/bin/activate
+uv pip install -e .
+```
+
+**2. Set up one model for your robot.** Follow the links in the matching cell from left to right, then return to step 3. Panda and dual ARX5 share environments for each model.
+
+| Model | Panda or dual ARX5 | FR3 + Wave01 |
+| --- | --- | --- |
+| π0.5 | [Converter](docs/data.md#gripper-conversion) + [OpenPI](upstream_deps/README.md#openpi) | [PyTorch π0.5](fr3_sharpa/pi05/README.md#environment) |
+| GR00T N1.7 | [Converter](docs/data.md#gripper-conversion) + [GR00T](upstream_deps/README.md#gr00t) + [Cosmos](upstream_deps/README.md#cosmos-backbone) | [Wave01 GR00T](fr3_sharpa/gr00t/README.md#environment) + [Cosmos](upstream_deps/README.md#cosmos-backbone) |
+| FastWAM | [Converter](docs/data.md#gripper-conversion) + [FastWAM and Wan](panda_gripper/fastwam/README.md#published-weights-only) | — |
+
+π0.5 fetches its tokenizer on demand. GR00T requires separate [Cosmos access](https://huggingface.co/nvidia/Cosmos-Reason2-2B) and `hf auth login`. FastWAM uses the Wan VAE, text encoder and tokenizer to encode the recorded instruction.
+
+**3. Run one prediction.** Change the argument to any bundle below. The command downloads only the selected checkpoint and reference episode, verifies the files, converts the data, exports a Wave01 SDK when needed and runs native inference.
+
+```bash
+python -m infra.replay panda_gripper/pi05
+```
+
+| Robot | π0.5 | GR00T N1.7 | FastWAM |
+| --- | --- | --- | --- |
+| Panda | `panda_gripper/pi05` | `panda_gripper/gr00t` | `panda_gripper/fastwam` |
+| Dual ARX5 | `dual_arx5_gripper/pi05` | `dual_arx5_gripper/gr00t` | `dual_arx5_gripper/fastwam` |
+| FR3 + Wave01 | `fr3_sharpa/pi05` | `fr3_sharpa/gr00t` | — |
+
+Weights are saved under `ruabench/ckpt/<bundle>/`. Recordings go to `ruabench/data/` unless you set `RUA_DATA`.
+
+The last line prints the result path and shape. Check `actions` and `execute_steps` in `runs/replay.*/smoke/<bundle>/inference.json`. This checks one recorded observation. For closed-loop evaluation, see [RUABench](https://github.com/RLinf/RUABench/tree/main/policy).
+
+- Add `--weights-only` to download, verify and print the prepared checkpoint path without fetching an episode.
+- Add `--local` to reuse cached files. Keep `ruabench/ckpt/`, the recording, tokenizer and model caches in place. New runs use separate output directories.
+- Set `CUDA_VISIBLE_DEVICES` to select one free GPU. Use [the checkpoint guide](https://huggingface.co/datasets/RLinf/RUABench/blob/main/ckpt/README.md) for sizes and saved steps.
+
+## Fine-tune and evaluate
+
+Open a model guide in the first table for base weights, [data selection](docs/data.md), training schedules and GPU requirements. Preview the four stages without downloading files or using a GPU.
 
 ```bash
 python -m infra panda_gripper pi05 run --smoke --dry-run
 ```
 
-## Run a released policy
+`run` executes `prepare → train → export → infer`. Use a fresh `--output` for each run. `--smoke` uses a short schedule. Full training uses the selected local recordings and can require multiple hosts. [Check memory requirements](docs/validation.md#gpu-memory-and-launch-scope) before training.
 
-1. [Install the launcher](upstream_deps/README.md#launcher-and-pinned-sources) and the environment for your model. Panda and dual ARX5 also need the [CPU converter](docs/data.md#gripper-conversion).
-2. Request access to the [official dataset](https://huggingface.co/datasets/RLinf/RUABench) and the weights linked in your model guide. Run `hf auth login`. Replace `/datasets` and `/models` with writable paths.
-3. Follow the model guide for a reference episode and checkpoint. For example, [Panda π0.5](panda_gripper/pi05/README.md#inference-with-released-weights) produces a `[50, 8]` action array in `runs/replay/smoke/panda_gripper/pi05/inference.json`.
-
-| Starting point | Stages |
-| --- | --- |
-| Gripper π0.5 or GR00T directory, FastWAM `.pt` bundle | `prepare --data-only` → `infer --checkpoint <path>` |
-| Distributed FastWAM checkpoint or published Wave01 weights | `prepare` → `export --checkpoint <path>` → `infer` |
-| Wave01 SDK | `prepare` → `infer --checkpoint <sdk-directory>` |
-
-A prediction uses one recorded observation. For closed-loop task evaluation, use the [RUABench Isaac Sim servers](https://github.com/RLinf/RUABench/blob/main/docs/source-en/policies/baselines.rst).
-
-## Fine-tune and run inference
-
-`run` executes `prepare → train → export → infer` in a fresh `--output` directory. `--smoke` selects one reference episode and a short schedule. **Training needs more memory than inference.** Check the [GPU requirements and multi-GPU examples](docs/validation.md#gpu-memory-and-launch-scope) before starting.
-
-For full training, [download the intended tasks](docs/data.md#download-only-what-you-need) and use the multi-host instructions in your model guide. Omitting `--smoke` trains on the selected local data, which may still be just one episode.
-
-## Run individual stages
-
-Use `python -m infra <embodiment> <model> <stage>`. Keep `--output` and `--smoke` consistent across stages. Choose episodes during `prepare`. You can also invoke `train` and `infer` directly after preparing the workspace.
-
-```bash
-python -m panda_gripper.pi05.train --smoke --dry-run
-python -m panda_gripper.pi05.infer --smoke --dry-run
-```
-
-Each model directory contains `recipe.json`, `train.py`, `infer.py` and its guide. Each robot defines its recording layout in `data.py`. [Shared implementations](shared/) serve multiple robots, [infra](infra/) runs the stages and [upstream_deps](upstream_deps/) pins external sources.
-
-[Environment variables](upstream_deps/README.md#environment-variables) · [Verify outputs](docs/validation.md#stage-verification-checklist) · [CPU tests](docs/validation.md#cpu-regression-tests)
+[Source setup](upstream_deps/README.md) · [Environment variables](upstream_deps/README.md#environment-variables) · [Verify outputs](docs/validation.md#stage-verification-checklist) · [CPU tests](docs/validation.md#cpu-regression-tests)

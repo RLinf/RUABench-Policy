@@ -1,4 +1,4 @@
-"""Prepare Panda statistics and train π0.5 with OpenPI's pi05_rbench_panda configuration."""
+"""Prepare Panda data and train π0.5."""
 
 from shared.gripper import openpi as backend
 

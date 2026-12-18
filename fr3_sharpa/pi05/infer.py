@@ -1,5 +1,8 @@
 """Package a Wave01 π0.5 checkpoint with its tokenizer and run JointPolicy."""
 
+from importlib import import_module
+
+from fr3_sharpa import data
 from fr3_sharpa import sdk as backend
 from infra import artifacts
 
@@ -23,9 +26,9 @@ def export(job):
 
 def infer(job):
     with backend.runtime(job, "DexJoCo-X") as path:
-        from rbench_cuda.infer import JointPolicy
-
-        backend.predict(job, path, JointPolicy, path / "rbench_cuda/joints.json")
+        package = data.cuda_package(path)
+        policy = import_module(f"{package.name}.infer").JointPolicy
+        backend.predict(job, path, policy, package / "joints.json")
 
 
 if __name__ == "__main__":

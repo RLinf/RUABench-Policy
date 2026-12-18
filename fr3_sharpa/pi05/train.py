@@ -1,5 +1,6 @@
 """Prepare the Wave01 joint and RGB cache and launch DexHand's PyTorch π0.5 trainer."""
 
+import ast
 import hashlib
 import json
 import os
@@ -12,12 +13,13 @@ from infra import artifacts
 
 
 def prepare(job):
+    package = data.cuda_package(job.dex).name
     with data.staging(job) as stage:
         release = stage / data.RELEASE
         cache = stage / "cache"
         backend.python(
             "-m",
-            "rbench_cuda.prepare",
+            f"{package}.prepare",
             "--raw",
             release / "dataset",
             "--manifest",
@@ -26,12 +28,12 @@ def prepare(job):
             cache,
             cwd=job.dex,
         )
-        backend.python("-m", "rbench_cuda.multitask.check_data", cache, release, cwd=job.dex)
+        backend.python("-m", f"{package}.multitask.check_data", cache, release, cwd=job.dex)
 
 
 def initialize(job, root):
     """Use converted base parameters, or a verified SFT warm start for smoke training."""
-    backend.pi_code(job, root, "train.py", "masked_view.py")
+    package = backend.pi_code(job, root, "train.py", "masked_view.py")
     base = backend.required("RUA_WAVE_PI05_BASE")
     target = root / "validation/base"
     tokenizer = base / "paligemma_tokenizer.model"
@@ -39,14 +41,24 @@ def initialize(job, root):
     if os.getenv("RUA_WAVE_PI05_WARM_START") != "1":
         backend.link(base / "pi05_base_rlinf.safetensors", target / "pi05_base_rlinf.safetensors")
         backend.link(job.dex / "validation/base/weights.sha256", target / "weights.sha256")
-        return
+        return package
 
     if not job.smoke:
         raise ValueError("Wave01 pi05 warm-start is only supported for --smoke")
     contract = json.loads((base / "contract.json").read_text())
+    adapter = (package / "data.py").read_bytes()
+    (schema,) = (
+        ast.literal_eval(node.value)
+        for node in ast.parse(adapter).body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "SCHEMA" for t in node.targets)
+    )
     if (
-        contract["schema"] != "rbench_fr3_wave_absolute_joint_v1"
-        or contract["joints"] != json.loads((root / "rbench_cuda/joints.json").read_text())
+        not isinstance(schema, str)
+        or not schema.endswith("_fr3_wave_absolute_joint_v1")
+        or contract["schema"] != schema
+        or contract["adapter_sha256"] != hashlib.sha256(adapter).hexdigest()
+        or contract["joints"] != json.loads((package / "joints.json").read_text())
         or contract["tokenizer_sha256"] != hashlib.sha256(tokenizer.read_bytes()).hexdigest()
     ):
         raise ValueError("Incompatible Wave01 pi05 initialization contract")
@@ -58,6 +70,7 @@ def initialize(job, root):
             job.work / "initialization.json",
             {"source": str(base), "training_steps": contract["training_steps"], "mode": "warm_start"},
         )
+    return package
 
 
 def train(job):
@@ -77,9 +90,9 @@ def train(job):
     target = job.work / "training"
     with tempfile.TemporaryDirectory(dir=job.work) as temp:
         root = Path(temp)
-        initialize(job, root)
+        package = initialize(job, root)
         args = [
-            root / "rbench_cuda/train.py",
+            package / "train.py",
             "--data",
             job.work / "data/cache",
             "--output-root",

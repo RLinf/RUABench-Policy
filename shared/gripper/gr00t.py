@@ -29,6 +29,11 @@ def scale_smoke(profile, count, env):
     profile.update(NNODES=1, GPUS_PER_NODE=count, GLOBAL_BATCH_SIZE=count)
 
 
+def training_dir(repo):
+    (entry,) = repo.glob("*_training/train-100k.sh")
+    return entry.parent
+
+
 def _video_key(name):
     return "front" if name == "main_rgb" else name.removesuffix("_rgb")
 
@@ -49,7 +54,7 @@ def mix(job, rows, output):
     import pyarrow as pa
     import pyarrow.parquet as pq
 
-    source = job.repo / "rbench_training"
+    source = training_dir(job.repo)
     template = source / job.cfg["template"]
     info = json.loads((template / "info.json").read_text())
     modality = json.loads((template / "modality.json").read_text())
@@ -129,7 +134,7 @@ def verify_loader(job, dataset, rows):
     from gr00t.data.dataset.sharded_single_step_dataset import extract_step_data
     from gr00t.data.state_action.state_action_processor import StateActionProcessor
 
-    registered = runpy.run_path(str(job.repo / "rbench_training" / job.cfg["modality"]))
+    registered = runpy.run_path(str(training_dir(job.repo) / job.cfg["modality"]))
     config, tag = registered["config"], registered["TAG"]
     stats.generate_stats(dataset)
     stats.generate_rel_stats(dataset, tag)
@@ -211,13 +216,16 @@ def train(job):
     env.update(
         PYTHON_BIN=sys.executable,
         DATASET_PATH=str(dataset),
-        RBENCH_DATASET=str(dataset),
         OUTPUT_DIR=str(output),
         GR00T_OUTPUT=str(output),
         RESUME_FROM_CHECKPOINT="0",
         WANDB_MODE="disabled",
     )
-    script = job.repo / "rbench_training" / job.cfg["trainer"]
+    source = training_dir(job.repo)
+    script = source / job.cfg["trainer"]
+    # The Panda script requires the training package's dataset variable.
+    prefix = source.name.removesuffix("_training").upper()
+    env[f"{prefix}_DATASET"] = str(dataset)
     command = ["bash", str(script)]
     cosmos = env.get("GR00T_COSMOS_ROOT")
     with tempfile.TemporaryDirectory(dir=job.work) as temporary:
@@ -296,7 +304,7 @@ def infer(job, groups):
 def checkpoint_files(job):
     path = artifacts.checkpoint(job)
     files = gr00t_files(path)
-    verify = runpy.run_path(str(job.repo / "rbench_training/verify_checkpoint.py"))["verify_checkpoint"]
+    verify = runpy.run_path(str(training_dir(job.repo) / "verify_checkpoint.py"))["verify_checkpoint"]
     report = verify(path, embodiment=job.cfg["robot"])
     if not report["ok"]:
         raise ValueError(f"Invalid GR00T checkpoint: {report['errors']}")

@@ -14,6 +14,12 @@ from panda_gripper.fastwam import infer as panda
 from shared.gripper import data, fastwam
 
 
+@pytest.fixture(autouse=True)
+def adapter(tmp_path):
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/prepare_example.py").touch()
+
+
 def recipe(robot):
     return json.loads((Path(__file__).resolve().parents[1] / robot / "fastwam/recipe.json").read_text())
 
@@ -34,7 +40,8 @@ def test_fastwam_profiles(tmp_path, monkeypatch, robot, task):
     arm = import_module(f"{robot}.fastwam.train").train.keywords["arm"]
     command, env = fastwam.train_args(job, tmp_path / "backbone.pt", arm)
     prefix = "SINGLE" if robot == "panda_gripper" else "DUAL"
-    assert env[f"RBENCH_{prefix}_DATA_ROOT"] == str(job.lerobot)
+    assert env[f"EXAMPLE_{prefix}_DATA_ROOT"] == str(job.lerobot)
+    assert command[4] == "example_" + job.cfg["training_config"]
     assert command[2].endswith("/train_vla_sft.py")
     assert f"runner.save_interval={job.cfg['smoke']['steps']}" in command
     assert "actor.global_batch_size=2" in command
@@ -64,6 +71,7 @@ def test_match_the_exported_checkpoint_to_its_dcp(tmp_path, monkeypatch):
         smoke=True,
         checkpoint=step,
         stage="export",
+        repo=tmp_path,
     )
     origin = {
         "task_id": "C-TR-01",
@@ -83,7 +91,7 @@ def test_match_the_exported_checkpoint_to_its_dcp(tmp_path, monkeypatch):
         np.save(args[args.index("--output") + 1], np.ones((32, 8)))
 
     stub = SimpleNamespace(export_checkpoint=lambda source, dest: dest.write_bytes(b"test"), main=verify)
-    monkeypatch.setitem(sys.modules, "rbench_infer", stub)
+    monkeypatch.setitem(sys.modules, "example_infer", stub)
     monkeypatch.setenv("FASTWAM_INFERENCE_SEED", "73")
     monkeypatch.setattr(fastwam, "_environment", lambda job: None)
     panda.export(job)

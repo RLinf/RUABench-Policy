@@ -20,8 +20,8 @@ from fr3_sharpa.pi05 import train as pi_train
 def sample(tmp_path):
     joints = [f"joint{i}" for i in range(29)]
     dex = tmp_path / "dex"
-    (dex / "rbench_cuda").mkdir(parents=True)
-    (dex / "rbench_cuda/joints.json").write_text(json.dumps(joints))
+    (dex / "wave_cuda").mkdir(parents=True)
+    (dex / "wave_cuda/joints.json").write_text(json.dumps(joints))
     raw = tmp_path / "raw"
     rel = Path("BOOK-EXTRACT-01/laboratory/episode_000001_seed_000068")
     ep = raw / rel
@@ -59,6 +59,14 @@ def sample(tmp_path):
     return dex, raw, rel, record, entries
 
 
+def test_adapter_requires_a_unique_package(tmp_path):
+    for name in ("one_cuda", "two_cuda"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "joints.json").touch()
+    with pytest.raises(ValueError, match="exactly one"):
+        data.cuda_package(tmp_path)
+
+
 def test_selection_and_joint_order(sample, tmp_path):
     dex, raw, rel, _, entries = sample
     ep = raw / rel
@@ -86,7 +94,7 @@ def test_selection_and_joint_order(sample, tmp_path):
 def test_reject_bad_episode(sample, tmp_path):
     dex, raw, rel, record, _ = sample
     ep = raw / rel
-    args = ep, record, json.loads((dex / "rbench_cuda/joints.json").read_text()), tmp_path
+    args = ep, record, json.loads((dex / "wave_cuda/joints.json").read_text()), tmp_path
     path = ep / "trajectory.hdf5"
     with h5py.File(path, "r+") as f:
         f.attrs["outcome"] = "failure"
@@ -110,9 +118,9 @@ def test_publish_sdk_layout(model, tmp_path, monkeypatch):
     source.mkdir(parents=True)
     dex = tmp_path / "dex"
     for subpath in (
-        "rbench_cuda/joints.json",
-        "rbench_cuda/data.py",
-        "rbench_cuda/infer.py",
+        "wave_cuda/joints.json",
+        "wave_cuda/data.py",
+        "wave_cuda/infer.py",
         "gr00t_book/infer.py",
         "gr00t_book/wave01_config.py",
     ):
@@ -148,7 +156,7 @@ def test_publish_sdk_layout(model, tmp_path, monkeypatch):
     sdk = Path(json.loads((tmp_path / "export.json").read_text())["checkpoint"])
     assert (sdk / "model.safetensors").samefile(source / "model.safetensors")
     for name in ("infer.py", "joints.json"):
-        assert (sdk / ("rbench_cuda" if model == "pi05" else "") / name).is_file()
+        assert (sdk / ("wave_cuda" if model == "pi05" else "") / name).is_file()
     if model == "pi05":
         assert (sdk / "validation/base/paligemma_tokenizer.model").samefile(
             source / "paligemma_tokenizer.model"
@@ -159,15 +167,19 @@ def test_publish_sdk_layout(model, tmp_path, monkeypatch):
 
 def test_pi05_warm_start_is_explicit_and_smoke_only(sample, tmp_path, monkeypatch):
     dex, *_ = sample
-    package = dex / "rbench_cuda"
-    for file in ("data.py", "train.py", "masked_view.py"):
+    package = dex / "wave_cuda"
+    schema = "wave_fr3_wave_absolute_joint_v1"
+    adapter = f"SCHEMA = {schema!r}".encode()
+    (package / "data.py").write_bytes(adapter)
+    for file in ("train.py", "masked_view.py"):
         (package / file).touch()
     base = tmp_path / "sft"
     base.mkdir()
     (base / "model.safetensors").write_bytes(b"weights")
     (base / "paligemma_tokenizer.model").write_bytes(b"tokenizer")
     contract = {
-        "schema": "rbench_fr3_wave_absolute_joint_v1",
+        "schema": schema,
+        "adapter_sha256": hashlib.sha256(adapter).hexdigest(),
         "joints": json.loads((package / "joints.json").read_text()),
         "checkpoint_sha256": hashlib.sha256(b"weights").hexdigest(),
         "tokenizer_sha256": hashlib.sha256(b"tokenizer").hexdigest(),
@@ -215,11 +227,11 @@ def test_wave01_native_infer_from_exported_sdk(tmp_path, monkeypatch, model):
 
     cfg = json.loads((Path(__file__).resolve().parents[1] / "fr3_sharpa" / model / "recipe.json").read_text())
     sdk = tmp_path / "sdk"
-    (sdk / "rbench_cuda").mkdir(parents=True)
+    (sdk / "wave_cuda").mkdir(parents=True)
     (sdk / "DexJoCo-X").mkdir()
     (sdk / "Isaac-GR00T").mkdir()
     joints = [f"j{i}" for i in range(29)]
-    (sdk / ("rbench_cuda/joints.json" if model == "pi05" else "joints.json")).write_text(json.dumps(joints))
+    (sdk / ("wave_cuda/joints.json" if model == "pi05" else "joints.json")).write_text(json.dumps(joints))
 
     data_dir = tmp_path / "work/data"
     data_dir.mkdir(parents=True)
@@ -251,8 +263,8 @@ def test_wave01_native_infer_from_exported_sdk(tmp_path, monkeypatch, model):
             return np.ones((25, 29), dtype=np.float32)
 
     if model == "pi05":
-        monkeypatch.setitem(sys.modules, "rbench_cuda", SimpleNamespace())
-        monkeypatch.setitem(sys.modules, "rbench_cuda.infer", SimpleNamespace(JointPolicy=StubWaveModel))
+        monkeypatch.setitem(sys.modules, "wave_cuda", SimpleNamespace())
+        monkeypatch.setitem(sys.modules, "wave_cuda.infer", SimpleNamespace(JointPolicy=StubWaveModel))
     else:
         monkeypatch.setitem(sys.modules, "infer", SimpleNamespace(WavePolicy=StubWaveModel))
 

@@ -27,6 +27,8 @@ def fetch(root, body, include):
     inputs = tuple("/" + name for name in BODIES[body].INPUT_FILES)
     repo = {"repo_id": DATASET, "repo_type": "dataset", "revision": REVISION}
     api = HfApi()
+    # Resolve the branch once, so metadata and payloads always refer to the same files.
+    repo["revision"] = api.dataset_info(DATASET, revision=REVISION, expand=["sha"]).sha
 
     def download(file):
         target = hf_hub_download(**repo, filename=file.path, local_dir=root)

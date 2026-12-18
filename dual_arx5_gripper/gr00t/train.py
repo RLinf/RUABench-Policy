@@ -1,4 +1,4 @@
-"""Prepare dual ARX5 GR00T examples and launch rbench_training/arx5_dual/train.sh."""
+"""Prepare ARX5 data and train GR00T N1.7."""
 
 from shared.gripper import gr00t as backend
 

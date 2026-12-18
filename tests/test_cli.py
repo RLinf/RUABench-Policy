@@ -161,3 +161,25 @@ def test_inference_only_gripper_cache_and_checkpoint(tmp_path, monkeypatch):
         parse([*recipe, "run", *args, "--data-only", "--dry-run"])
     with pytest.raises(SystemExit):
         parse(["fr3_sharpa", "pi05", "prepare", "--lerobot-dir", str(shared), "--dry-run"])
+
+
+def test_replay_rejects_unverified_helper_and_passes_options(tmp_path, monkeypatch):
+    from infra import replay
+
+    monkeypatch.chdir(tmp_path)
+    recipe = Path("panda_gripper/pi05/recipe.json")
+    recipe.parent.mkdir(parents=True)
+    recipe.touch()
+    helper = Path("ruabench/ckpt/prepare.py")
+    helper.parent.mkdir(parents=True)
+    helper.write_text("raise SystemExit(7)")
+    args = ["panda_gripper/pi05", "--weights-only", "--local"]
+    with pytest.raises(SystemExit) as stopped:
+        replay.main(args)
+    assert stopped.value.code == 2
+
+    helper.write_text("import sys\nassert sys.argv[1:] == " + repr(args))
+    monkeypatch.setattr(replay, "HELPER_SHA256", replay.hashlib.sha256(helper.read_bytes()).hexdigest())
+    with pytest.raises(SystemExit) as completed:
+        replay.main(args)
+    assert completed.value.code == 0

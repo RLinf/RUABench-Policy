@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import platform
 import shlex
 import subprocess
 import sys
@@ -39,7 +38,7 @@ class Run:
         )
         self.episodes = self.work / "episodes.jsonl"
         self.lerobot = args.lerobot_dir.expanduser().resolve() if args.lerobot_dir else self.work / "lerobot"
-        self.raw = dataset.body_root(args.data or "RUABench", self.embodiment)
+        self.raw = dataset.body_root(args.data or "ruabench", self.embodiment)
         self.tasks = tuple(args.task)
         self.stage = args.stage
         self.train_env = {}
@@ -109,7 +108,6 @@ class Run:
                 "tasks": self.tasks,
                 "data_only": args.data_only,
                 "recipe": self.cfg,
-                "host": platform.node(),
                 "visible_devices": os.getenv("CUDA_VISIBLE_DEVICES"),
             }
             write_json(self.work / "input.json", info)

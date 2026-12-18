@@ -5,11 +5,18 @@ import json
 import os
 import subprocess
 import sys
+from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 
 from infra import artifacts
 from shared.gripper import data as gripper_data
+
+
+def namespace(repo):
+    """Read the shared task, utility and environment prefix from the installed adapter."""
+    (prepare,) = (repo / "scripts").glob("prepare_*.py")
+    return prepare.stem.removeprefix("prepare_")
 
 
 def compose_config(job, backbone):
@@ -18,7 +25,8 @@ def compose_config(job, backbone):
     from omegaconf import OmegaConf
 
     with initialize_config_dir(config_dir=str(job.repo / "configs"), version_base="1.3"):
-        cfg = compose(config_name="train", overrides=["task=" + job.cfg["task_config"]])
+        task = f"{namespace(job.repo)}_{job.cfg['task_config']}"
+        cfg = compose(config_name="train", overrides=["task=" + task])
     cfg.model.action_dit_pretrained_path = str(backbone)
     for split in (cfg.data.train, cfg.data.val):
         split.dataset_dirs = [str(job.lerobot / task) for task in job.tasks]
@@ -41,15 +49,14 @@ def compose_config(job, backbone):
     return cfg
 
 
-def smoke_statistics(cfg, rows):
+def smoke_statistics(cfg, rows, adapter):
     """Run the upstream statistics algorithm on the entire selected tiny split."""
     import torch
     from fastwam.datasets.lerobot.utils.normalizer import save_dataset_stats_to_json
     from hydra.utils import instantiate
-    from prepare_rbench import open_numeric_split
 
     train = cfg.data.train
-    dataset = open_numeric_split(train)
+    dataset = adapter.open_numeric_split(train)
     processor = instantiate(train.processor)
     stats = dataset.get_dataset_stats(processor)
     if stats["num_episodes"] != len(rows) or stats["num_transition"] != sum(r["frames"] for r, _ in rows):
@@ -140,7 +147,8 @@ def prepare_text(job, cfg):
 
 def prepare(job):
     from omegaconf import OmegaConf
-    from prepare_rbench import prepare_stats
+
+    adapter = import_module(f"prepare_{namespace(job.repo)}")
 
     rows = list(gripper_data.episodes(job))
     for task in job.tasks:
@@ -158,9 +166,9 @@ def prepare(job):
     cfg = compose_config(job, backbone)
     OmegaConf.save(cfg, job.work / "resolved-config.yaml")
     if job.smoke:
-        smoke_statistics(cfg, rows)
+        smoke_statistics(cfg, rows, adapter)
     else:
-        prepare_stats(cfg)
+        adapter.prepare_stats(cfg)
     if not os.environ.get("FASTWAM_ACTION_DIT"):
         # Supply the resolved model, avoiding the upstream 7-D interpolation fallback.
         model_config = job.work / "backbone.yaml"

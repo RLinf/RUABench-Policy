@@ -13,3 +13,7 @@ __pycache__/
 # Keep existing dependency checkouts untracked after upgrades.
 /upstream/
 /third_party/
+
+# Local downloads and model caches
+/ruabench/
+/.cache/
