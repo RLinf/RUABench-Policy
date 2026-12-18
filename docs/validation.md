@@ -4,7 +4,7 @@ Each of the eight embodiment-model recipes writes stage artifacts under `<output
 
 ## Reference smoke trajectories
 
-Smoke checks pull from the [pinned RUABench dataset release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data):
+Smoke checks pull from the [official RUABench data](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data):
 
 | Embodiment | Default `--smoke` trajectory | Frames | Predicted chunk (`H × D`) |
 | --- | --- | ---: | --- |
@@ -12,7 +12,7 @@ Smoke checks pull from the [pinned RUABench dataset release](https://huggingface
 | `dual_arx5_gripper` | `B-COFFEE-01/home/seed_000000` | 2,070 | `50 × 14` (π0.5), `16 × 14` (GR00T), `32 × 14` (FastWAM) |
 | `fr3_sharpa` | `W-U08/warehouse/episode_000001_seed_000000` | 401 | `25 × 29` (π0.5), `25 × 29` (GR00T) |
 
-For π0.5 and GR00T smoke checks, training can initialize either from base weights or from the [released SFT checkpoints](https://huggingface.co/Nuoya/sft-ckpt/tree/971465930aed4f34c71ffd139f3cb6fa49ff2f73) (`pi05_rbench_jax_60000`, `pi05_rbench_dual_jax_60000`, `gr00t-n17-rbench-refresh-32tasks-100k`, `gr00t-n17-rbench-dual-arx5-b1280-40k`, `pi05-dexhand-8tasks-12k`, `gr00t-n17-dexhand-8tasks-42k`) with fresh optimizers. FastWAM initializes from [`Wan-AI/Wan2.2-TI2V-5B`](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/tree/921dbaf3f1674a56f47e83fb80a34bac8a8f203e).
+Use [official weights](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt) for a single prediction. For a warm start, follow the model guide and use `--weights-only` to prepare the training input with verified statistics. FastWAM training initializes from [Wan2.2 TI2V](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B). Its published inference bundle does not include optimizer state.
 
 ## GPU memory and launch scope
 

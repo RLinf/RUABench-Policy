@@ -1,4 +1,4 @@
-"""Train FastWAM using RLinf's RBENCH_DUAL_* paths."""
+"""Prepare ARX5 data and train FastWAM."""
 
 from functools import partial
 

@@ -1,6 +1,6 @@
 # Preparing RUABench data
 
-Set `RUA_DATA` to a local [RLinf/RUABench](https://huggingface.co/datasets/RLinf/RUABench) snapshot, its `data/` directory or a single embodiment directory. The [selector](../infra/dataset.py) collects directories matching these layouts. For snapshots fetched through this project, it also records the release revision and checksums.
+Set `RUA_DATA` to a local [RLinf/RUABench](https://huggingface.co/datasets/RLinf/RUABench) snapshot, its `data/` directory or a single embodiment directory. The [selector](../infra/dataset.py) collects directories matching these layouts. For snapshots fetched through this project, it also records file checksums.
 
 | Embodiment | Directory under `data/` | State and action layout |
 | --- | --- | --- |
@@ -12,23 +12,22 @@ Keep the original `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scen
 
 ## Download only what you need
 
-[Request dataset access](https://huggingface.co/datasets/RLinf/RUABench), activate the [launcher](../upstream_deps/README.md#launcher-and-pinned-sources) and run from the repository root. Change `panda_gripper` to `dual_arx5_gripper` or `fr3_sharpa` for another robot.
+The [dataset](https://huggingface.co/datasets/RLinf/RUABench) is public. Activate the [launcher](../upstream_deps/README.md#launcher-and-pinned-sources) and run from the repository root. Change `panda_gripper` to `dual_arx5_gripper` or `fr3_sharpa` for another robot.
 
 ```bash
-hf auth login
-export RUA_DATA=/datasets/RUABench
+export RUA_DATA="$PWD/ruabench"
 python -m infra.download panda_gripper --smoke
 ```
 
-Choose **one** download mode. Add `--dry-run` to preview the pinned revision and paths without transferring files.
+Choose **one** download mode. Add `--dry-run` to preview the download paths without transferring files.
 
 | Mode | What it downloads |
 | --- | --- |
 | `--smoke` | One [reference recording](validation.md#reference-smoke-trajectories) |
 | `--task C-TR-01 --task W-U08` | Every scene for the named tasks on the selected robot |
-| `--all` | Every task for that robot. Check free space first. The [pinned release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
+| `--all` | Every task for that robot. Check free space first. The [public dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
 
-For downloads, use a snapshot root, its `data/` directory or a folder inside it such as `data/single-arm-panda/`. Standalone embodiment directories can be used for local preparation only. Keep the checksum manifest with the snapshot. A 403 after signing in may mean access is pending.
+For downloads, use a snapshot root, its `data/` directory or a folder inside it such as `data/single-arm-panda/`. Standalone embodiment directories can be used for local preparation only. Keep the checksum manifest with the snapshot. When upgrading from an older dataset snapshot, set `RUA_DATA` to a new directory to avoid mixing checksum manifests.
 
 `prepare` and `run` select local episodes. Repeat `--task` and narrow the selection with `--scene`, `--seed` or `--limit` (per task). Without filters, `--smoke` uses the exact reference recording and full mode uses all local recordings. With filters, smoke mode defaults to one episode per selected task and to the reference task if no task is named. Use a fresh output and cache when changing selections.
 
@@ -47,10 +46,10 @@ uv pip install --python "$RUA_DATA_PYTHON" datasets==3.6.0 pyarrow==20.0.0 numpy
 uv pip install --python "$RUA_DATA_PYTHON" --no-deps "${RUA_LEROBOT_ROOT:-upstream_deps/lerobot}"
 ```
 
-After downloading the Panda episode, check the conversion without installing OpenPI or loading a model.
+For released weights, continue with the [model setup](../README.md#run-a-released-policy). To test only the converter after downloading the Panda episode, check the conversion without installing OpenPI or loading a model.
 
 ```bash
-export RUA_DATA=/datasets/RUABench
+export RUA_DATA="$PWD/ruabench"
 python -m infra panda_gripper pi05 prepare --smoke --data-only --output runs/conversion
 ```
 

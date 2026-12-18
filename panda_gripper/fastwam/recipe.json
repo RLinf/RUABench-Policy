@@ -1,8 +1,8 @@
 {
   "embodiment": "panda_gripper",
   "model": "fastwam",
-  "task_config": "rbench_official",
-  "training_config": "rbench_fastwam_panda_single",
+  "task_config": "official",
+  "training_config": "fastwam_panda_single",
   "cameras": {
     "main_rgb": "image",
     "wrist_rgb": "wrist_image"

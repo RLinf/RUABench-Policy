@@ -2,6 +2,7 @@
 
 import json
 
+from fr3_sharpa import data
 from fr3_sharpa import sdk as backend
 from infra import artifacts
 from shared.gr00t import gr00t_files
@@ -9,7 +10,7 @@ from shared.gr00t import gr00t_files
 
 def export(job):
     source = artifacts.checkpoint(job)
-    joints = job.dex / "rbench_cuda/joints.json"
+    joints = data.cuda_package(job.dex) / "joints.json"
     supplied = source / "joints.json"
     if supplied.is_file() and json.loads(supplied.read_text()) != json.loads(joints.read_text()):
         raise ValueError(f"Unexpected Wave01 joint order in {supplied}")

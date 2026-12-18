@@ -1,6 +1,6 @@
 # Panda with a Parallel Gripper (`panda_gripper`)
 
-Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two 640 × 480 RGB cameras at **20 Hz**. The [pinned RUABench dataset release](https://huggingface.co/datasets/RLinf/RUABench/tree/9ce114c78024c1b47702dbff50fa52e2c0382135/data/single-arm-panda) provides **3,840 successful demonstrations across 32 tasks** under `data/single-arm-panda/`.
+Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two 640 × 480 RGB cameras at **20 Hz**. The [public RUABench dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/single-arm-panda) provides **3,840 successful demonstrations across 32 tasks** under `data/single-arm-panda/`.
 
 [Repository Overview](../README.md) · [Environment Setup](../upstream_deps/README.md) · [Data mapping](data.py) · [Data conversion](../docs/data.md) · [Verification Guide](../docs/validation.md)
 
@@ -18,20 +18,33 @@ Three recordings in this release have only a seed in the directory name. Keep th
 
 ## Model recipes
 
-| Model | Recipe | Prediction (`H × D`) | Internal action representation | Recipe schedule | Released SFT weights |
+| Model | Recipe | Prediction (`H × D`) | Internal action representation | Recipe schedule | Released step |
 | --- | --- | --- | --- | --- | --- |
-| [π0.5](pi05/README.md) | [`recipe.json`](pi05/recipe.json) | `50 × 8` | 7 relative arm deltas + 1 absolute gap | 60,000 steps · batch 256 · 4 × 8 GPUs (JAX FSDP) | `Nuoya/sft-ckpt/pi05_rbench_jax_60000` |
-| [GR00T N1.7](gr00t/README.md) | [`recipe.json`](gr00t/recipe.json) | `16 × 8` | 7 relative arm deltas + 1 absolute gap | 100,000 steps · batch 640 · 4 × 8 GPUs (DeepSpeed ZeRO-2) | `Nuoya/sft-ckpt/gr00t-n17-rbench-refresh-32tasks-100k` |
-| [FastWAM](fastwam/README.md) | [`recipe.json`](fastwam/recipe.json) | `32 × 8` | 8 absolute joint & gap targets (`action_shift=1.0`) | 3 epochs · batch 256 · 4 × 8 GPUs (RLinf FSDP2) | `EDuoLong/fastwam/single_arm/global_step_65877` |
+| [π0.5](pi05/README.md) | [`recipe.json`](pi05/recipe.json) | `50 × 8` | 7 relative arm deltas + 1 absolute gap | 60,000 steps · batch 256 · 4 × 8 GPUs (JAX FSDP) | [60,000](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt/panda_gripper/pi05) |
+| [GR00T N1.7](gr00t/README.md) | [`recipe.json`](gr00t/recipe.json) | `16 × 8` | 7 relative arm deltas + 1 absolute gap | 100,000 steps · batch 640 · 4 × 8 GPUs (DeepSpeed ZeRO-2) | [100,000](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt/panda_gripper/gr00t) |
+| [FastWAM](fastwam/README.md) | [`recipe.json`](fastwam/recipe.json) | `32 × 8` | 8 absolute joint & gap targets (`action_shift=1.0`) | 3 epochs · batch 256 · 4 × 8 GPUs (RLinf FSDP2) | [65,877](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt/panda_gripper/fastwam) |
 
 ## Start with one recording
 
-Activate the [launcher](../upstream_deps/README.md#launcher-and-pinned-sources), request [dataset access](../docs/data.md#download-only-what-you-need) and run from the repository root. The same recording works for all three models.
+Follow [Run a released policy](../README.md#run-a-released-policy) to install the launcher, converter and model environment. Choose **one** command for the first observation. The recordings and policy weights are public. GR00T also needs [Cosmos](../upstream_deps/README.md#cosmos-backbone).
 
 ```bash
-hf auth login
-export RUA_DATA=/datasets/RUABench
+python -m infra.replay panda_gripper/pi05
+```
+
+```bash
+python -m infra.replay panda_gripper/gr00t
+```
+
+```bash
+python -m infra.replay panda_gripper/fastwam
+```
+
+The training guides above also work with the reference recording. To download the recording alone, run this from the repository root.
+
+```bash
+export RUA_DATA="$PWD/ruabench"
 python -m infra.download panda_gripper --smoke
 ```
 
-Follow the model link above for weights and commands. To share a conversion across models, set `RUA_LEROBOT_DIR` for one robot and one selection only. Use a fresh cache and output path when switching to full training.
+Keep `RUA_LEROBOT_DIR` specific to one robot and episode selection. Unset it when switching to full training.

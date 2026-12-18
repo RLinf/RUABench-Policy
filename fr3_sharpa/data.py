@@ -22,6 +22,17 @@ _FIELDS = {
 }
 
 
+def cuda_package(root: Path) -> Path:
+    """Locate the unique Wave01 adapter in a verified DexHand checkout or its exported SDK."""
+    joints = list(root.glob("*_cuda/joints.json"))
+    if len(joints) != 1:
+        raise ValueError(f"Expected exactly one *_cuda/joints.json under {root}")
+    package = joints[0].parent
+    if not package.name.isidentifier() or package.is_symlink() or joints[0].is_symlink():
+        raise ValueError(f"Invalid Wave01 adapter directory: {package}")
+    return package
+
+
 def read_episode(source, selected, joints, dest):
     import h5py
     import numpy as np
@@ -138,7 +149,7 @@ def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, *, cache_joi
 
     from infra.dataset import selected_episodes
 
-    joints = json.loads((dexhand / "rbench_cuda/joints.json").read_text())
+    joints = json.loads((cuda_package(dexhand) / "joints.json").read_text())
     if len(set(joints)) != 29 or len(joints) != 29:
         raise ValueError("Expected 29 distinct joints in the DexHand adapter")
     release = output / RELEASE

@@ -6,6 +6,7 @@ import os
 import runpy
 import time
 from dataclasses import replace
+from importlib import import_module
 
 from infra import artifacts, sources
 from shared.gripper import data as gripper_data
@@ -22,11 +23,26 @@ def scale_smoke(profile, count, env):
     profile.update(nodes=1, gpus_per_node=count, batch_size=count, fsdp_devices=count)
 
 
-def configure(job):
-    """Use the exact same tasks, transforms and asset ID for stats and training."""
+def recipe_package(repo):
+    # The robot modules own the registered names and native transforms.
+    (module,) = (repo / "src/openpi/training").glob("*/arx5.py")
+    return f"openpi.training.{module.parent.name}"
+
+
+def native_config(job):
     from openpi.training.config import get_config
 
-    base = get_config(job.cfg["config"])
+    module = import_module(f"{recipe_package(job.repo)}.{job.cfg['config']}")
+    base = get_config(module.recipe()["name"])
+    if base.model.action_horizon != job.cfg["horizon"]:
+        raise ValueError("OpenPI action horizon differs from recipe.json")
+    assets = replace(base.data.assets, asset_id=job.cfg["asset_id"])
+    return replace(base, data=replace(base.data, assets=assets))
+
+
+def configure(job):
+    """Use the same transforms and public statistics directory for every stage."""
+    base = native_config(job)
     profile = job.cfg["train"].copy()
     if job.smoke:
         profile.update(job.cfg["smoke"])
@@ -45,9 +61,8 @@ def configure(job):
         weight_decay=profile.pop("weight_decay"),
         clip_gradient_norm=profile.pop("clip_grad"),
     )
-    asset_id = base.data.assets.asset_id or base.data.repo_id
-    if asset_id != job.cfg["asset_id"] or base.model.action_horizon != job.cfg["horizon"]:
-        raise ValueError("OpenPI upstream recipe and recipe.json disagree")
+    if params := os.getenv("RUA_PI05_BASE_PARAMS"):
+        base = replace(base, weight_loader=replace(base.weight_loader, params_path=params))
     return replace(
         base,
         data=replace(base.data, task_ids=tuple(job.tasks), dataset_root=str(job.lerobot)),
@@ -64,7 +79,8 @@ def prepare(job):
 
     import numpy as np
     from openpi.training import data_loader
-    from openpi.training.rbench import stats
+
+    stats = import_module(f"{recipe_package(job.repo)}.stats")
 
     selected = gripper_data.manifest(job, gripper_data.episodes(job))
     stats.compute(config)
@@ -120,10 +136,9 @@ def infer(job, inputs):
 
     import numpy as np
     from openpi.policies.policy_config import create_trained_policy
-    from openpi.training.config import get_config
 
     # A fresh JAX policy starts at seed zero for this single observation.
-    policy = create_trained_policy(get_config(job.cfg["config"]), path)
+    policy = create_trained_policy(native_config(job), path)
 
     obs = gripper_data.observation(job)
     payload = inputs(obs)

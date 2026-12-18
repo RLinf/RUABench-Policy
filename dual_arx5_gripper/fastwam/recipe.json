@@ -1,8 +1,8 @@
 {
   "embodiment": "dual_arx5_gripper",
   "model": "fastwam",
-  "task_config": "rbench_dual_arx5",
-  "training_config": "rbench_fastwam_arx5_dual",
+  "task_config": "dual_arx5",
+  "training_config": "fastwam_arx5_dual",
   "cameras": {
     "main_rgb": "cam_high",
     "left_wrist_rgb": "cam_left_wrist",

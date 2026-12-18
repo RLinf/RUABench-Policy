@@ -1,8 +1,8 @@
 {
   "embodiment": "panda_gripper",
   "model": "pi05",
-  "config": "pi05_rbench_panda",
-  "asset_id": "rbench-pi05-mixed-v2-h50",
+  "config": "panda",
+  "asset_id": "ruabench-panda-pi05-h50",
   "cameras": {
     "main_rgb": "image",
     "wrist_rgb": "wrist_image"
@@ -40,7 +40,7 @@
     "backend": "openpi_jax",
     "checkpoint_layout": [
       "params/",
-      "assets/rbench-pi05-mixed-v2-h50/norm_stats.json"
+      "assets/ruabench-panda-pi05-h50/norm_stats.json"
     ],
     "action_horizon": 50,
     "execute_steps": 50,

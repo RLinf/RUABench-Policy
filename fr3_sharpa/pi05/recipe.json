@@ -31,8 +31,8 @@
     "checkpoint_layout": [
       "contract.json",
       "model.safetensors",
-      "rbench_cuda/infer.py",
-      "rbench_cuda/joints.json",
+      "*_cuda/infer.py",
+      "*_cuda/joints.json",
       "validation/base/paligemma_tokenizer.model"
     ],
     "action_horizon": 25,

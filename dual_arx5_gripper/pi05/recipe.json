@@ -1,8 +1,8 @@
 {
   "embodiment": "dual_arx5_gripper",
   "model": "pi05",
-  "config": "pi05_rbench_arx5",
-  "asset_id": "rbench-dual-pi05-h50",
+  "config": "arx5",
+  "asset_id": "ruabench-arx5-pi05-h50",
   "cameras": {
     "main_rgb": "cam_high",
     "left_wrist_rgb": "cam_left_wrist",
@@ -41,7 +41,7 @@
     "backend": "openpi_jax",
     "checkpoint_layout": [
       "params/",
-      "assets/rbench-dual-pi05-h50/norm_stats.json"
+      "assets/ruabench-arx5-pi05-h50/norm_stats.json"
     ],
     "action_horizon": 50,
     "execute_steps": 50,

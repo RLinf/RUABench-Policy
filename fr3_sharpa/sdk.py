@@ -116,12 +116,14 @@ def link(source, dest):
 
 def pi_code(job, root, *scripts):
     # The upstream code locates resources relative to the real path of __file__.
-    package = root / "rbench_cuda"
+    source = data.cuda_package(job.dex)
+    package = root / source.name
     package.mkdir()
     for name in ("data.py", "joints.json", *scripts):
-        shutil.copyfile(job.dex / "rbench_cuda" / name, package / name)
+        shutil.copyfile(source / name, package / name)
     link(job.dexjoco, root / "DexJoCo-X")
     link(job.rlinf, root / "RLinf")
+    return package
 
 
 def link_cosmos(source, root):

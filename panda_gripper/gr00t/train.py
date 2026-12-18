@@ -1,4 +1,4 @@
-"""Prepare Panda GR00T examples and launch rbench_training/train-100k.sh."""
+"""Prepare Panda data and train GR00T N1.7."""
 
 from shared.gripper import gr00t as backend
 
