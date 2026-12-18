@@ -22,7 +22,7 @@ Follow the [shared FastWAM setup](../../panda_gripper/fastwam/README.md#environm
 
 ## Inference with published weights
 
-From the repository root, complete the [environment setup](../../README.md#run-a-released-policy) for this model. Keep the launcher active.
+Run from the repository root with the launcher active.
 
 ```bash
 python -m infra.replay dual_arx5_gripper/fastwam
@@ -32,11 +32,10 @@ The launcher downloads the [official checkpoint](https://huggingface.co/datasets
 
 Check `runs/replay.*/smoke/dual_arx5_gripper/fastwam/inference.json` for `shape: [32, 14]` and `execute_steps: 32`.
 
-To save the verified `fastwam.pt` path without inference, use `--weights-only`.
+To print the verified `fastwam.pt` path without inference, use `--weights-only`.
 
 ```bash
-WEIGHTS=$(python -m infra.replay dual_arx5_gripper/fastwam --weights-only)
-printf '%s\n' "$WEIGHTS"
+python -m infra.replay dual_arx5_gripper/fastwam --weights-only
 ```
 
 The public bundle has no distributed optimizer state. For training, use the [RLinf environment and full Wan download](../../panda_gripper/fastwam/README.md#training-and-inference).

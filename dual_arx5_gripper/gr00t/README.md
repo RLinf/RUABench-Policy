@@ -14,7 +14,7 @@ Use the [GR00T environment](../../upstream_deps/README.md#gr00t) and [CPU conver
 
 ## Inference with released weights
 
-From the repository root, complete the [environment setup](../../README.md#run-a-released-policy) for this model. Keep the launcher active.
+Run from the repository root with the launcher active.
 
 ```bash
 python -m infra.replay dual_arx5_gripper/gr00t
@@ -39,8 +39,7 @@ hf download nvidia/GR00T-N1.7-3B --local-dir "$GR00T_MODEL"
 
 ```bash
 WEIGHTS=$(python -m infra.replay dual_arx5_gripper/gr00t --weights-only)
-printf '%s\n' "$WEIGHTS"
-export GR00T_MODEL="$WEIGHTS"
+export GR00T_MODEL="${WEIGHTS:?Checkpoint preparation failed}"
 ```
 
 ### Smoke training

@@ -31,7 +31,7 @@ uv pip install --python "$RUA_DEXHAND_PYTHON" numpy==1.26.4 pillow==12.2.0 safet
 
 ## Published checkpoint
 
-From the repository root, complete the [environment setup](../../README.md#run-a-released-policy) for this model. Keep the launcher active.
+Run from the repository root with the launcher active.
 
 ```bash
 python -m infra.replay fr3_sharpa/pi05
@@ -45,7 +45,6 @@ To prepare the 12,000-step release for smoke training, capture the verified dire
 
 ```bash
 WEIGHTS=$(python -m infra.replay fr3_sharpa/pi05 --weights-only)
-printf '%s\n' "$WEIGHTS"
 ```
 
 Keep the source weights and tokenizer cache in place. For a local training checkpoint without a tokenizer, `export` reads it from `RUA_WAVE_PI05_BASE`.

@@ -221,9 +221,10 @@ def train(job):
         RESUME_FROM_CHECKPOINT="0",
         WANDB_MODE="disabled",
     )
-    script = training_dir(job.repo) / job.cfg["trainer"]
+    source = training_dir(job.repo)
+    script = source / job.cfg["trainer"]
     # The Panda script requires the training package's dataset variable.
-    prefix = training_dir(job.repo).name.removesuffix("_training").upper()
+    prefix = source.name.removesuffix("_training").upper()
     env[f"{prefix}_DATASET"] = str(dataset)
     command = ["bash", str(script)]
     cosmos = env.get("GR00T_COSMOS_ROOT")

@@ -23,7 +23,7 @@ To reuse a clean checkout, set `RUA_<NAME>_ROOT` before setup. For example, set 
 Use JAX for both grippers. The replay command downloads the PaliGemma tokenizer into `.cache/openpi` on first use. Set `OPENPI_DATA_HOME` to reuse an existing cache.
 
 ```bash
-python -m infra.sources openpi lerobot
+python -m infra.sources openpi
 export RUA_OPENPI_ROOT="${RUA_OPENPI_ROOT:-$PWD/upstream_deps/openpi}"
 (cd "$RUA_OPENPI_ROOT" && GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --python 3.11)
 export RUA_OPENPI_PYTHON="$RUA_OPENPI_ROOT/.venv/bin/python"
@@ -35,7 +35,7 @@ export RUA_OPENPI_PYTHON="$RUA_OPENPI_ROOT/.venv/bin/python"
 Use the pinned GR00T Python 3.12 environment with FFmpeg 4–7 (`libx264`) and compatible PyAV / TorchCodec decoder libraries. Download the [Cosmos backbone](#cosmos-backbone). Training also uses `GR00T_MODEL` for initialization.
 
 ```bash
-python -m infra.sources gr00t lerobot
+python -m infra.sources gr00t
 export RUA_GR00T_ROOT="${RUA_GR00T_ROOT:-$PWD/upstream_deps/gr00t}"
 (cd "$RUA_GR00T_ROOT" && uv sync --frozen --python 3.12)
 export RUA_GR00T_PYTHON="$RUA_GR00T_ROOT/.venv/bin/python"

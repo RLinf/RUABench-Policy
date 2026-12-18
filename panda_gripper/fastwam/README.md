@@ -18,7 +18,7 @@
 
 ## Inference with published weights
 
-From the repository root, complete the [environment setup](../../README.md#run-a-released-policy) for this model. Keep the launcher active.
+Complete the [inference setup](#published-weights-only), then run from the repository root with the launcher active.
 
 ```bash
 python -m infra.replay panda_gripper/fastwam
@@ -28,25 +28,24 @@ The launcher downloads the [official checkpoint](https://huggingface.co/datasets
 
 Check `runs/replay.*/smoke/panda_gripper/fastwam/inference.json` for `shape: [32, 8]` and `execute_steps: 32`.
 
-To save the verified `fastwam.pt` path without inference, use `--weights-only`.
+To print the verified `fastwam.pt` path without inference, use `--weights-only`.
 
 ```bash
-WEIGHTS=$(python -m infra.replay panda_gripper/fastwam --weights-only)
-printf '%s\n' "$WEIGHTS"
+python -m infra.replay panda_gripper/fastwam --weights-only
 ```
 
 The public bundle has no distributed optimizer state. For training, use the [RLinf environment and full Wan download](#training-and-inference).
 
 ## Environment for both grippers
 
-Follow [Run a released policy](../../README.md#run-a-released-policy) for the launcher and [CPU converter](../../docs/data.md#gripper-conversion). Run from the repository root with the launcher active. Choose one environment below.
+Follow [Run a released policy](../../README.md#run-a-released-policy) for the launcher and [CPU converter](../../docs/data.md#gripper-conversion). Complete the [inference setup](#published-weights-only), then run from the repository root with the launcher active. Choose one environment below.
 
 ### Published weights only
 
 Install this environment for inference with either gripper. The Wan VAE, text encoder and tokenizer are shared (14.20 GB).
 
 ```bash
-python -m infra.sources fastwam lerobot
+python -m infra.sources fastwam
 uv venv --python 3.11 .venv-fastwam
 export RUA_FASTWAM_PYTHON="$PWD/.venv-fastwam/bin/python"
 uv pip install --python "$RUA_FASTWAM_PYTHON" torch==2.7.1 torchvision==0.22.1 \
@@ -71,7 +70,7 @@ Continue to [Panda inference](#inference-with-published-weights) or [dual ARX5 i
 Use RLinf with FSDP2 gradient clipping for `bfloat16`. Set `FASTWAM_PATH` during installation to use the same FastWAM source for all four stages.
 
 ```bash
-python -m infra.sources fastwam rlinf lerobot
+python -m infra.sources fastwam rlinf
 export RUA_RLINF_ROOT="${RUA_RLINF_ROOT:-$PWD/upstream_deps/rlinf}"
 export RUA_FASTWAM_ROOT="${RUA_FASTWAM_ROOT:-$PWD/upstream_deps/fastwam}"
 (cd "$RUA_RLINF_ROOT" && FASTWAM_PATH="$RUA_FASTWAM_ROOT" bash requirements/install.sh embodied --model fastwam)

@@ -24,7 +24,7 @@ source .venv/bin/activate
 uv pip install -e .
 ```
 
-**2. Install the dependencies in one cell.** Follow all links in that cell, then return here. Reuse the same environment for Panda and dual ARX5 with the same model.
+**2. Set up one model for your robot.** Follow the links in the matching cell from left to right, then return to step 3. Panda and dual ARX5 share environments for each model.
 
 | Model | Panda or dual ARX5 | FR3 + Wave01 |
 | --- | --- | --- |
@@ -45,6 +45,8 @@ python -m infra.replay panda_gripper/pi05
 | Panda | `panda_gripper/pi05` | `panda_gripper/gr00t` | `panda_gripper/fastwam` |
 | Dual ARX5 | `dual_arx5_gripper/pi05` | `dual_arx5_gripper/gr00t` | `dual_arx5_gripper/fastwam` |
 | FR3 + Wave01 | `fr3_sharpa/pi05` | `fr3_sharpa/gr00t` | — |
+
+Weights are saved under `ruabench/ckpt/<bundle>/`. Recordings go to `ruabench/data/` unless you set `RUA_DATA`.
 
 The last line prints the result path and shape. Check `actions` and `execute_steps` in `runs/replay.*/smoke/<bundle>/inference.json`. This checks one recorded observation. For closed-loop evaluation, see [RUABench](https://github.com/RLinf/RUABench/tree/main/policy).
 

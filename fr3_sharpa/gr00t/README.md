@@ -30,7 +30,7 @@ uv pip install --python "$RUA_WAVE_GR00T_PYTHON" h5py==3.16.0
 
 ## Published checkpoint
 
-From the repository root, complete the [environment setup](../../README.md#run-a-released-policy) for this model. Keep the launcher active.
+Run from the repository root with the launcher active.
 
 ```bash
 python -m infra.replay fr3_sharpa/gr00t
@@ -44,7 +44,6 @@ To prepare the 42,000-step release for smoke training, capture the verified dire
 
 ```bash
 WEIGHTS=$(python -m infra.replay fr3_sharpa/gr00t --weights-only)
-printf '%s\n' "$WEIGHTS"
 ```
 
 ## Training

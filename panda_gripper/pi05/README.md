@@ -19,7 +19,7 @@ curl -fL https://storage.googleapis.com/big_vision/paligemma_tokenizer.model \
 
 ## Inference with released weights
 
-From the repository root, complete the [environment setup](../../README.md#run-a-released-policy) for this model. Keep the launcher active.
+Run from the repository root with the launcher active.
 
 ```bash
 python -m infra.replay panda_gripper/pi05
@@ -47,8 +47,7 @@ gsutil -m cp -r 'gs://openpi-assets/checkpoints/pi05_base/params/*' "$RUA_PI05_B
 
 ```bash
 WEIGHTS=$(python -m infra.replay panda_gripper/pi05 --weights-only)
-printf '%s\n' "$WEIGHTS"
-export RUA_PI05_BASE_PARAMS="$WEIGHTS/params"
+export RUA_PI05_BASE_PARAMS="${WEIGHTS:?Checkpoint preparation failed}/params"
 ```
 
 ### Smoke training
@@ -98,4 +97,4 @@ python -m infra panda_gripper pi05 export --output runs/full-training
 python -m infra panda_gripper pi05 infer --output runs/full-training
 ```
 
-For [RUABench evaluation](https://github.com/RLinf/RUABench/tree/main/policy/vla/pi05), use the checkpoint directory from `export.json` with the Panda contract on port 8780.
+For [RUABench evaluation](https://github.com/RLinf/RUABench/tree/main/policy/vla/pi05), use the checkpoint directory from `export.json`, `--contract policy/vla/pi05/panda_8dof.yaml` and port 8780. For `--openpi-config`, read the registered `name` from `recipe()` in the upstream `src/openpi/training/*/panda.py` module.

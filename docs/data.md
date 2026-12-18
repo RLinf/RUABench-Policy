@@ -24,7 +24,7 @@ Choose **one** download mode. Add `--dry-run` to preview the download paths with
 | Mode | What it downloads |
 | --- | --- |
 | `--smoke` | One [reference recording](validation.md#reference-smoke-trajectories) |
-| `--task C-TR-01 --task W-U08` | Every scene for the named tasks on the selected robot |
+| `--task C-TR-01 --task C-TR-02` | Every scene for the named tasks on the selected robot |
 | `--all` | Every task for that robot. Check free space first. The [public dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
 
 For downloads, use a snapshot root, its `data/` directory or a folder inside it such as `data/single-arm-panda/`. Standalone embodiment directories can be used for local preparation only. Keep the checksum manifest with the snapshot. When upgrading from an older dataset snapshot, set `RUA_DATA` to a new directory to avoid mixing checksum manifests.
@@ -33,7 +33,7 @@ For downloads, use a snapshot root, its `data/` directory or a folder inside it 
 
 ## Gripper conversion
 
-The three gripper models share a [CPU converter](../shared/gripper/data.py). Reuse an OpenPI environment with the [pinned LeRobot v2.1 writer](../upstream_deps/sources.json), or create a separate environment from the repository root. This minimal environment installs the dataset writer dependencies only.
+The three gripper models share a [CPU converter](../shared/gripper/data.py). If you already installed [OpenPI](../upstream_deps/README.md#openpi) with the pinned LeRobot writer, run `export RUA_DATA_PYTHON="$RUA_OPENPI_PYTHON"` and skip the installation below. Otherwise, create the converter environment from the repository root.
 
 ```bash
 python -m infra.sources lerobot

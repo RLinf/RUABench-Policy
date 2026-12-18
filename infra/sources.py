@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import subprocess
 import tempfile
 from pathlib import Path
@@ -64,8 +65,16 @@ def _fetch(name, path):
             if not ref:
                 raise ValueError(f"No source snapshot found for {name}")
             _check_tree(name, tmp, ref)
+            # On x86-64, GR00T needs neither the demo recordings nor the ARM deployment wheels.
+            env = os.environ.copy()
+            if name in ("gr00t", "wave_gr00t") and platform.machine() == "x86_64":
+                env.setdefault("GIT_LFS_SKIP_SMUDGE", "1")
             subprocess.run(
-                ["git", "checkout", "-q", "--detach", ref], cwd=tmp, stderr=subprocess.PIPE, check=True
+                ["git", "checkout", "-q", "--detach", ref],
+                cwd=tmp,
+                env=env,
+                stderr=subprocess.PIPE,
+                check=True,
             )
         except subprocess.CalledProcessError:
             raise ValueError(f"Failed to fetch {name}. Check GitHub access and retry.") from None

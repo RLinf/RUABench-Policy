@@ -38,7 +38,7 @@ class Run:
         )
         self.episodes = self.work / "episodes.jsonl"
         self.lerobot = args.lerobot_dir.expanduser().resolve() if args.lerobot_dir else self.work / "lerobot"
-        self.raw = dataset.body_root(args.data or "RUABench", self.embodiment)
+        self.raw = dataset.body_root(args.data or "ruabench", self.embodiment)
         self.tasks = tuple(args.task)
         self.stage = args.stage
         self.train_env = {}
