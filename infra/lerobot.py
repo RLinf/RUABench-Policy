@@ -133,6 +133,7 @@ def select(root, body, tasks, reference, *, local=False, release=None, scene=Non
     counts = Counter()
     selected = []
     pending = set(release.get("pending", ())) if release else set()
+    known = set(release["files"]).union(release.get("local_files", ())) if release else set()
     for row in recordings(root, body):
         task = row["task"]
         if (tasks and task not in tasks) or (reference and row["path"] != reference):
@@ -144,7 +145,7 @@ def select(root, body, tasks, reference, *, local=False, release=None, scene=Non
         if row["episode_index"] in pending:
             raise ValueError(f"Incomplete download for {task}. Rerun infra.download with --task {task}.")
         if local and not (root / row["parquet"]).is_file():
-            if release and row["parquet"] in release["files"]:
+            if row["parquet"] in known:
                 raise FileNotFoundError(root / row["parquet"])
             continue
         selected.append(row)
@@ -161,6 +162,10 @@ def _manifest(root):
     return root.parent / f"{root.name}.json"
 
 
+def _episode_files(row):
+    return (row["parquet"], *row["videos"].values())
+
+
 def _check(path, expected):
     # Hub metadata may be stored in Git rather than LFS.
     digest = hashlib.sha256()
@@ -171,9 +176,41 @@ def _check(path, expected):
             raise ValueError(f"Checksum mismatch for {path}")
 
 
+def _cache_files(root):
+    """Cover generated tables and their labels. Linked MP4s are checked against the source separately."""
+    files = list((root / "data").rglob("*.parquet"))
+    files.extend((root / "meta").glob("*.jsonl"))
+    for name in ("meta/info.json", "meta/modality.json", "episode_sources.jsonl", "selection.json"):
+        if (root / name).is_file():
+            files.append(root / name)
+    return {path.relative_to(root).as_posix(): path for path in files}
+
+
+def write_cache_checksums(root):
+    checksums = {}
+    for name, path in sorted(_cache_files(root).items()):
+        with path.open("rb") as stream:
+            checksums[name] = hashlib.file_digest(stream, "sha256").hexdigest()
+    write_json(root / "checksums.json", checksums)
+
+
+def verify_cache(root):
+    marker = root / "checksums.json"
+    if not marker.is_file():
+        raise ValueError(f"Missing cache checksums in {root}. Prepare a fresh cache.")
+    expected = json.loads(marker.read_text())
+    files = _cache_files(root)
+    changed = expected.keys() ^ files.keys()
+    if changed:
+        raise ValueError(f"Missing or unexpected cache file: {root / min(changed)}")
+    for name, path in files.items():
+        _check(path, expected[name])
+
+
 def local_selection(root, args):
     manifest = _manifest(root)
     release = json.loads(manifest.read_text()) if manifest.is_file() else None
+    local_files = set(release.get("local_files", ())) if release else set()
     if release is not None:
         if release["dataset"] != DATASET or release["layout"] != LAYOUT:
             raise ValueError(f"Wrong dataset in {manifest}")
@@ -194,17 +231,20 @@ def local_selection(root, args):
     )
     for row in rows:
         row["files"] = {}
-        for name in (row["parquet"], *row["videos"].values()):
+        for name in _episode_files(row):
             path = root / name
-            stat = path.stat()
-            if release:
-                if name not in release["files"]:
-                    raise ValueError(f"Missing release checksum for {name}")
-                _check(path, release["files"][name])
-                row["files"][name] = release["files"][name]
+            expected = release["files"].get(name) if release else None
+            if expected:
+                _check(path, expected)
+            # Preserve the identity recorded by workspaces prepared before the first download.
+            if not release or name in local_files:
+                stat = path.stat()
+                row["files"][name] = [stat.st_size, stat.st_mtime_ns]
+            elif expected:
+                row["files"][name] = expected
                 row["revision"] = release["revision"]
             else:
-                row["files"][name] = [stat.st_size, stat.st_mtime_ns]
+                raise ValueError(f"Missing release checksum for {name}")
     return rows
 
 
@@ -222,30 +262,56 @@ def download(args):
     root = body_root(args.data, args.embodiment, LAYOUT)
     if root.parent.name != LAYOUT:
         raise ValueError(f"Use a snapshot root or a folder under {LAYOUT}/")
+    import fcntl
+
+    # The manifest is replaced atomically, so lock a stable sibling for the entire update.
+    root.parent.mkdir(parents=True, exist_ok=True)
+    with _manifest(root).with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        _download(root, body, prefix, args.task, reference)
+
+
+def _download(root, body, prefix, tasks, reference):
     from huggingface_hub import HfApi, hf_hub_download
 
     api = HfApi()
     revision = api.dataset_info(DATASET, revision=REVISION, expand=["sha"]).sha
     repo = {"repo_id": DATASET, "repo_type": "dataset", "revision": revision}
     manifest = _manifest(root)
+    meta = [f"meta/{name}" for name in METADATA]
     if manifest.exists():
         release = json.loads(manifest.read_text())
         if (release["dataset"], release["revision"], release["layout"]) != (DATASET, revision, LAYOUT):
             raise ValueError(f"Snapshot changed. Use a fresh RUA_DATA directory instead of {root}")
     else:
         release = {"dataset": DATASET, "revision": revision, "layout": LAYOUT, "files": {}}
-        manifest.parent.mkdir(parents=True, exist_ok=True)
-        write_json(manifest, release)
+        if root.is_dir() and any(root.iterdir()):
+            # Check the existing metadata against the pinned release before publishing a manifest.
+            if not all((root / name).is_file() for name in meta):
+                raise ValueError(f"Incomplete metadata under {root}. Use a fresh RUA_DATA directory.")
+            release["local_files"] = meta + sorted(
+                path.relative_to(root).as_posix()
+                for pattern in ("data/**/*.parquet", "videos/**/*.mp4")
+                for path in root.glob(pattern)
+                if path.is_file()
+            )
+        else:
+            write_json(manifest, release)
     files = release["files"]
+    local_files = set(release.get("local_files", ()))
 
     def fetch(file):
-        path = Path(hf_hub_download(**repo, filename=file.path, local_dir=root.parent.parent))
+        name = file.path.removeprefix(prefix + "/")
+        digest = file.lfs.sha256 if file.lfs else file.blob_id
+        if name in local_files and (root / name).is_file():
+            path = root / name
+        else:
+            path = Path(hf_hub_download(**repo, filename=file.path, local_dir=root.parent.parent))
+        if name in local_files or name in meta:
+            _check(path, digest)
         if path.stat().st_size != file.size:
             raise ValueError(f"Incomplete download: {file.path}")
-        digest = file.lfs.sha256 if file.lfs else file.blob_id
-        if file.path.startswith(f"{prefix}/meta/"):
-            _check(path, digest)
-        return file.path.removeprefix(prefix + "/"), digest
+        return name, digest
 
     def fetch_paths(names):
         for start in range(0, len(names), 100):
@@ -257,13 +323,14 @@ def download(args):
             files.update(pool.map(fetch, entries))
 
     with ThreadPoolExecutor(max_workers=4) as pool:
-        fetch_paths([f"meta/{name}" for name in METADATA])
-        selected = select(root, body, args.task, reference)
+        fetch_paths(meta)
+        selected = select(root, body, tasks, reference)
         # Record the whole request before any episode can appear as a standalone local subset.
         pending = set(release.pop("pending", ()))
-        pending.update(row["episode_index"] for row in selected if row["parquet"] not in files)
+        known = local_files.union(files)
+        pending.update(row["episode_index"] for row in selected if not known.issuperset(_episode_files(row)))
         write_json(manifest, {**release, "pending": sorted(pending)})
-        fetch_paths([name for row in selected for name in (row["parquet"], *row["videos"].values())])
+        fetch_paths([name for row in selected for name in _episode_files(row)])
     pending.difference_update(row["episode_index"] for row in selected)
     if pending:
         release["pending"] = sorted(pending)

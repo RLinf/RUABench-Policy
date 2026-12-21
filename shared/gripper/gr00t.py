@@ -13,7 +13,7 @@ from contextlib import chdir, nullcontext
 from pathlib import Path
 
 from infra import artifacts, sources
-from infra.lerobot import verify_videos
+from infra.lerobot import verify_cache, verify_videos, write_cache_checksums
 from shared.gr00t import gr00t_files
 from shared.gripper import data as gripper_data
 
@@ -141,6 +141,8 @@ def mix(job, rows, output):
     )
     encoder.save_json(output / "meta/episodes.jsonl", episodes, lines=True)
     encoder.save_json(output / "episode_sources.jsonl", origins, lines=True)
+    if linked:
+        write_cache_checksums(output)
 
 
 def verify_loader(job, dataset, rows):
@@ -186,6 +188,7 @@ def verify_mixed(job, dataset, rows):
     artifacts.prepared(dataset, gripper_data.manifest(job, rows))
     if "videos" not in rows[0][0]:
         return
+    verify_cache(dataset)
     info = json.loads((dataset / "meta/info.json").read_text())
     for i, (origin, _) in enumerate(rows):
         task = job.lerobot / origin["task_id"]

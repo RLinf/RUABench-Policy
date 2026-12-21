@@ -8,7 +8,7 @@ from pathlib import Path
 
 from infra.artifacts import write_json
 from infra.dataset import BODIES, selected_episodes
-from infra.lerobot import lines, metadata, read_table, verify_videos
+from infra.lerobot import lines, metadata, read_table, verify_cache, verify_videos, write_cache_checksums
 
 
 def _write_lines(path, rows):
@@ -135,6 +135,7 @@ def _write_task(raw, root, body, info, stats, rows):
 
 
 def verify_sources(root, body, info, source, origins):
+    verify_cache(root)
     raw = Path(source["root"])
     for i, (row, origin) in enumerate(zip(source["selection"], origins, strict=True)):
         videos = {column: raw / row["videos"][cam] for column, cam in body.CAMERAS.items()}
@@ -172,6 +173,7 @@ def prepare(raw, selection, output, embodiment):
             root = Path(scratch) / task
             _write_task(raw, root, body, info, stats, rows)
             write_json(root / "selection.json", source)
+            write_cache_checksums(root)
             root.rename(dest)
         print(f"Prepared {dest} ({len(rows)} episodes)", flush=True)
 

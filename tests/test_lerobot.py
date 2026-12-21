@@ -4,7 +4,9 @@ import hashlib
 import json
 import shutil
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 
 import cv2
@@ -141,6 +143,74 @@ def hub(tmp_path, monkeypatch):
     return seen
 
 
+def test_concurrent_downloads_keep_both_selections(tmp_path, monkeypatch, hub):
+    output = tmp_path / "snapshot"
+    flags = ["panda_gripper", "pi05", "prepare", "--data", str(output)]
+    smoke = parse([*flags, "--smoke"])
+    task = parse([*flags, "--task", "C-TR-01"])
+    started, resume = Event(), Event()
+    lookup = huggingface_hub.HfApi.get_paths_info
+
+    def pause_smoke(self, paths, **kwargs):
+        if paths[0].endswith("episode_000003.parquet"):
+            started.set()
+            assert resume.wait(10)
+        return lookup(self, paths, **kwargs)
+
+    monkeypatch.setattr(huggingface_hub.HfApi, "get_paths_info", pause_smoke)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(lerobot.download, smoke)
+        assert started.wait(10)
+        second = pool.submit(lerobot.download, task)
+        try:
+            with pytest.raises(TimeoutError):
+                second.result(timeout=0.5)
+        finally:
+            resume.set()
+        first.result()
+        second.result()
+    assert [r["episode_index"] for r in lerobot.local_selection(Run(task).raw, task)] == [1, 3]
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_append_to_standalone_snapshot(tmp_path, hub, existing):
+    output = tmp_path / "snapshot"
+    ignore = None if existing else shutil.ignore_patterns("chunk-001")
+    shutil.copytree(tmp_path / "upstream", output, ignore=ignore)
+    flags = ["panda_gripper", "pi05", "prepare", "--data", str(output)]
+    args = parse([*flags, "--task", "C-TR-01"])
+    root = Run(args).raw
+    before = lerobot.local_selection(root, args)
+    lerobot.download(parse([*flags, "--smoke"]))
+    after = lerobot.local_selection(root, args)
+    assert [r["episode_index"] for r in after] == [1, 3]
+    assert after[: len(before)] == before
+    assert len(hub) == (0 if existing else 3)
+    parquet = root / before[0]["parquet"]
+    parked = parquet.rename(parquet.with_suffix(".missing"))
+    with pytest.raises(FileNotFoundError, match="episode_000001"):
+        lerobot.local_selection(root, args)
+    parked.rename(parquet)
+    (root / after[1]["videos"]["wrist"]).write_bytes(b"truncated")
+    with pytest.raises(ValueError, match="Checksum"):
+        lerobot.local_selection(root, args)
+
+
+def test_standalone_snapshot_rejects_different_metadata(tmp_path, hub):
+    output = tmp_path / "snapshot"
+    shutil.copytree(tmp_path / "upstream", output)
+    args = parse(["panda_gripper", "pi05", "prepare", "--data", str(output), "--smoke"])
+    root = Run(args).raw
+    meta = root / "meta/tasks.jsonl"
+    meta.write_text(meta.read_text() + "\n")
+    before = lerobot.local_selection(root, args)
+    with pytest.raises(ValueError, match="Checksum"):
+        lerobot.download(args)
+    assert not hub
+    assert not (root.parent / f"{root.name}.json").exists()
+    assert lerobot.local_selection(root, args) == before
+
+
 def test_interrupted_task_download_requires_completion(tmp_path, monkeypatch, hub):
     output = tmp_path / "snapshot"
     command = ["download", "panda_gripper", "--data", str(output)]
@@ -250,6 +320,33 @@ def test_local_indices_labels_video_and_reuse(body, tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="Video source"):
         adapter.prepare(root, job.episodes, job.lerobot, body)
     with pytest.raises(ValueError, match="Video source"):
+        gripper.observation(job)
+
+
+@pytest.mark.parametrize("change", ["task_index", "actions", "missing parquet", "missing metadata", "legacy"])
+def test_cache_integrity_on_reuse_and_read(tmp_path, change):
+    body = "panda_gripper"
+    root = release(tmp_path, dataset.BODIES[body])
+    args = parse([body, "pi05", "prepare", "--data", str(tmp_path), "--output", str(tmp_path)])
+    job = Run(args)
+    job.work.mkdir(parents=True)
+    job.tasks = dataset.prepare_selection(job, args)
+    adapter.prepare(root, job.episodes, job.lerobot, body)
+    (_, first), (_, second) = gripper.episodes(job)
+    if change == "missing parquet":
+        first.unlink()
+    elif change == "missing metadata":
+        (job.lerobot / job.tasks[0] / "meta/info.json").unlink()
+    elif change == "legacy":
+        (job.lerobot / job.tasks[0] / "checksums.json").unlink()
+    else:
+        table = pq.read_table(first)
+        other = pq.read_table(second)[change]
+        pq.write_table(table.set_column(table.schema.get_field_index(change), change, other), first)
+    error = "Checksum mismatch|Missing or unexpected cache file|Missing cache checksums|info.json"
+    with pytest.raises((ValueError, FileNotFoundError), match=error):
+        adapter.prepare(root, job.episodes, job.lerobot, body)
+    with pytest.raises((ValueError, FileNotFoundError), match=error):
         gripper.observation(job)
 
 

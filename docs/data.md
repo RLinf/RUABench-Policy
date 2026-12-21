@@ -29,9 +29,9 @@ Choose **one** download mode. Add `--dry-run` to preview the requested selection
 | `--task C-TR-01 --task C-TR-02` | Every scene for the named tasks on the selected robot |
 | `--all` | Every task for that robot. Check free space first. The [public dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
 
-LeRobot downloads fetch the robot's five metadata files and only the selected Parquet files and videos. The launcher pins one Hub commit and records checksums in `data-lerobot-v2.1/<robot-folder>.json`. Preparation verifies the files against this manifest. If a download stops early, rerun the same download command. Preparation rejects selections that include unfinished episodes. Use a new snapshot root when changing revisions.
+LeRobot downloads fetch the robot's five metadata files and only the selected Parquet files and videos. The launcher pins one Hub commit and records checksums in `data-lerobot-v2.1/<robot-folder>.json`. Downloads to the same robot folder run one at a time. Other robot folders can download in parallel. If a download stops early, rerun the same command. Preparation checks the selected files against the manifest and rejects unfinished episodes.
 
-You can also prepare a standalone local robot folder. Without a manifest, the launcher records file sizes and modification times for cache reuse.
+You can also prepare a standalone local robot folder. The launcher identifies existing files by size and modification time. When adding recordings with `infra.download`, it checks the local metadata against the pinned release, verifies existing files in the requested selection and downloads only missing files. Other local episodes keep their original file information. Use a new snapshot root when changing revisions.
 
 `prepare` and `run` select local episodes. Repeat `--task` and narrow the selection with `--scene`, `--seed` or `--limit` (per task). Without filters, `--smoke` uses the exact reference recording and full mode uses all local recordings. With filters, smoke mode defaults to one episode per selected task and to the reference task if no task is named. Use a fresh output and cache when changing selections or formats. Later stages read the saved format in `input.json`. Workspaces created before format selection use HDF5.
 
@@ -56,6 +56,8 @@ python -m infra panda_gripper pi05 prepare --smoke --data-only --output runs/con
 Inspect `runs/conversion/smoke/panda_gripper/pi05/episodes.jsonl` for the selection. In `lerobot/<task>/`, the adapter numbers episodes and language IDs locally, writes numeric Parquet columns (`state`, `actions`, timestamps and indices), and links the published MP4s. The mapping in `episode_sources.jsonl` preserves the original episode index and instruction.
 
 Keep the source videos at the same paths on every host. The adapter checks that each cached video points to the original episode and camera before reuse. Use `--lerobot-dir` to share this prepared cache across gripper models for an identical selection. Point `--data` at the source snapshot.
+
+For LeRobot inputs, the gripper adapter and GR00T converters record SHA-256 checksums of the generated Parquet files and metadata in `checksums.json`. If the cache has changed or predates these checksums, run `prepare` with a fresh `--output` and, if shared, a fresh `--lerobot-dir`. The source recordings can stay in place.
 
 | Robot | Front | Wrist |
 | --- | --- | --- |
