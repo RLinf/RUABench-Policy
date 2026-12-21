@@ -16,14 +16,20 @@ REVISION = "main"
 EPISODE = re.compile(r"(?:episode_(\d+)_)?seed_(\d+)")
 FOLDERS = {name: body.FOLDER for name, body in BODIES.items()}
 SMOKE_EPISODES = {name: body.SMOKE_EPISODE for name, body in BODIES.items()}
-FORMATS = ("lerobot-v21", "hdf5")
+LAYOUTS = {
+    "lerobot-v21": "data-lerobot-v2.1",
+    "hdf5-lossless": "data-lossless",
+    "hdf5-light": "data-light",
+    "hdf5": "data",
+}
+FORMATS = tuple(LAYOUTS)
 
 
 def add_format(parser):
     parser.add_argument(
         "--format",
         choices=FORMATS,
-        help="published recordings (default: lerobot-v21) or original hdf5",
+        help="published recording format (default: lerobot-v21)",
     )
 
 
@@ -31,7 +37,7 @@ def input_format(parser, value):
     """Apply the environment default only when selecting new input data."""
     value = value or os.getenv("RUA_DATA_FORMAT", "lerobot-v21")
     if value not in FORMATS:
-        parser.error("RUA_DATA_FORMAT must be lerobot-v21 or hdf5")
+        parser.error(f"RUA_DATA_FORMAT must be one of {', '.join(FORMATS)}")
     return value
 
 
@@ -43,12 +49,14 @@ def body_root(path, body, layout="data"):
     return (path if path.name == layout else path / layout) / name
 
 
-def select(raw, tasks, scene, seed, limit, reference=None):
+def select(raw, tasks, scene, seed, limit, reference=None, *, known=()):
     records = []
     counts = {}
     pattern = reference or "*/*/*"
-    for file in sorted(raw.glob(f"{pattern}/trajectory.hdf5")):
-        rel = file.parent.relative_to(raw)
+    paths = {file.parent.relative_to(raw) for file in raw.glob(f"{pattern}/trajectory.hdf5")}
+    # Include missing or interrupted downloads before applying the per-task limit.
+    paths.update(Path(name) for name in known if not reference or name == reference)
+    for rel in sorted(paths):
         task, location, name = rel.parts
         if (tasks and task not in tasks) or (scene and location != scene):
             continue
@@ -127,8 +135,12 @@ def prepare_selection(ctx, args):
         from .lerobot import local_selection
 
         rows = local_selection(ctx.raw, args)
-    else:
+    elif ctx.format == "hdf5":
         rows = hdf5_selection(ctx.raw, args)
+    else:
+        from .snapshot import video_selection
+
+        rows = video_selection(ctx.raw, args)
     text = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
     if ctx.episodes.exists() and ctx.episodes.read_text() != text:
         raise ValueError("Selection differs from the saved run. Choose a new --output.")

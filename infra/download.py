@@ -5,7 +5,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import lerobot
+from . import snapshot
 from .artifacts import write_json
 from .dataset import (
     BODIES,
@@ -77,9 +77,10 @@ def main():
     p.add_argument("--dry-run", action="store_true")
     add_format(p)
     args = p.parse_args()
-    if input_format(p, args.format) != "hdf5":
+    args.format = input_format(p, args.format)
+    if args.format != "hdf5":
         try:
-            return lerobot.download(args)
+            return snapshot.download(args)
         except (ValueError, OSError) as exc:
             p.error(str(exc))
     if args.all:

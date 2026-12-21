@@ -30,7 +30,7 @@ export RUA_OPENPI_PYTHON="$RUA_OPENPI_ROOT/.venv/bin/python"
 "$RUA_OPENPI_PYTHON" -c 'import av, jax, openpi.training.config'
 ```
 
-For LeRobot video input, install FFmpeg shared libraries compatible with the decoder in the OpenPI environment. Test the decoder on the selected recording before starting distributed training.
+For LeRobot or HDF5 with external videos, install FFmpeg shared libraries compatible with the decoder in the OpenPI environment. Test the decoder on the selected recording before starting distributed training.
 
 ### GR00T
 
@@ -62,7 +62,7 @@ hf download nvidia/Cosmos-Reason2-2B \
 | Scope | Variable | Purpose |
 | --- | --- | --- |
 | **Data & shared cache** | `RUA_DATA` | Local `RLinf/RUABench` dataset snapshot root (or pass `--data`) |
-| | `RUA_DATA_FORMAT` | [Recording format](../docs/data.md) for new runs and downloads (`lerobot-v21` by default, `hdf5` for the original release). `--format` takes precedence. |
+| | `RUA_DATA_FORMAT` | [Recording format](../docs/data.md) for new runs and downloads (`lerobot-v21` by default, `hdf5-lossless`, `hdf5-light` or the original `hdf5`). `--format` takes precedence. |
 | | `RUA_DATA_PYTHON` | Python executable for the CPU LeRobot v2.1 gripper converter |
 | | `RUA_LEROBOT_DIR` | Optional prepared cache shared across gripper models for the same selection and input format (same as `--lerobot-dir`) |
 | **Gripper π0.5** | `RUA_OPENPI_PYTHON` | OpenPI (Python 3.11, JAX) interpreter |

@@ -9,7 +9,7 @@ import sys
 from importlib import import_module
 from pathlib import Path
 
-from . import dataset, lerobot, sources
+from . import dataset, sources
 from .artifacts import write_json
 
 STAGES = ("prepare", "train", "export", "infer")
@@ -39,7 +39,7 @@ class Run:
         self.episodes = self.work / "episodes.jsonl"
         self.lerobot = args.lerobot_dir.expanduser().resolve() if args.lerobot_dir else self.work / "lerobot"
         self.format = args.format or "lerobot-v21"
-        layout = lerobot.LAYOUT if self.format == "lerobot-v21" else "data"
+        layout = dataset.LAYOUTS[self.format]
         self.raw = dataset.body_root(args.data or "ruabench", self.embodiment, layout)
         self.tasks = tuple(args.task)
         self.stage = args.stage

@@ -7,7 +7,6 @@ import tempfile
 from pathlib import Path
 
 from infra.dataset import BODIES, selected_episodes
-from shared.gripper.lerobot import verify_sources
 
 SHAPE = (480, 640, 3)
 FPS = 20
@@ -41,14 +40,14 @@ def sources(raw, selection):
     return tasks
 
 
-def read_episode(hdf, origin, body):
+def read_episode(hdf, origin, body, *, external_video=False):
     import numpy as np
 
     attrs = hdf.attrs
     file = origin["source"]
     if (
         attrs.get("embodiment") != body.EMBODIMENT
-        or attrs.get("action_semantics") != SEMANTICS
+        or (not external_video and attrs.get("action_semantics") != SEMANTICS)
         or attrs.get("state_semantics") != "measured arm joint radians + full finger gap meters"
         or attrs.get("fps") != FPS
         or attrs.get("task_id") != origin["task_id"]
@@ -219,6 +218,8 @@ def episodes(job):
             raise ValueError(f"Inconsistent {task} episode/frame counts")
         marker = root / "selection.json"
         if marker.is_file() or "videos" in origins[0]:
+            from shared.gripper.lerobot import verify_sources
+
             source = json.loads(marker.read_text())
             verify_sources(root, body, info, source, origins)
         for i, (origin, row) in enumerate(zip(origins, rows, strict=True)):

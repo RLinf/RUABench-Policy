@@ -18,7 +18,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from fr3_sharpa import data as wave
-from infra import dataset, download, lerobot
+from infra import dataset, download, lerobot, snapshot
 from infra.__main__ import main, parse
 from infra.runner import Run
 from shared.gripper import data as gripper
@@ -159,9 +159,9 @@ def test_concurrent_downloads_keep_both_selections(tmp_path, monkeypatch, hub):
 
     monkeypatch.setattr(huggingface_hub.HfApi, "get_paths_info", pause_smoke)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        first = pool.submit(lerobot.download, smoke)
+        first = pool.submit(snapshot.download, smoke)
         assert started.wait(10)
-        second = pool.submit(lerobot.download, task)
+        second = pool.submit(snapshot.download, task)
         try:
             with pytest.raises(TimeoutError):
                 second.result(timeout=0.5)
@@ -181,7 +181,7 @@ def test_append_to_standalone_snapshot(tmp_path, hub, existing):
     args = parse([*flags, "--task", "C-TR-01"])
     root = Run(args).raw
     before = lerobot.local_selection(root, args)
-    lerobot.download(parse([*flags, "--smoke"]))
+    snapshot.download(parse([*flags, "--smoke"]))
     after = lerobot.local_selection(root, args)
     assert [r["episode_index"] for r in after] == [1, 3]
     assert after[: len(before)] == before
@@ -205,7 +205,7 @@ def test_standalone_snapshot_rejects_different_metadata(tmp_path, hub):
     meta.write_text(meta.read_text() + "\n")
     before = lerobot.local_selection(root, args)
     with pytest.raises(ValueError, match="Checksum"):
-        lerobot.download(args)
+        snapshot.download(args)
     assert not hub
     assert not (root.parent / f"{root.name}.json").exists()
     assert lerobot.local_selection(root, args) == before

@@ -4,7 +4,7 @@ Each of the eight embodiment-model recipes writes stage artifacts under `<output
 
 ## Reference smoke trajectories
 
-Both [input formats](data.md) select the same reference recordings. The paths below are the source IDs in `meta/episode_sources.jsonl` for LeRobot v2.1 and the original directories for HDF5.
+All [input formats](data.md) select the same reference recordings. The paths below identify the source episodes in `meta/episode_sources.jsonl` for LeRobot v2.1 and the episode directories for each HDF5 release.
 
 | Embodiment | Default `--smoke` trajectory | Frames | Predicted chunk (`H × D`) |
 | --- | --- | ---: | --- |
@@ -75,4 +75,4 @@ uv pip install -e ".[test]"
 python -m pytest -q
 ```
 
-These tests verify CLI stage orchestration, unified `recipe.json` schemas, task selection from sparse LeRobot snapshots, video links, instruction and checksum checks, raw HDF5 validation, dual-arm joint canonicalization, FastWAM training/export contracts, and Wave01 SDK packaging without GPUs or network access.
+These tests verify CLI stage orchestration, unified `recipe.json` schemas, task selection from sparse LeRobot snapshots, video links, instruction and checksum checks, HDF5 conversion with embedded images or external videos, dual-arm joint canonicalization, FastWAM training/export contracts, and Wave01 SDK packaging without GPUs or network access.

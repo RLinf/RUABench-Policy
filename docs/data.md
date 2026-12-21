@@ -1,6 +1,6 @@
 # Preparing RUABench data
 
-The default input is [RUABench LeRobot v2.1](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1) (`--format lerobot-v21`). Each robot has one dataset with a Parquet file per episode and a lossless MP4 per camera and episode. Set `RUA_DATA` to the snapshot root, its `data-lerobot-v2.1/` folder or the robot folder under it. Use [`--format hdf5`](#original-hdf5-recordings) for the original release.
+The default input is [RUABench LeRobot v2.1](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1) (`--format lerobot-v21`). Each robot has one dataset with a Parquet file per episode and a lossless MP4 per camera and episode. Set `RUA_DATA` to the snapshot root, its `data-lerobot-v2.1/` folder or the robot folder under it. See [HDF5 with external videos](#hdf5-with-external-videos) and [original HDF5 recordings](#original-hdf5-recordings) for other inputs.
 
 | Embodiment | Robot folder | State and action layout |
 | --- | --- | --- |
@@ -39,12 +39,12 @@ You can also prepare a standalone local robot folder. The launcher identifies ex
 
 ## Gripper conversion
 
-The three gripper models share a [CPU adapter](../shared/gripper/lerobot.py). For LeRobot input, set up its environment from the repository root.
+The three gripper models share a [CPU adapter](../shared/gripper/lerobot.py). For LeRobot or HDF5 with external videos, set up its environment from the repository root.
 
 ```bash
 uv venv --python 3.12 .venv-data
 export RUA_DATA_PYTHON="$PWD/.venv-data/bin/python"
-uv pip install --python "$RUA_DATA_PYTHON" pyarrow==20.0.0 numpy==1.26.4 av==17.0.0
+uv pip install --python "$RUA_DATA_PYTHON" pyarrow==20.0.0 numpy==1.26.4 av==17.0.0 h5py==3.13.0
 ```
 
 After downloading the Panda reference episode, check the conversion without loading a model.
@@ -53,11 +53,11 @@ After downloading the Panda reference episode, check the conversion without load
 python -m infra panda_gripper pi05 prepare --smoke --data-only --output runs/conversion
 ```
 
-Inspect `runs/conversion/smoke/panda_gripper/pi05/episodes.jsonl` for the selection. In `lerobot/<task>/`, the adapter numbers episodes and language IDs locally, writes numeric Parquet columns (`state`, `actions`, timestamps and indices), and links the published MP4s. The mapping in `episode_sources.jsonl` preserves the original episode index and instruction.
+Inspect `runs/conversion/smoke/panda_gripper/pi05/episodes.jsonl` for the selection. In `lerobot/<task>/`, the adapter numbers episodes and language IDs locally, writes numeric Parquet columns (`state`, `actions`, timestamps and indices), and links the published MP4s. The mapping in `episode_sources.jsonl` preserves the source path, recorded instruction and original LeRobot index when available.
 
 Keep the source videos at the same paths on every host. The adapter checks that each cached video points to the original episode and camera before reuse. Use `--lerobot-dir` to share this prepared cache across gripper models for an identical selection. Point `--data` at the source snapshot.
 
-For LeRobot inputs, the gripper adapter and GR00T converters record SHA-256 checksums of the generated Parquet files and metadata in `checksums.json`. If the cache has changed or predates these checksums, run `prepare` with a fresh `--output` and, if shared, a fresh `--lerobot-dir`. The source recordings can stay in place.
+For inputs with linked videos, the gripper adapter and GR00T converters record SHA-256 checksums of the generated Parquet files and metadata in `checksums.json`. If the cache has changed or predates these checksums, run `prepare` with a fresh `--output` and, if shared, a fresh `--lerobot-dir`. The source recordings can stay in place.
 
 | Robot | Front | Wrist |
 | --- | --- | --- |
@@ -66,9 +66,33 @@ For LeRobot inputs, the gripper adapter and GR00T converters record SHA-256 chec
 
 For released weights, continue with the [model setup](../README.md#run-a-released-policy). Before training, run `prepare` without `--data-only` to build the model's training inputs and statistics.
 
+## HDF5 with external videos
+
+Use the same format for download and preparation. Each release can be used independently. Set `RUA_DATA` to the snapshot root as above.
+
+| Format | Snapshot folder | Camera video |
+| --- | --- | --- |
+| `hdf5-lossless` | [data-lossless/](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lossless) | Lossless RGB H.264 |
+| `hdf5-light` | [data-light/](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-light) | YUV 4:2:0 H.264, decoded pixels may differ |
+
+```bash
+python -m infra.download panda_gripper --format hdf5-lossless --smoke
+python -m infra panda_gripper pi05 prepare --format hdf5-lossless --smoke --data-only --output runs/lossless
+
+python -m infra.download dual_arx5_gripper --format hdf5-light --task B-COFFEE-01
+python -m infra dual_arx5_gripper gr00t prepare --format hdf5-light --task B-COFFEE-01 --output runs/light
+python -m infra dual_arx5_gripper gr00t train --output runs/light
+```
+
+Keep `trajectory.hdf5`, `external.mp4` and `wrist.mp4` together under `<robot-folder>/<task>/<scene>/<episode>/`. Dual ARX5 uses `wrist_left.mp4` and `wrist_right.mp4`. The downloader records the release revision and file checksums in `<layout>/<robot-folder>.json`. Keep the source files available on every training host.
+
+The adapters read `observations/qpos`, `action` and the recorded `instruction` from HDF5. Each row corresponds to a frame in every camera video. Training does not require `control/`, `final_observation/` or embedded images. The [gripper adapter](../shared/gripper/hdf5_video.py) writes the same numeric columns as the LeRobot input, samples up to 16 frames per camera for channel statistics and links the original MP4s without re-encoding. The sampled channel statistics can differ from those published with LeRobot. The linked videos retain their original pixels.
+
+For Panda and dual ARX5, the adapter reads absolute targets directly from `action`. The `action_semantics` attribute is optional and its text does not affect conversion. [Wave01](../fr3_sharpa/README.md#recording-format) uses the same 29 active joints and model-specific caches as for LeRobot.
+
 ## Original HDF5 recordings
 
-Pass `--format hdf5` to download and prepare the [original release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data) under `data/<robot-folder>/`. Keep the original `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/` names, including leading zeros. The separate light and lossless HDF5 + MP4 releases are outside this format.
+Pass `--format hdf5` to download and prepare the [original release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data) under `data/<robot-folder>/`. Keep the original `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/` names, including leading zeros.
 
 ```bash
 python -m infra.download panda_gripper --format hdf5 --smoke

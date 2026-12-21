@@ -22,8 +22,8 @@ python -m infra.sources dexhand wave_gr00t
 export RUA_WAVE_GR00T_ROOT="${RUA_WAVE_GR00T_ROOT:-$PWD/upstream_deps/wave_gr00t}"
 (cd "$RUA_WAVE_GR00T_ROOT" && uv sync --frozen --python 3.12)
 export RUA_WAVE_GR00T_PYTHON="$RUA_WAVE_GR00T_ROOT/.venv/bin/python"
-uv pip install --python "$RUA_WAVE_GR00T_PYTHON" h5py==3.16.0
-"$RUA_WAVE_GR00T_PYTHON" -c 'import h5py, pyarrow, torchcodec, cv2'
+uv pip install --python "$RUA_WAVE_GR00T_PYTHON" av==17.0.0 h5py==3.16.0
+"$RUA_WAVE_GR00T_PYTHON" -c 'import av, h5py, pyarrow, torchcodec, cv2'
 ```
 
 [Download Cosmos](../../upstream_deps/README.md#cosmos-backbone) separately. Set `RUA_WAVE_COSMOS` to `$PWD/.cache/backbones/nvidia/Cosmos-Reason2-2B`.

@@ -14,7 +14,9 @@ from infra.runner import Run, stage_module
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("options", [[], ["--format", "hdf5"]])
+@pytest.mark.parametrize(
+    "options", [[], ["--format", "hdf5"], ["--format", "hdf5-light"], ["--format", "hdf5-lossless"]]
+)
 def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, capsys, options):
     count = 0
     for body in FOLDERS:
@@ -45,7 +47,9 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
             preview = capsys.readouterr().out
             if body != "fr3_sharpa":
                 assert f"--tasks {task}" in preview
-                assert ("shared.gripper.data" if options else "shared.gripper.lerobot") in preview
+                assert (
+                    "shared.gripper.data" if parsed.format == "hdf5" else "shared.gripper.lerobot"
+                ) in preview
             assert f"smoke/{body}/{model}" in preview
             assert "[eval]" not in preview and "[serve]" not in preview
             assert "upstream_deps/ruabench" not in preview
@@ -59,7 +63,9 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
     assert not list(tmp_path.iterdir())
 
 
-@pytest.mark.parametrize("saved, default", [(None, "lerobot-v21"), ("lerobot-v21", "hdf5")])
+@pytest.mark.parametrize(
+    "saved, default", [(None, "lerobot-v21"), ("lerobot-v21", "hdf5"), ("hdf5-light", "hdf5-lossless")]
+)
 def test_workspace_format_takes_precedence_over_environment(tmp_path, monkeypatch, saved, default):
     monkeypatch.setenv("RUA_DATA_FORMAT", default)
     flags = ["--output", str(tmp_path)]
@@ -213,7 +219,10 @@ def test_inference_only_gripper_cache_and_checkpoint(tmp_path, monkeypatch):
         parse(["fr3_sharpa", "pi05", "prepare", "--lerobot-dir", str(shared), "--dry-run"])
 
 
-@pytest.mark.parametrize("options, expected", [([], "lerobot-v21"), (["--format", "hdf5"], "hdf5")])
+@pytest.mark.parametrize(
+    "options, expected",
+    [([], "lerobot-v21"), (["--format", "hdf5"], "hdf5"), (["--format", "hdf5-light"], "hdf5-light")],
+)
 def test_replay_rejects_unverified_helper_and_passes_options(tmp_path, monkeypatch, options, expected):
     from infra import replay
 

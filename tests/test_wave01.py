@@ -91,6 +91,28 @@ def test_selection_and_joint_order(sample, tmp_path):
         np.testing.assert_array_equal(arrays["action"][0], np.arange(30, 59))
 
 
+@pytest.mark.parametrize("fmt", ["hdf5-light", "hdf5-lossless"])
+def test_short_terminal_interval_keeps_the_last_frame(sample, tmp_path, fmt):
+    dex, raw, rel, record, _ = sample
+    ep = raw / rel
+    joints = json.loads((dex / "wave_cuda/joints.json").read_text())
+    with h5py.File(ep / "trajectory.hdf5", "r+") as f:
+        f.attrs["camera_names"] = '["agentview", "wrist"]'
+        f["timestamp"][-1] = f["timestamp"][-2] + 0.01
+    with pytest.raises(ValueError, match="timestamps"):
+        data.read_episode(ep, record, joints, tmp_path)
+    selected = {**record, "format": fmt}
+    data.read_episode(ep, selected, joints, tmp_path)
+    with h5py.File(tmp_path / "trajectory.hdf5") as view:
+        np.testing.assert_array_equal(view["frame_index"][:], np.arange(25))
+    for index, value in [(10, 0.49), (-1, 1.15), (-1, 1.21)]:
+        with h5py.File(ep / "trajectory.hdf5", "r+") as f:
+            f["timestamp"][10] = 0.5
+            f["timestamp"][index] = value
+        with pytest.raises(ValueError, match="timestamps"):
+            data.read_episode(ep, selected, joints, tmp_path)
+
+
 def test_reject_bad_episode(sample, tmp_path):
     dex, raw, rel, record, _ = sample
     ep = raw / rel

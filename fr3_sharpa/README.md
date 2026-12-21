@@ -82,7 +82,7 @@ python -m infra fr3_sharpa "$model" infer --output "$output"
 
 The [LeRobot v2.1 release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1/single-arm-sharpa) provides one Parquet file per episode and two MP4s (`agentview` and `wrist`). The [adapter](lerobot.py) verifies 20 Hz timing, the recorded instruction and both validity masks. It selects columns `29:58` of `observation.state` and `action` in DexHand order.
 
-Use [`--format hdf5`](../docs/data.md#original-hdf5-recordings) for the original recordings. Each episode in the [single-arm-sharpa release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/single-arm-sharpa) needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`. The adapter reads the instruction and success outcome from HDF5 attributes and checks task, scene, seed, joint layout, timestamps and both videos.
+For [HDF5 with external videos](../docs/data.md#hdf5-with-external-videos), choose `--format hdf5-lossless` or `--format hdf5-light`. Use [`--format hdf5`](../docs/data.md#original-hdf5-recordings) for the original recordings. Each HDF5 episode needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`. The adapter reads the instruction and success outcome from HDF5 attributes and checks task, scene, seed, joint layout, timestamps and both videos.
 
 | HDF5 dataset | Meaning |
 | --- | --- |
@@ -90,6 +90,8 @@ Use [`--format hdf5`](../docs/data.md#original-hdf5-recordings) for the original
 | `action` | Applied 65-column absolute joint setpoints |
 | `observations/qpos_valid`, `action_valid` | Per-frame masks marking the 29 active columns |
 | `timestamp`, `done` | Sample time in seconds and terminal flag |
+
+Some recordings end between two 20 Hz ticks. For `hdf5-lossless` and `hdf5-light` the adapter keeps that terminal sample at its own video frame index. Earlier timestamps must follow the 20 Hz grid.
 
 In `SharpaDex-v1.0`, the right arm uses columns `29:36` and the hand uses `36:58`. The active values must be finite and follow the DexHand joint order in the exported SDK.
 

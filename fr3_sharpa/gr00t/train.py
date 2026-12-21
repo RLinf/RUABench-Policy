@@ -8,7 +8,7 @@ from fr3_sharpa import data
 from fr3_sharpa import sdk as backend
 from infra.artifacts import write_json
 from infra.dataset import selected_episodes
-from infra.lerobot import verify_cache, verify_videos, write_cache_checksums
+from infra.lerobot import verify_cache, verify_videos, video_feature, write_cache_checksums
 
 CAMERAS = {"external": "agentview", "right_wrist": "wrist"}
 
@@ -24,9 +24,14 @@ def prepare(job):
         }
         backend.python("gr00t_book/prepare.py", **env)
         first, _ = next(selected_episodes(job.episodes))
-        if "parquet" in first:
-            # The DexHand template describes YUV videos. Keep the linked RGB videos' actual features.
-            source = json.loads((job.raw / "meta/info.json").read_text())["features"]
+        if "videos" in first:
+            # Match the template to the linked cameras, including RGB lossless recordings.
+            if "parquet" in first:
+                source = json.loads((job.raw / "meta/info.json").read_text())["features"]
+            else:
+                source = {
+                    f"observation.images.{cam}": video_feature(first["format"]) for cam in CAMERAS.values()
+                }
             path = stage / "lerobot/meta/info.json"
             info = json.loads(path.read_text())
             for target, camera in CAMERAS.items():

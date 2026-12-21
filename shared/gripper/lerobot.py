@@ -8,7 +8,16 @@ from pathlib import Path
 
 from infra.artifacts import write_json
 from infra.dataset import BODIES, selected_episodes
-from infra.lerobot import lines, metadata, read_table, verify_cache, verify_videos, write_cache_checksums
+from infra.lerobot import (
+    check_video,
+    lines,
+    metadata,
+    read_table,
+    verify_cache,
+    verify_videos,
+    write_cache_checksums,
+)
+from shared.gripper import hdf5_video
 
 
 def _write_lines(path, rows):
@@ -17,12 +26,11 @@ def _write_lines(path, rows):
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def _table(raw, row, width, index, label, offset):
+def _table(source, index, label, offset):
     import numpy as np
     import pyarrow as pa
 
-    source = read_table(raw, row, width)
-    n = row["length"]
+    n = source.num_rows
     return pa.table(
         {
             "state": source["observation.state"],
@@ -55,15 +63,15 @@ def _stats(stats, fields, table):
     return result
 
 
-def _link_video(source, dest, frames):
+def _link_video(source, dest, frames, recording):
     import av
 
     with av.open(str(source)) as container:
-        video = container.streams.video[0]
-        if video.frames != frames or video.average_rate != 20 or (video.width, video.height) != (640, 480):
-            raise ValueError(f"Expected {frames} synchronized 640x480 frames at 20 Hz: {source}")
+        check_video(container.streams.video[0], source, frames, recording)
+        stats = hdf5_video.video_stats(container) if recording else None
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.symlink_to(source.resolve(strict=True))
+    return stats
 
 
 def _write_task(raw, root, body, info, stats, rows):
@@ -82,9 +90,15 @@ def _write_task(raw, root, body, info, stats, rows):
     labels, episodes, origins, local_stats = {}, [], [], []
     offset = 0
     for i, row in enumerate(rows):
-        text, n = row["instruction"], row["length"]
+        if "parquet" in row:
+            text = row["instruction"]
+            source = read_table(raw, row, len(body.JOINTS))
+            sensors = stats[row["episode_index"]]
+        else:
+            text, source, sensors = hdf5_video.read_table(raw, row, body)
+        n = source.num_rows
         label = labels.setdefault(text, len(labels))
-        table = _table(raw, row, len(body.JOINTS), i, label, offset)
+        table = _table(source, i, label, offset)
         ids = {"episode_index": i, "episode_chunk": i // chunks}
         target = root / info["data_path"].format(**ids)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -92,12 +106,14 @@ def _write_task(raw, root, body, info, stats, rows):
         videos = {}
         for column, cam in body.CAMERAS.items():
             video = info["video_path"].format(**ids, video_key=column)
-            _link_video(raw / row["videos"][cam], root / video, n)
+            sampled = _link_video(raw / row["videos"][cam], root / video, n, row.get("format"))
+            if sampled is not None:
+                sensors[fields[column]] = sampled
             videos[column] = video
         origins.append(
             {
-                "source": row["parquet"],
-                "source_index": row["episode_index"],
+                "source": row.get("parquet", f"{row['path']}/trajectory.hdf5"),
+                "source_index": row.get("episode_index"),
                 "source_files": row["files"],
                 "source_episode": row["episode"],
                 "task_id": row["task"],
@@ -111,7 +127,7 @@ def _write_task(raw, root, body, info, stats, rows):
             }
         )
         episodes.append({"episode_index": i, "tasks": [text], "length": n})
-        local_stats.append({"episode_index": i, "stats": _stats(stats[row["episode_index"]], fields, table)})
+        local_stats.append({"episode_index": i, "stats": _stats(sensors, fields, table)})
         offset += n
     count = len(rows)
     write_json(
@@ -140,24 +156,31 @@ def verify_sources(root, body, info, source, origins):
     for i, (row, origin) in enumerate(zip(source["selection"], origins, strict=True)):
         videos = {column: raw / row["videos"][cam] for column, cam in body.CAMERAS.items()}
         paths = verify_videos(root, info, i, videos)
-        if origin.get("source_index") != row["episode_index"] or origin.get("videos") != paths:
+        if origin.get("source_index") != row.get("episode_index") or origin.get("videos") != paths:
             raise ValueError(f"Video source mismatch at {root}, episode {i}")
 
 
 def prepare(raw, selection, output, embodiment):
     body = BODIES[embodiment]
-    info = metadata(raw, body)
     tasks = defaultdict(list)
     for row, _ in selected_episodes(selection):
         tasks[row["task"]].append(row)
-    wanted = {row["episode_index"] for rows in tasks.values() for row in rows}
-    stats = {
-        item["episode_index"]: item["stats"]
-        for item in lines(raw / "meta/episodes_stats.jsonl")
-        if item["episode_index"] in wanted
-    }
-    if not wanted or stats.keys() != wanted:
-        raise ValueError("Missing per-episode statistics for the selected recordings")
+    if not tasks:
+        raise ValueError("No gripper trajectories selected")
+    first = next(iter(tasks.values()))[0]
+    if "parquet" in first:
+        info = metadata(raw, body)
+        wanted = {row["episode_index"] for rows in tasks.values() for row in rows}
+        stats = {
+            item["episode_index"]: item["stats"]
+            for item in lines(raw / "meta/episodes_stats.jsonl")
+            if item["episode_index"] in wanted
+        }
+        if stats.keys() != wanted:
+            raise ValueError("Missing per-episode statistics for the selected recordings")
+    else:
+        info = hdf5_video.metadata(body, first["format"])
+        stats = {}
     output.mkdir(parents=True, exist_ok=True)
     for task, rows in tasks.items():
         dest = output / task
