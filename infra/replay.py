@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .dataset import BODIES, DATASET
+from .dataset import BODIES, DATASET, add_format, input_format
 
 # Only run the reviewed helper. It verifies the manifest and every selected file.
 HELPER_SHA256 = "7f6f569814871a102ac764c32143e6138c56e9771834ec594861e9ab6ddd812f"
@@ -21,7 +21,9 @@ def main(argv=None):
         "--weights-only", action="store_true", help="Prepare the checkpoint and print its path"
     )
     parser.add_argument("--local", action="store_true", help="Use cached files and a local reference episode")
+    add_format(parser)
     args = parser.parse_args(argv)
+    args.format = input_format(parser, args.format)
     root = Path("ruabench")
     helper = root / "ckpt/prepare.py"
     if not args.local:
@@ -39,6 +41,8 @@ def main(argv=None):
     if args.local:
         command.append("--local")
     env = {**os.environ, "PYTHONPATH": str(Path.cwd())}
+    # The verified Hub helper launches both download and prepare as child processes.
+    env["RUA_DATA_FORMAT"] = args.format
     raise SystemExit(subprocess.call(command, env=env))
 
 

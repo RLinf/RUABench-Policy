@@ -5,8 +5,19 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from . import lerobot
 from .artifacts import write_json
-from .dataset import BODIES, DATASET, FOLDERS, REVISION, SMOKE_EPISODES, body_root, release_files
+from .dataset import (
+    BODIES,
+    DATASET,
+    FOLDERS,
+    REVISION,
+    SMOKE_EPISODES,
+    add_format,
+    body_root,
+    input_format,
+    release_files,
+)
 
 
 def patterns(body, tasks, smoke):
@@ -64,7 +75,13 @@ def main():
     group.add_argument("--smoke", action="store_true", help="only the reference episode for this embodiment")
     group.add_argument("--task", action="append", help="all scenes for a task ID (repeatable)")
     p.add_argument("--dry-run", action="store_true")
+    add_format(p)
     args = p.parse_args()
+    if input_format(p, args.format) != "hdf5":
+        try:
+            return lerobot.download(args)
+        except (ValueError, OSError) as exc:
+            p.error(str(exc))
     if args.all:
         selected = [f"data/{FOLDERS[args.embodiment]}/*"]
     else:

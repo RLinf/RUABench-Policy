@@ -1,6 +1,6 @@
 # Panda with a Parallel Gripper (`panda_gripper`)
 
-Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two 640 × 480 RGB cameras at **20 Hz**. The [public RUABench dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/single-arm-panda) provides **3,840 successful demonstrations across 32 tasks** under `data/single-arm-panda/`.
+Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two 640 × 480 RGB cameras at **20 Hz**. The [public RUABench dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1/single-arm-panda) provides **3,840 successful demonstrations across 32 tasks** under `data-lerobot-v2.1/single-arm-panda/`.
 
 [Repository Overview](../README.md) · [Environment Setup](../upstream_deps/README.md) · [Data mapping](data.py) · [Data conversion](../docs/data.md) · [Verification Guide](../docs/validation.md)
 
@@ -8,13 +8,13 @@ Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two
 
 | Item | Convention |
 | --- | --- |
-| Raw dataset folder | `data/single-arm-panda/<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/` under the same root |
+| Task selection | `meta/episode_sources.jsonl` maps each episode to a task, scene and seed |
 | State & action layout (8-D) | `[panda_joint1 .. panda_joint7 (rad), finger_gap_m (m)]` |
 | Camera mapping | `agentview` → `image` / `main_rgb` · `wrist` → `wrist_image` / `wrist_rgb` |
 | Control frequency | 20 Hz synchronized observations and action chunks |
 | Default `--smoke` reference task | `C-TR-01` · `warehouse` (`episode_000001_seed_000000`) |
 
-Three recordings in this release have only a seed in the directory name. Keep those paths as published. The converter preserves the seed and leaves the missing source episode number unset.
+Three recordings have only a seed in the original directory name. The converter preserves the seed and leaves the missing source episode number unset.
 
 ## Model recipes
 

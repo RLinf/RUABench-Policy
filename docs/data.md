@@ -1,14 +1,14 @@
 # Preparing RUABench data
 
-Set `RUA_DATA` to a local [RLinf/RUABench](https://huggingface.co/datasets/RLinf/RUABench) snapshot, its `data/` directory or a single embodiment directory. The [selector](../infra/dataset.py) collects directories matching these layouts. For snapshots fetched through this project, it also records file checksums.
+The default input is [RUABench LeRobot v2.1](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1) (`--format lerobot-v21`). Each robot has one dataset with a Parquet file per episode and a lossless MP4 per camera and episode. Set `RUA_DATA` to the snapshot root, its `data-lerobot-v2.1/` folder or the robot folder under it. Use [`--format hdf5`](#original-hdf5-recordings) for the original release.
 
-| Embodiment | Directory under `data/` | State and action layout |
+| Embodiment | Robot folder | State and action layout |
 | --- | --- | --- |
 | [Panda gripper](../panda_gripper/data.py) | `single-arm-panda/` | 7 arm joints and full finger gap |
 | [Dual ARX5 grippers](../dual_arx5_gripper/data.py) | `dual-arm-arx5/` | Left then right, each with 6 arm joints and full finger gap |
 | FR3 Sharpa | `single-arm-sharpa/` | See [Wave01 data and videos](../fr3_sharpa/README.md#recording-format) |
 
-Keep the original `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/` names, including leading zeros.
+The [selector](../infra/lerobot.py) uses `task_id` in `meta/episode_sources.jsonl` to find episodes. The LeRobot `task_index` identifies an instruction. A benchmark task can have many such instructions. Preparation checks each instruction against `tasks.jsonl`, `episodes.jsonl` and the task index in every Parquet row.
 
 ## Download only what you need
 
@@ -17,23 +17,62 @@ The [dataset](https://huggingface.co/datasets/RLinf/RUABench) is public. Activat
 ```bash
 export RUA_DATA="$PWD/ruabench"
 python -m infra.download panda_gripper --smoke
+# Or download the complete task, including all its parameterized instructions
+python -m infra.download panda_gripper --task C-TR-01
 ```
 
-Choose **one** download mode. Add `--dry-run` to preview the download paths without transferring files.
+Choose **one** download mode. Add `--dry-run` to preview the requested selection without transferring files.
 
 | Mode | What it downloads |
 | --- | --- |
 | `--smoke` | One [reference recording](validation.md#reference-smoke-trajectories) |
 | `--task C-TR-01 --task C-TR-02` | Every scene for the named tasks on the selected robot |
-| `--all` | Every task for that robot. Check free space first. The [public dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
+| `--all` | Every task for that robot. Check free space first. The [public dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
 
-For downloads, use a snapshot root, its `data/` directory or a folder inside it such as `data/single-arm-panda/`. Standalone embodiment directories can be used for local preparation only. Keep the checksum manifest with the snapshot. When upgrading from an older dataset snapshot, set `RUA_DATA` to a new directory to avoid mixing checksum manifests.
+LeRobot downloads fetch the robot's five metadata files and only the selected Parquet files and videos. The launcher pins one Hub commit and records checksums in `data-lerobot-v2.1/<robot-folder>.json`. Preparation verifies the files against this manifest. If a download stops early, rerun the same download command. Preparation rejects selections that include unfinished episodes. Use a new snapshot root when changing revisions.
 
-`prepare` and `run` select local episodes. Repeat `--task` and narrow the selection with `--scene`, `--seed` or `--limit` (per task). Without filters, `--smoke` uses the exact reference recording and full mode uses all local recordings. With filters, smoke mode defaults to one episode per selected task and to the reference task if no task is named. Use a fresh output and cache when changing selections.
+You can also prepare a standalone local robot folder. Without a manifest, the launcher records file sizes and modification times for cache reuse.
+
+`prepare` and `run` select local episodes. Repeat `--task` and narrow the selection with `--scene`, `--seed` or `--limit` (per task). Without filters, `--smoke` uses the exact reference recording and full mode uses all local recordings. With filters, smoke mode defaults to one episode per selected task and to the reference task if no task is named. Use a fresh output and cache when changing selections or formats. Later stages read the saved format in `input.json`. Workspaces created before format selection use HDF5.
+
+`infra.replay` accepts the same `--format` option. It predicts one action chunk from the first observation of the reference recording. This requires the 20 Hz data only. Set `RUA_DATA_FORMAT` to choose the default for download, prepare, run and replay. Train, export and infer ignore this variable and reject an explicit `--format` that conflicts with the saved workspace.
 
 ## Gripper conversion
 
-The three gripper models share a [CPU converter](../shared/gripper/data.py). If you already installed [OpenPI](../upstream_deps/README.md#openpi) with the pinned LeRobot writer, run `export RUA_DATA_PYTHON="$RUA_OPENPI_PYTHON"` and skip the installation below. Otherwise, create the converter environment from the repository root.
+The three gripper models share a [CPU adapter](../shared/gripper/lerobot.py). For LeRobot input, set up its environment from the repository root.
+
+```bash
+uv venv --python 3.12 .venv-data
+export RUA_DATA_PYTHON="$PWD/.venv-data/bin/python"
+uv pip install --python "$RUA_DATA_PYTHON" pyarrow==20.0.0 numpy==1.26.4 av==17.0.0
+```
+
+After downloading the Panda reference episode, check the conversion without loading a model.
+
+```bash
+python -m infra panda_gripper pi05 prepare --smoke --data-only --output runs/conversion
+```
+
+Inspect `runs/conversion/smoke/panda_gripper/pi05/episodes.jsonl` for the selection. In `lerobot/<task>/`, the adapter numbers episodes and language IDs locally, writes numeric Parquet columns (`state`, `actions`, timestamps and indices), and links the published MP4s. The mapping in `episode_sources.jsonl` preserves the original episode index and instruction.
+
+Keep the source videos at the same paths on every host. The adapter checks that each cached video points to the original episode and camera before reuse. Use `--lerobot-dir` to share this prepared cache across gripper models for an identical selection. Point `--data` at the source snapshot.
+
+| Robot | Front | Wrist |
+| --- | --- | --- |
+| Panda | `agentview → image` | `wrist → wrist_image` |
+| Dual ARX5 | `agentview → cam_high` | `wrist_left → cam_left_wrist`, `wrist_right → cam_right_wrist` |
+
+For released weights, continue with the [model setup](../README.md#run-a-released-policy). Before training, run `prepare` without `--data-only` to build the model's training inputs and statistics.
+
+## Original HDF5 recordings
+
+Pass `--format hdf5` to download and prepare the [original release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data) under `data/<robot-folder>/`. Keep the original `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/` names, including leading zeros. The separate light and lossless HDF5 + MP4 releases are outside this format.
+
+```bash
+python -m infra.download panda_gripper --format hdf5 --smoke
+```
+
+The original [gripper converter](../shared/gripper/data.py) uses the pinned LeRobot writer. If you already installed [OpenPI](../upstream_deps/README.md#openpi) with this writer, run `export RUA_DATA_PYTHON="$RUA_OPENPI_PYTHON"` and skip the installation below. Otherwise, create the converter environment from the repository root.
 
 ```bash
 python -m infra.sources lerobot
@@ -46,22 +85,16 @@ uv pip install --python "$RUA_DATA_PYTHON" datasets==3.6.0 pyarrow==20.0.0 numpy
 uv pip install --python "$RUA_DATA_PYTHON" --no-deps "${RUA_LEROBOT_ROOT:-upstream_deps/lerobot}"
 ```
 
-For released weights, continue with the [model setup](../README.md#run-a-released-policy). To test only the converter after downloading the Panda episode, check the conversion without installing OpenPI or loading a model.
+Prepare the HDF5 episode in a separate output directory.
 
 ```bash
-export RUA_DATA="$PWD/ruabench"
-python -m infra panda_gripper pi05 prepare --smoke --data-only --output runs/conversion
+python -m infra panda_gripper pi05 prepare --format hdf5 --smoke --data-only --output runs/hdf5
 ```
 
 The converter reads synchronized RGB frames from `observations/images`, measured `observations/qpos`, absolute `action` targets and the recorded instruction in `trajectory.hdf5`. Keep the accompanying MP4 files for review and checksum verification. Each camera must contain one 640 × 480 RGB image per 20 Hz observation. The 200 Hz control trace is separate.
 
 The converter checks the robot, task, scene, seed, sample count, timestamps and command semantics. An eligible episode has `outcome=success`, score 100 and a single terminal flag on the last frame. Joint angles are in radians and finger gaps in metres. Physical arm names determine the output order even when a recording lists the right arm first. Wrist cameras stay tied to the named arms.
 
-The example creates `runs/conversion/smoke/panda_gripper/pi05/`. Check `episodes.jsonl` for the raw selection and `lerobot/<task>/episode_sources.jsonl` for the mapping from source paths, SHA-256 digests and recorded instructions to LeRobot episode and language IDs. Each Parquet episode contains float32 `state` and `actions` plus RGB images.
-
-| Robot | Front | Wrist |
-| --- | --- | --- |
-| Panda | `agentview → image` | `wrist → wrist_image` |
-| Dual ARX5 | `agentview → cam_high` | `wrist_left → cam_left_wrist`, `wrist_right → cam_right_wrist` |
+The example creates `runs/hdf5/smoke/panda_gripper/pi05/`. Check `episodes.jsonl` for the raw selection and `lerobot/<task>/episode_sources.jsonl` for the mapping from source paths, SHA-256 digests and recorded instructions to LeRobot episode and language IDs. Each Parquet episode contains float32 `state` and `actions` plus RGB images.
 
 The writer checks state, actions, timestamps and frame IDs after saving. It compares the trajectory checksum with the release manifest when supplied. Rerunning `prepare` can reuse the same source episodes. Choose a fresh `--output` if the data or selection changes.

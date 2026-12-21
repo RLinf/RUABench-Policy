@@ -8,6 +8,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 FOLDER = "single-arm-sharpa"
+EMBODIMENT = "single_arm_fr3_sharpa_dexhand"
+JOINTS = [f"sharpa_dof_{i:02d}" for i in range(65)]
+CAMERAS = {"external": "agentview", "wrist": "wrist"}
 SMOKE_EPISODE = "W-U08/warehouse/episode_000001_seed_000000"
 INPUT_FILES = ("trajectory.hdf5", "external.mp4", "wrist.mp4")
 prepare_lerobot = None
@@ -48,7 +51,7 @@ def read_episode(source, selected, joints, dest):
             and a["scene"] == selected["scene"]
             and int(a["seed"]) == int(selected["seed"])
             and a["outcome"] == "success"
-            and a["embodiment"] == "single_arm_fr3_sharpa_dexhand"
+            and a["embodiment"] == EMBODIMENT
             and a["joint_layout"] == "SharpaDex-v1.0"
             and "absolute" in a["state_semantics"]
             and "in rad" in a["state_semantics"]
@@ -162,19 +165,25 @@ def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, *, cache_joi
         src = raw / rel
         out = release / "dataset" / rel
         (out / "videos").mkdir(parents=True)
-        meta, arrays = read_episode(src, selected, joints, out)
+        if "parquet" in selected:
+            from .lerobot import read_recording
+
+            meta, arrays = read_recording(raw, selected, joints, out, cache_joints=cache_joints)
+            videos = {key: raw / selected["videos"][cam] for key, cam in CAMERAS.items()}
+        else:
+            meta, arrays = read_episode(src, selected, joints, out)
+            videos = {key: src / f"{key}.mp4" for key in CAMERAS}
         n = meta["frame_count"]
         if cache_joints and n < 25:
             raise ValueError(f"{rel}: GR00T requires at least 25 frames")
         (out / "metadata.json").write_text(json.dumps(meta))
         images = {}
-        for key in ("external", "wrist"):
-            video = src / f"{key}.mp4"
+        for key, video in videos.items():
             images[key] = camera(video, n)
             shape = shape or images[key].shape
             if images[key].shape != shape:
                 raise ValueError(f"{rel}: camera resolution mismatch")
-            (out / "videos" / video.name).symlink_to(video.resolve(strict=True))
+            (out / "videos" / f"{key}.mp4").symlink_to(video.resolve(strict=True))
         if i == 0:
             np.savez(
                 output / "sample.npz",

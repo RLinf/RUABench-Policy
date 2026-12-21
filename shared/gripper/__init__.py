@@ -5,7 +5,8 @@ from infra import sources
 
 def prepare_lerobot(ctx):
     """Run the gripper converter in its CPU environment."""
-    cmd = [ctx.python("data"), "-m", "shared.gripper.data", ctx.embodiment]
+    module = "shared.gripper.lerobot" if ctx.format == "lerobot-v21" else "shared.gripper.data"
+    cmd = [ctx.python("data"), "-m", module, ctx.embodiment]
     cmd.extend(["--raw", str(ctx.raw), "--episodes", str(ctx.episodes), "--output", str(ctx.lerobot)])
     ctx.exec(
         cmd,

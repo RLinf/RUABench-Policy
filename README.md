@@ -1,6 +1,6 @@
 # RUABench Policy
 
-Train or replay eight policies on [official RUABench demonstrations](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data). The [released checkpoints](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt) are public. Select a robot and model below. Each link opens its training and inference guide.
+Train or replay eight policies on [official RUABench demonstrations](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1). The [released checkpoints](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt) are public. Select a robot and model below. Each link opens its training and inference guide.
 
 | Robot | π0.5 · VLA | GR00T N1.7 · VLA | FastWAM · WAM | Demonstrations |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ python -m infra.replay panda_gripper/pi05
 | Dual ARX5 | `dual_arx5_gripper/pi05` | `dual_arx5_gripper/gr00t` | `dual_arx5_gripper/fastwam` |
 | FR3 + Wave01 | `fr3_sharpa/pi05` | `fr3_sharpa/gr00t` | — |
 
-Weights are saved under `ruabench/ckpt/<bundle>/`. Recordings go to `ruabench/data/` unless you set `RUA_DATA`.
+Weights are saved under `ruabench/ckpt/<bundle>/`. Recordings default to LeRobot v2.1 under `ruabench/data-lerobot-v2.1/`. Set `RUA_DATA` to change the snapshot root. Use [`--format hdf5`](docs/data.md#original-hdf5-recordings) for the original `data/` release.
 
 The last line prints the result path and shape. Check `actions` and `execute_steps` in `runs/replay.*/smoke/<bundle>/inference.json`. This checks one recorded observation. For closed-loop evaluation, see [RUABench](https://github.com/RLinf/RUABench/tree/main/policy).
 

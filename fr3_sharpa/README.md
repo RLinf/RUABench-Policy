@@ -80,7 +80,9 @@ python -m infra fr3_sharpa "$model" infer --output "$output"
 
 ## Recording format
 
-Each episode in the [single-arm-sharpa release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/single-arm-sharpa) needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`. The adapter reads the instruction and success outcome from HDF5 attributes and checks task, scene, seed, joint layout, timestamps and both videos.
+The [LeRobot v2.1 release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1/single-arm-sharpa) provides one Parquet file per episode and two MP4s (`agentview` and `wrist`). The [adapter](lerobot.py) verifies 20 Hz timing, the recorded instruction and both validity masks. It selects columns `29:58` of `observation.state` and `action` in DexHand order.
+
+Use [`--format hdf5`](../docs/data.md#original-hdf5-recordings) for the original recordings. Each episode in the [single-arm-sharpa release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/single-arm-sharpa) needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`. The adapter reads the instruction and success outcome from HDF5 attributes and checks task, scene, seed, joint layout, timestamps and both videos.
 
 | HDF5 dataset | Meaning |
 | --- | --- |
@@ -93,7 +95,7 @@ In `SharpaDex-v1.0`, the right arm uses columns `29:36` and the hand uses `36:58
 
 ### Preparation outputs
 
-Each model has its own workspace. The adapter translates HDF5 attributes into DexHand metadata, creates a frame index and links the source datasets and videos under the names required by the upstream loader.
+Each model has its own workspace. The adapter links the source videos under the names required by the upstream loader. Keep the snapshot accessible to all training hosts.
 
-- π0.5 uses DexHand's RGB and joint cache with training-set normalization and a masked left wrist.
+- π0.5 uses DexHand's RGB and joint cache with training-set normalization and a masked left wrist. For LeRobot, the adapter writes a small numeric HDF5 file in the workspace for the pinned DexHand reader. Its required success flag comes from membership in the published demonstration split. The LeRobot files have no per-episode outcome, so use this path only for that split. Budget about 240 GB for two 224 × 224 RGB views of all 795,597 frames.
 - GR00T uses DexHand's LeRobot v2.1 converter, linked videos and native statistics. Each episode needs at least 25 frames.

@@ -9,7 +9,7 @@ import sys
 from importlib import import_module
 from pathlib import Path
 
-from . import dataset, sources
+from . import dataset, lerobot, sources
 from .artifacts import write_json
 
 STAGES = ("prepare", "train", "export", "infer")
@@ -38,7 +38,9 @@ class Run:
         )
         self.episodes = self.work / "episodes.jsonl"
         self.lerobot = args.lerobot_dir.expanduser().resolve() if args.lerobot_dir else self.work / "lerobot"
-        self.raw = dataset.body_root(args.data or "ruabench", self.embodiment)
+        self.format = args.format or "lerobot-v21"
+        layout = lerobot.LAYOUT if self.format == "lerobot-v21" else "data"
+        self.raw = dataset.body_root(args.data or "ruabench", self.embodiment, layout)
         self.tasks = tuple(args.task)
         self.stage = args.stage
         self.train_env = {}
@@ -104,6 +106,7 @@ class Run:
         if not self.dry_run:
             info = {
                 "raw": str(self.raw),
+                "format": self.format,
                 "lerobot": str(self.lerobot),
                 "tasks": self.tasks,
                 "data_only": args.data_only,
@@ -133,6 +136,12 @@ class Run:
                 raise ValueError(f"Run prepare first under {self.work}")
             return
         info = json.loads(saved.read_text())
+        saved_format = info.get("format", "hdf5")
+        if (self.stage == "prepare" or args.format) and self.format != saved_format:
+            raise ValueError("Input format differs from the saved run. Choose a fresh --output.")
+        self.format = saved_format
+        if self.stage != "prepare" and "raw" in info:
+            self.raw = Path(info["raw"])
         if self.stage == "train":
             if (self.work / "trained.json").exists():
                 raise FileExistsError(f"Training already completed in {self.work}. Use a fresh --output.")

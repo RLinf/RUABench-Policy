@@ -1,7 +1,8 @@
-"""Select published trajectories by directory. Content validation belongs to each converter."""
+"""Select published trajectories and bind each workspace to its input files."""
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -15,14 +16,31 @@ REVISION = "main"
 EPISODE = re.compile(r"(?:episode_(\d+)_)?seed_(\d+)")
 FOLDERS = {name: body.FOLDER for name, body in BODIES.items()}
 SMOKE_EPISODES = {name: body.SMOKE_EPISODE for name, body in BODIES.items()}
+FORMATS = ("lerobot-v21", "hdf5")
 
 
-def body_root(path, body):
+def add_format(parser):
+    parser.add_argument(
+        "--format",
+        choices=FORMATS,
+        help="published recordings (default: lerobot-v21) or original hdf5",
+    )
+
+
+def input_format(parser, value):
+    """Apply the environment default only when selecting new input data."""
+    value = value or os.getenv("RUA_DATA_FORMAT", "lerobot-v21")
+    if value not in FORMATS:
+        parser.error("RUA_DATA_FORMAT must be lerobot-v21 or hdf5")
+    return value
+
+
+def body_root(path, body, layout="data"):
     path = Path(path).expanduser().resolve()
     name = FOLDERS[body]
     if path.name == name:
         return path
-    return (path if path.name == "data" else path / "data") / name
+    return (path if path.name == layout else path / layout) / name
 
 
 def select(raw, tasks, scene, seed, limit, reference=None):
@@ -105,16 +123,26 @@ def _verify_episode(raw, row, body, release):
 
 
 def prepare_selection(ctx, args):
-    rows = select(
-        ctx.raw, args.task, args.scene, args.seed, args.limit or (1 if ctx.smoke else None), args.reference
-    )
-    manifest = ctx.raw.parent.parent / f"{ctx.raw.name}.json"
-    if manifest.exists():
-        release = release_files(manifest)
-        for row in rows:
-            _verify_episode(ctx.raw, row, BODIES[ctx.embodiment], release)
+    if ctx.format == "lerobot-v21":
+        from .lerobot import local_selection
+
+        rows = local_selection(ctx.raw, args)
+    else:
+        rows = hdf5_selection(ctx.raw, args)
     text = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
     if ctx.episodes.exists() and ctx.episodes.read_text() != text:
         raise ValueError("Selection differs from the saved run. Choose a new --output.")
     ctx.episodes.write_text(text)
     return tuple(dict.fromkeys(row["task"] for row in rows))
+
+
+def hdf5_selection(raw, args):
+    rows = select(
+        raw, args.task, args.scene, args.seed, args.limit or (1 if args.smoke else None), args.reference
+    )
+    manifest = raw.parent.parent / f"{raw.name}.json"
+    if manifest.exists():
+        release = release_files(manifest)
+        for row in rows:
+            _verify_episode(raw, row, BODIES[args.embodiment], release)
+    return rows

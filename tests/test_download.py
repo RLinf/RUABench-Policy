@@ -18,6 +18,10 @@ def test_full_download_requires_explicit_scope_and_snapshot_path(tmp_path, monke
         monkeypatch.setattr(sys, "argv", ["download", body, *flags])
         with pytest.raises(SystemExit):
             download.main()
-    monkeypatch.setattr(sys, "argv", ["download", body, "--all", "--data", str(tmp_path / "data" / folder)])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["download", body, "--format", "hdf5", "--all", "--data", str(tmp_path / "data" / folder)],
+    )
     download.main()
     assert calls == [(tmp_path.resolve(), body, [f"data/{folder}/*"])]

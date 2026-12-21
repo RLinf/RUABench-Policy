@@ -24,9 +24,9 @@ uv venv --python 3.12 .venv-wave-pi05
 export RUA_DEXHAND_PYTHON="$PWD/.venv-wave-pi05/bin/python"
 uv pip install --python "$RUA_DEXHAND_PYTHON" --torch-backend cu128 torch==2.9.0 torchvision==0.24.0
 uv pip install --python "$RUA_DEXHAND_PYTHON" numpy==1.26.4 pillow==12.2.0 safetensors==0.7.0 \
-  h5py==3.16.0 scipy==1.15.3 sentencepiece==0.2.2 einops==0.8.1 transformers==4.57.3 \
+  h5py==3.16.0 pyarrow==20.0.0 scipy==1.15.3 sentencepiece==0.2.2 einops==0.8.1 transformers==4.57.3 \
   opencv-python-headless==4.11.0.86 requests==2.34.2
-"$RUA_DEXHAND_PYTHON" -c 'import cv2, h5py, torch, sentencepiece, transformers'
+"$RUA_DEXHAND_PYTHON" -c 'import cv2, h5py, pyarrow, torch, sentencepiece, transformers'
 ```
 
 ## Published checkpoint

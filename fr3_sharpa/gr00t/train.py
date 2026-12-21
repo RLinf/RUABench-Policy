@@ -1,10 +1,16 @@
 """Convert Wave01 joints to LeRobot and fine-tune the native GR00T N1.7 model."""
 
+import json
 import tempfile
 from pathlib import Path
 
 from fr3_sharpa import data
 from fr3_sharpa import sdk as backend
+from infra.artifacts import write_json
+from infra.dataset import selected_episodes
+from infra.lerobot import verify_videos
+
+CAMERAS = {"external": "agentview", "right_wrist": "wrist"}
 
 
 def prepare(job):
@@ -17,6 +23,15 @@ def prepare(job):
             "RUA_TASK": "all-eight",
         }
         backend.python("gr00t_book/prepare.py", **env)
+        first, _ = next(selected_episodes(job.episodes))
+        if "parquet" in first:
+            # The DexHand template describes YUV videos. Keep the linked RGB videos' actual features.
+            source = json.loads((job.raw / "meta/info.json").read_text())["features"]
+            path = stage / "lerobot/meta/info.json"
+            info = json.loads(path.read_text())
+            for target, camera in CAMERAS.items():
+                info["features"][f"observation.images.{target}"] = source[f"observation.images.{camera}"]
+            write_json(path, info)
         backend.python(
             "-m",
             "gr00t.data.stats",
@@ -31,8 +46,18 @@ def prepare(job):
         backend.python("gr00t_book/check_adapter.py", **env)
 
 
+def verify_links(job):
+    root = job.work / "data/lerobot"
+    info = json.loads((root / "meta/info.json").read_text())
+    for i, (row, _) in enumerate(selected_episodes(job.episodes)):
+        videos = {f"observation.images.{key}": job.raw / row["videos"][cam] for key, cam in CAMERAS.items()}
+        verify_videos(root, info, i, videos)
+
+
 def train(job):
     plan = backend.training_plan(job)
+    if job.raw is not None:
+        verify_links(job)
     cfg = job.cfg["train"]
     base = backend.required("RUA_WAVE_GR00T_BASE")
     target = job.work / "training"

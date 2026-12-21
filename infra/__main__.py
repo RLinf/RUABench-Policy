@@ -32,6 +32,7 @@ def _parser(target):
         p.add_argument("--seed", help="exact seed digits including leading zeros")
         p.add_argument("--limit", type=int, help="maximum episodes per task")
         p.add_argument("--data-only", action="store_true", help="prepare gripper data for released weights")
+    dataset.add_format(p)
     if not target or dataset.BODIES[body].prepare_lerobot:
         p.add_argument("--lerobot-dir", type=Path, help="shared LeRobot v2.1 cache for one gripper dataset")
     if stage != "infer":
@@ -74,6 +75,7 @@ def parse(argv=None, *, target=None):
         p.error("Use --data-only with prepare on a gripper embodiment")
     args.reference = None
     if args.stage in ("prepare", "run"):
+        args.format = dataset.input_format(p, args.format)
         if not args.data and not args.dry_run:
             p.error("Set RUA_DATA or pass --data pointing at the local RUABench snapshot")
         if args.smoke and not args.task:
