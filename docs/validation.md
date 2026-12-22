@@ -4,7 +4,7 @@ Each of the eight embodiment-model recipes writes stage artifacts under `<output
 
 ## Reference smoke trajectories
 
-Smoke checks pull from the [official RUABench data](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data):
+All [input formats](data.md) select the same reference recordings. The paths below identify the source episodes in `meta/episode_sources.jsonl` for LeRobot v2.1 and the episode directories for each HDF5 release.
 
 | Embodiment | Default `--smoke` trajectory | Frames | Predicted chunk (`H × D`) |
 | --- | --- | ---: | --- |
@@ -46,7 +46,7 @@ Use the logs and saved files to check training updates. The launcher checks inpu
 
 | Stage | Artifacts under `<work>/` | Pass condition |
 | --- | --- | --- |
-| `prepare` | `input.json`, `episodes.jsonl`, `prepare.log`, `prepared.json` (`mixed/prepared.json` for gripper GR00T), converted dataset | For downloads with a manifest, the dataset revision and file hashes match. Check camera frames, 20 Hz timestamps, joint order and recorded instructions. Verify that the training loader can read the selected data. |
+| `prepare` | `input.json`, `episodes.jsonl`, `prepare.log`, `prepared.json` (`mixed/prepared.json` for gripper GR00T), converted dataset | Selected recordings are complete and match the file sizes in the download manifest when available. Check camera frames, timestamps, joint order and recorded instructions. Verify that the training loader can read the selected data. |
 | `train` | `train.log` (or `train.<rank>.log` when a host rank is set), `trained.json`, checkpoint directory | Loss and gradient/optimizer moments are finite, the target step checkpoint exists on disk, and trainable parameter tensors change relative to initialization. |
 | `export` | `export.log`, `export.json`, indexed π0.5 or GR00T gripper directory, FastWAM `.pt` or Wave01 `sdk/` | Check the indexed files, `sha256` and `bytes`. Also keep any linked SDK resources, normalization statistics and text caches required by the model. |
 | `infer` | `infer.log`, `inference.json` | A fresh process reloads the exported checkpoint without training state and predicts a finite `[H, D]` action chunk from a real recorded observation. For FastWAM runs with a local DCP, `exported_weights_match_dcp` must be `true` (zero-tolerance tensor and action parity). |
@@ -75,4 +75,4 @@ uv pip install -e ".[test]"
 python -m pytest -q
 ```
 
-These tests verify CLI stage orchestration, unified `recipe.json` schemas, raw HDF5 validation, dual-arm joint canonicalization, FastWAM training/export contracts, and Wave01 SDK packaging without GPUs or network access.
+These tests verify CLI stage orchestration, unified `recipe.json` schemas, task selection from sparse LeRobot snapshots, download recovery, video links, recorded instructions, HDF5 conversion with embedded images or external videos, dual-arm joint canonicalization, FastWAM training/export contracts, and Wave01 SDK packaging without GPUs or network access.

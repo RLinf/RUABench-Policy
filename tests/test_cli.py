@@ -1,24 +1,28 @@
 """Exercise the shared launcher and unified recipe schemas without GPU libraries or network access."""
 
 import json
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
+import huggingface_hub
 import pytest
 
-from infra import artifacts
+from infra import artifacts, dataset, download
 from infra.__main__ import main, parse
-from infra.dataset import FOLDERS
-from infra.download import patterns
 from infra.runner import Run, stage_module
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, capsys):
+@pytest.mark.parametrize(
+    "options", [[], ["--format", "hdf5"], ["--format", "hdf5-light"], ["--format", "hdf5-lossless"]]
+)
+def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, capsys, options):
     count = 0
-    for body in FOLDERS:
+    for body in dataset.FOLDERS:
         for model in ("pi05", "gr00t", "fastwam"):
-            cmd = [body, model, "run", "--dry-run", "--smoke", "--output", str(tmp_path)]
+            cmd = [body, model, "run", "--dry-run", "--smoke", "--output", str(tmp_path), *options]
             if body == "fr3_sharpa" and model == "fastwam":
                 with pytest.raises(SystemExit):
                     parse(cmd)
@@ -39,11 +43,14 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
                 assert callable(getattr(stage_module(cfg, stage), stage))
             parsed = parse(cmd)
             task = parsed.task[0]
-            assert patterns(body, None, True) == [f"data/{FOLDERS[body]}/{parsed.reference}/*"]
+            assert parsed.reference == dataset.SMOKE_EPISODES[body]
             main(cmd)
             preview = capsys.readouterr().out
             if body != "fr3_sharpa":
                 assert f"--tasks {task}" in preview
+                assert (
+                    "shared.gripper.data" if parsed.format == "hdf5" else "shared.gripper.lerobot"
+                ) in preview
             assert f"smoke/{body}/{model}" in preview
             assert "[eval]" not in preview and "[serve]" not in preview
             assert "upstream_deps/ruabench" not in preview
@@ -55,6 +62,34 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
             )
     assert count == 8
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    "saved, default", [(None, "lerobot-v21"), ("lerobot-v21", "hdf5"), ("hdf5-light", "hdf5-lossless")]
+)
+def test_workspace_format_takes_precedence_over_environment(tmp_path, monkeypatch, saved, default):
+    monkeypatch.setenv("RUA_DATA_FORMAT", default)
+    flags = ["--output", str(tmp_path)]
+    command = ["panda_gripper", "pi05", "prepare", "--data", str(tmp_path), *flags]
+    run = Run(parse(command))
+    assert run.format == default
+    assert Run(parse([*command, "--format", saved or "hdf5"])).format == (saved or "hdf5")
+    run.work.mkdir(parents=True)
+    info = {"lerobot": str(run.lerobot), "tasks": ["C-TR-01"], "recipe": run.cfg}
+    if saved:
+        info["format"] = saved
+    artifacts.write_json(run.work / "input.json", info)
+    for args in (
+        parse(["panda_gripper", "pi05", "train", *flags]),
+        parse(["panda_gripper", "pi05", "export", *flags]),
+        parse(flags, target="panda_gripper.pi05.infer"),
+    ):
+        job = Run(args)
+        job.open_workspace(args)
+        assert job.format == (saved or "hdf5")
+    args = parse([*flags, "--format", default], target="panda_gripper.pi05.train")
+    with pytest.raises(ValueError, match="Input format"):
+        Run(args).open_workspace(args)
 
 
 def test_scale_smoke_without_editing_the_source_recipe(tmp_path, monkeypatch):
@@ -74,6 +109,7 @@ def test_scale_smoke_without_editing_the_source_recipe(tmp_path, monkeypatch):
         saved = {"lerobot": str(run.lerobot), "tasks": ["task"], "recipe": run.cfg}
         (run.work / "input.json").write_text(json.dumps(saved))
         run.execute(args)
+        assert run.format == "hdf5"
         cmd = commands[-1]
         profile = Path(cmd[cmd.index("--recipe") + 1])
         assert profile == run.work / "train-recipe.json"
@@ -97,13 +133,55 @@ def test_run_never_reuses_an_old_checkpoint(tmp_path):
     assert list(root.iterdir()) == [marker]
 
 
-def test_reject_mismatched_video_and_dataset_revision(tmp_path):
-    import hashlib
+def test_original_hdf5_download_pins_the_release(tmp_path, monkeypatch):
+    pinned = "9e2ee2ae2046d79d08cd3eb7724f62dfe2aee7cc"
+    body = dataset.BODIES["panda_gripper"]
+    folder = f"data/{body.FOLDER}/{body.SMOKE_EPISODE}"
 
-    from infra import dataset
+    def tree(self, path_in_repo, revision, **kwargs):
+        assert revision == pinned and path_in_repo == folder
+        for name in body.INPUT_FILES:
+            path = f"{folder}/{name}"
+            yield SimpleNamespace(path=path, size=len(path))
 
+    def fetch(filename, local_dir, revision, **kwargs):
+        assert revision == pinned
+        target = local_dir / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(filename.encode())
+        return target
+
+    monkeypatch.setattr(huggingface_hub.HfApi, "list_repo_tree", tree)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", fetch)
+    flags = ["--format", "hdf5", "--smoke", "--data", str(tmp_path / "data")]
+    monkeypatch.setattr(sys, "argv", ["download", "panda_gripper", *flags])
+    download.main()
+    args = parse(["panda_gripper", "pi05", "prepare", *flags])
+    root = Run(args).raw
+    assert root == tmp_path / "data/single-arm-panda"
+    (row,) = dataset.hdf5_selection(root, args)
+    assert row["revision"] == pinned
+    assert set(row["files"]) == {f"{body.SMOKE_EPISODE}/{name}" for name in body.INPUT_FILES}
+
+    manifest = tmp_path / "single-arm-panda.json"
+    release = json.loads(manifest.read_text())
+    assert release["files"] == {name: entry[0] for name, entry in row["files"].items()}
+
+
+def test_reject_incomplete_video_and_wrong_dataset(tmp_path):
     args = parse(
-        ["fr3_sharpa", "pi05", "prepare", "--smoke", "--data", str(tmp_path), "--output", str(tmp_path)]
+        [
+            "fr3_sharpa",
+            "pi05",
+            "prepare",
+            "--format",
+            "hdf5",
+            "--smoke",
+            "--data",
+            str(tmp_path),
+            "--output",
+            str(tmp_path),
+        ]
     )
     ctx = Run(args)
     ctx.work.mkdir(parents=True)
@@ -118,16 +196,16 @@ def test_reject_mismatched_video_and_dataset_revision(tmp_path):
     for name in ["trajectory.hdf5", "external.mp4", "wrist.mp4"]:
         f = folder / name
         f.write_bytes(name.encode())
-        files[f.relative_to(tmp_path).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
+        files[f.relative_to(tmp_path).as_posix()] = f.stat().st_size
     path = tmp_path / "single-arm-sharpa.json"
     release = {"files": files, "dataset": dataset.DATASET, "revision": dataset.REVISION}
     path.write_text(json.dumps(release))
     assert dataset.prepare_selection(ctx, args) == ("W-U08",)
-    (folder / "wrist.mp4").write_bytes(b"other.mp4")
+    (folder / "wrist.mp4").write_bytes(b"truncated video")
     with pytest.raises(ValueError, match="wrist.mp4"):
         dataset.prepare_selection(ctx, args)
-    path.write_text(json.dumps({**release, "revision": "wrong"}))
-    with pytest.raises(ValueError, match="revision|describe"):
+    path.write_text(json.dumps({**release, "dataset": "other/recordings"}))
+    with pytest.raises(ValueError, match="Wrong dataset"):
         dataset.prepare_selection(ctx, args)
 
 
@@ -135,10 +213,20 @@ def test_inference_only_gripper_cache_and_checkpoint(tmp_path, monkeypatch):
     shared = tmp_path / "lerobot"
     raw = tmp_path / "data/single-arm-panda/C-TR-01/warehouse/episode_000001_seed_000000"
     raw.mkdir(parents=True)
-    (raw / "trajectory.hdf5").touch()
+    (raw / "trajectory.hdf5").write_bytes(b"data")
     args = ["--smoke", "--output", str(tmp_path / "output")]
     recipe = ["panda_gripper", "fastwam"]
-    prepare = [*recipe, "prepare", *args, "--data", str(tmp_path), "--lerobot-dir", str(shared)]
+    prepare = [
+        *recipe,
+        "prepare",
+        "--format",
+        "hdf5",
+        *args,
+        "--data",
+        str(tmp_path),
+        "--lerobot-dir",
+        str(shared),
+    ]
     calls = []
     monkeypatch.setattr(Run, "repo", lambda self, name: tmp_path / name)
     monkeypatch.setattr(Run, "exec", lambda self, cmd, **kw: calls.append(cmd))
@@ -163,7 +251,11 @@ def test_inference_only_gripper_cache_and_checkpoint(tmp_path, monkeypatch):
         parse(["fr3_sharpa", "pi05", "prepare", "--lerobot-dir", str(shared), "--dry-run"])
 
 
-def test_replay_rejects_unverified_helper_and_passes_options(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "options, expected",
+    [([], "lerobot-v21"), (["--format", "hdf5"], "hdf5"), (["--format", "hdf5-light"], "hdf5-light")],
+)
+def test_replay_rejects_unverified_helper_and_passes_options(tmp_path, monkeypatch, options, expected):
     from infra import replay
 
     monkeypatch.chdir(tmp_path)
@@ -178,8 +270,10 @@ def test_replay_rejects_unverified_helper_and_passes_options(tmp_path, monkeypat
         replay.main(args)
     assert stopped.value.code == 2
 
-    helper.write_text("import sys\nassert sys.argv[1:] == " + repr(args))
+    helper.write_text(
+        f"import os, sys\nassert sys.argv[1:] == {args!r}\nassert os.environ['RUA_DATA_FORMAT'] == {expected!r}"
+    )
     monkeypatch.setattr(replay, "HELPER_SHA256", replay.hashlib.sha256(helper.read_bytes()).hexdigest())
     with pytest.raises(SystemExit) as completed:
-        replay.main(args)
+        replay.main([*args, *options])
     assert completed.value.code == 0

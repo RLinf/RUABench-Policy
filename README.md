@@ -1,6 +1,6 @@
 # RUABench Policy
 
-Train or replay eight policies on [official RUABench demonstrations](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data). The [released checkpoints](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt) are public. Select a robot and model below. Each link opens its training and inference guide.
+Train or replay eight policies on [official RUABench demonstrations](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_lerobot_v21_video). The [released checkpoints](https://huggingface.co/datasets/RLinf/RUABench/tree/main/ckpt) are public. Select a robot and model below. Each link opens its training and inference guide.
 
 | Robot | π0.5 · VLA | GR00T N1.7 · VLA | FastWAM · WAM | Demonstrations |
 | --- | --- | --- | --- | --- |
@@ -46,13 +46,34 @@ python -m infra.replay panda_gripper/pi05
 | Dual ARX5 | `dual_arx5_gripper/pi05` | `dual_arx5_gripper/gr00t` | `dual_arx5_gripper/fastwam` |
 | FR3 + Wave01 | `fr3_sharpa/pi05` | `fr3_sharpa/gr00t` | — |
 
-Weights are saved under `ruabench/ckpt/<bundle>/`. Recordings go to `ruabench/data/` unless you set `RUA_DATA`.
+Weights are saved under `ruabench/ckpt/<bundle>/`. See [dataset formats](#dataset-formats) to choose the reference recording format.
 
 The last line prints the result path and shape. Check `actions` and `execute_steps` in `runs/replay.*/smoke/<bundle>/inference.json`. This checks one recorded observation. For closed-loop evaluation, see [RUABench](https://github.com/RLinf/RUABench/tree/main/policy).
 
 - Add `--weights-only` to download, verify and print the prepared checkpoint path without fetching an episode.
 - Add `--local` to reuse cached files. Keep `ruabench/ckpt/`, the recording, tokenizer and model caches in place. New runs use separate output directories.
 - Set `CUDA_VISIBLE_DEVICES` to select one free GPU. Use [the checkpoint guide](https://huggingface.co/datasets/RLinf/RUABench/blob/main/ckpt/README.md) for sizes and saved steps.
+
+## Dataset formats
+
+Use the same `--format` for `infra.download` and `prepare` or `run`. `infra.replay` accepts the same option.
+
+| Recordings | Option | Snapshot folder |
+| --- | --- | --- |
+| [LeRobot v2.1 + lossless MP4](docs/data.md#download-only-what-you-need) (default) | `--format lerobot-v21` | `data/RUABench_lerobot_v21_video/` |
+| [HDF5 + lossless MP4](docs/data.md#hdf5-with-external-videos) | `--format hdf5-lossless` | `data/RUABench_hdf5_video/` |
+| [HDF5 + compressed MP4](docs/data.md#hdf5-with-external-videos) | `--format hdf5-light` | `data/RUABench_hdf5_video_compressed/` |
+| [Original HDF5 with embedded images](docs/data.md#original-hdf5-recordings) | `--format hdf5` | `data/` (pinned Hub commit) |
+
+The snapshot root defaults to `ruabench/`. Set `RUA_DATA` to change it. [Additional downloads](docs/data.md#download-only-what-you-need) reuse the recorded version for each robot and format.
+
+To keep using the original HDF5 recordings with your existing commands, set the default once in your shell.
+
+```bash
+export RUA_DATA_FORMAT=hdf5
+```
+
+An explicit `--format` overrides `RUA_DATA_FORMAT`. Run `unset RUA_DATA_FORMAT` to return to LeRobot v2.1. The `train`, `export` and `infer` stages use the format saved by `prepare`.
 
 ## Fine-tune and evaluate
 

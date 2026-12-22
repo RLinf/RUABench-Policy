@@ -27,8 +27,10 @@ python -m infra.sources openpi
 export RUA_OPENPI_ROOT="${RUA_OPENPI_ROOT:-$PWD/upstream_deps/openpi}"
 (cd "$RUA_OPENPI_ROOT" && GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --python 3.11)
 export RUA_OPENPI_PYTHON="$RUA_OPENPI_ROOT/.venv/bin/python"
-"$RUA_OPENPI_PYTHON" -c 'import jax, openpi.training.config'
+"$RUA_OPENPI_PYTHON" -c 'import av, jax, openpi.training.config'
 ```
+
+For LeRobot or HDF5 with external videos, install FFmpeg shared libraries compatible with the decoder in the OpenPI environment. Test the decoder on the selected recording before starting distributed training.
 
 ### GR00T
 
@@ -60,8 +62,9 @@ hf download nvidia/Cosmos-Reason2-2B \
 | Scope | Variable | Purpose |
 | --- | --- | --- |
 | **Data & shared cache** | `RUA_DATA` | Local `RLinf/RUABench` dataset snapshot root (or pass `--data`) |
+| | `RUA_DATA_FORMAT` | [Recording format](../docs/data.md) for new runs and downloads (`lerobot-v21` by default, `hdf5-lossless`, `hdf5-light` or the original `hdf5`). `--format` takes precedence. |
 | | `RUA_DATA_PYTHON` | Python executable for the CPU LeRobot v2.1 gripper converter |
-| | `RUA_LEROBOT_DIR` | Optional shared LeRobot v2.1 directory across gripper models (same as `--lerobot-dir`) |
+| | `RUA_LEROBOT_DIR` | Optional prepared cache shared across gripper models for the same selection and input format (same as `--lerobot-dir`) |
 | **Gripper π0.5** | `RUA_OPENPI_PYTHON` | OpenPI (Python 3.11, JAX) interpreter |
 | | `OPENPI_DATA_HOME` | Optional cache root containing `big_vision/paligemma_tokenizer.model` |
 | | `RUA_PI05_BASE_PARAMS` | Local π0.5 JAX base `params/` directory (or published SFT `params/`) |

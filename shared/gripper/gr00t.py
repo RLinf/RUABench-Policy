@@ -13,6 +13,7 @@ from contextlib import chdir, nullcontext
 from pathlib import Path
 
 from infra import artifacts, sources
+from infra.lerobot import verify_episode
 from shared.gr00t import gr00t_files
 from shared.gripper import data as gripper_data
 
@@ -61,8 +62,16 @@ def mix(job, rows, output):
     encoder = _converter(source, job.cfg)
     if list(modality["video"]) != [key for key, _ in encoder.CAM]:
         raise ValueError("GR00T cameras do not match the selected modality template")
-    for camera in modality["video"].values():
-        info["features"][camera["original_key"]]["info"]["video.pix_fmt"] = "yuv420p"
+    linked = "videos" in rows[0][0]
+    if linked:
+        meta = job.lerobot / rows[0][0]["task_id"] / "meta/info.json"
+        features = json.loads(meta.read_text())["features"]
+    for camera, column in encoder.CAM:
+        key = modality["video"][camera]["original_key"]
+        if linked:
+            info["features"][key] = features[column]
+        else:
+            info["features"][key]["info"]["video.pix_fmt"] = "yuv420p"
     labels, origins, episodes = {}, [], []
     columns = ["state", "actions", "timestamp", "index", "task_index", "frame_index", "episode_index"]
     offset = 0
@@ -101,7 +110,14 @@ def mix(job, rows, output):
             "n": n,
             "finger": [stat.st_size, stat.st_mtime_ns],
         }
-        encoder.encode_and_verify_videos(entry, output, os.environ.get("FFMPEG_BIN", "ffmpeg"))
+        if linked:
+            task = job.lerobot / origin["task_id"]
+            for camera, column in encoder.CAM:
+                path = output / encoder.rel_video(i, camera)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.symlink_to((task / origin["videos"][column]).resolve(strict=True))
+        else:
+            encoder.encode_and_verify_videos(entry, output, os.environ.get("FFMPEG_BIN", "ffmpeg"))
         episodes.append({"episode_index": i, "length": n, "tasks": [text]})
         origins.append(
             dict(origin, source_lerobot_episode=origin["episode_index"], episode_index=i, task_index=task_id)
@@ -166,13 +182,27 @@ def verify_loader(job, dataset, rows):
         checked.add(pair)
 
 
+def verify_mixed(job, dataset, rows):
+    artifacts.prepared(dataset, gripper_data.manifest(job, rows))
+    if "videos" not in rows[0][0]:
+        return
+    info = json.loads((dataset / "meta/info.json").read_text())
+    for i, (origin, _) in enumerate(rows):
+        task = job.lerobot / origin["task_id"]
+        videos = {
+            f"observation.images.{_video_key(name)}": origin["videos"][column]
+            for name, column in job.cfg["cameras"].items()
+        }
+        verify_episode(dataset, info, i, task, videos)
+
+
 def prepare(job):
     dataset = job.work / "mixed"
     rows = list(gripper_data.episodes(job))
-    selected = gripper_data.manifest(job, rows)
     if dataset.exists():
-        artifacts.prepared(dataset, selected)
+        verify_mixed(job, dataset, rows)
         return verify_loader(job, dataset, rows)
+    selected = gripper_data.manifest(job, rows)
     with tempfile.TemporaryDirectory(dir=job.work) as temporary:
         output = Path(temporary) / "mixed"
         mix(job, rows, output)
@@ -201,7 +231,7 @@ def training_model(source, work):
 
 def train(job):
     dataset = job.work / "mixed"
-    artifacts.prepared(dataset, gripper_data.manifest(job, gripper_data.episodes(job)))
+    verify_mixed(job, dataset, list(gripper_data.episodes(job)))
     profile = job.cfg["smoke" if job.smoke else "train"]
     output = job.work / "checkpoints"
     nodes = profile["NNODES"]

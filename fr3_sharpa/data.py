@@ -8,6 +8,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 FOLDER = "single-arm-sharpa"
+EMBODIMENT = "single_arm_fr3_sharpa_dexhand"
+JOINTS = [f"sharpa_dof_{i:02d}" for i in range(65)]
+CAMERAS = {"external": "agentview", "wrist": "wrist"}
 SMOKE_EPISODE = "W-U08/warehouse/episode_000001_seed_000000"
 INPUT_FILES = ("trajectory.hdf5", "external.mp4", "wrist.mp4")
 prepare_lerobot = None
@@ -48,25 +51,27 @@ def read_episode(source, selected, joints, dest):
             and a["scene"] == selected["scene"]
             and int(a["seed"]) == int(selected["seed"])
             and a["outcome"] == "success"
-            and a["embodiment"] == "single_arm_fr3_sharpa_dexhand"
-            and a["joint_layout"] == "SharpaDex-v1.0"
-            and "absolute" in a["state_semantics"]
-            and "in rad" in a["state_semantics"]
-            and "setpoints in rad" in a["action_semantics"]
+            and a["embodiment"] == EMBODIMENT
             and float(a["fps"]) == 20
             and names == joints
             and slices["right_arm"] == [29, 36]
             and slices["right_hand"] == [36, 58]
         ):
-            raise ValueError(f"{source}: expected a matching successful FR3/Wave01 episode in radians")
+            raise ValueError(f"{source}: expected a matching successful FR3/Wave01 episode")
         prompt = a["instruction"].strip()
-        if not prompt:
+        if not prompt or prompt.startswith("__PENDING__"):
             raise ValueError(f"{source}: no recorded instruction")
+        if selected.get("format") and set(json.loads(a["camera_names"])) != set(CAMERAS.values()):
+            raise ValueError(f"{source}: unexpected cameras")
         time = f["timestamp"][:]
+        expected = np.arange(n) / 20
+        # A successful episode may end between ticks. Its final row still has its own video frame.
+        if n > 1 and time.shape == (n,) and time[-2] < time[-1] < expected[-1]:
+            expected[-1] = time[-1]
         if (
             n < 1
             or time.shape != (n,)
-            or not np.allclose(time, np.arange(n) / 20, rtol=0, atol=1e-5)
+            or not np.allclose(time, expected, rtol=0, atol=1e-5)
             or not np.array_equal(f["done"][:], np.arange(n) == n - 1)
             or any(f[key].shape != (n, 65) for key in _FIELDS.values())
         ):
@@ -99,13 +104,22 @@ def read_episode(source, selected, joints, dest):
     # Only the index is materialized. The original arrays and masks stay in the HF snapshot.
     with h5py.File(dest / "trajectory.hdf5", "x") as view:
         view.attrs["committed_frames"] = n
-        view["frame_index"] = np.rint(time * 20).astype(np.int64)
+        view["frame_index"] = np.arange(n, dtype=np.int64)
         for name, key in _FIELDS.items():
             view[name] = h5py.ExternalLink(str(path), "/" + key)
     return meta, arrays
 
 
-def camera(path, frames):
+def camera(path, frames, recording=None):
+    if recording:
+        import av
+
+        from infra.lerobot import check_video
+
+        with av.open(str(path)) as container:
+            check_video(container.streams.video[0], path, frames, recording)
+            return next(container.decode(video=0)).to_ndarray(format="rgb24")
+
     import cv2
     import numpy as np
 
@@ -162,19 +176,27 @@ def prepare(raw: Path, episodes: Path, dexhand: Path, output: Path, *, cache_joi
         src = raw / rel
         out = release / "dataset" / rel
         (out / "videos").mkdir(parents=True)
-        meta, arrays = read_episode(src, selected, joints, out)
+        if "parquet" in selected:
+            from .lerobot import read_recording
+
+            meta, arrays = read_recording(raw, selected, joints, out, cache_joints=cache_joints)
+        else:
+            meta, arrays = read_episode(src, selected, joints, out)
+        if "videos" in selected:
+            videos = {key: raw / selected["videos"][cam] for key, cam in CAMERAS.items()}
+        else:
+            videos = {key: src / f"{key}.mp4" for key in CAMERAS}
         n = meta["frame_count"]
         if cache_joints and n < 25:
             raise ValueError(f"{rel}: GR00T requires at least 25 frames")
         (out / "metadata.json").write_text(json.dumps(meta))
         images = {}
-        for key in ("external", "wrist"):
-            video = src / f"{key}.mp4"
-            images[key] = camera(video, n)
+        for key, video in videos.items():
+            images[key] = camera(video, n, selected.get("format"))
             shape = shape or images[key].shape
             if images[key].shape != shape:
                 raise ValueError(f"{rel}: camera resolution mismatch")
-            (out / "videos" / video.name).symlink_to(video.resolve(strict=True))
+            (out / "videos" / f"{key}.mp4").symlink_to(video.resolve(strict=True))
         if i == 0:
             np.savez(
                 output / "sample.npz",

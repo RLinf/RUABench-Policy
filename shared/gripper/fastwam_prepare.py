@@ -49,14 +49,51 @@ def compose_config(job, backbone):
     return cfg
 
 
-def smoke_statistics(cfg, rows, adapter):
-    """Run the upstream statistics algorithm on the entire selected tiny split."""
+def training_rows(rows, dataset, validation, train):
+    """Match the upstream split by task and task-local episode ID."""
+    splits = []
+    ids = set()
+    for training, holdout in zip(
+        dataset.multi_dataset._datasets, validation.multi_dataset._datasets, strict=True
+    ):
+        train_ids, val_ids = set(training.episodes), set(holdout.episodes)
+        if (
+            training.root != holdout.root
+            or train_ids & val_ids
+            or train_ids | val_ids != set(training.meta.episodes)
+        ):
+            raise ValueError(f"Invalid FastWAM episode split for {training.root}")
+        ids.update((training.root.name, i) for i in train_ids)
+        splits.append(
+            {
+                "task": training.root.name,
+                "dataset_dir": str(training.root),
+                "train": training.episodes,
+                "val": holdout.episodes,
+            }
+        )
+    artifacts.write_json(
+        Path(train.pretrained_norm_stats).parent / "episode_split.json",
+        {
+            "tasks": splits,
+            "val_set_proportion": train.val_set_proportion,
+            "action_window": train.num_frames - 1,
+        },
+    )
+    return [(r, p) for r, p in rows if (r["task_id"], r["episode_index"]) in ids]
+
+
+def numeric_statistics(cfg, rows, adapter, *, smoke):
+    """Compute statistics on the native training split without loading RGB columns."""
     import torch
     from fastwam.datasets.lerobot.utils.normalizer import save_dataset_stats_to_json
     from hydra.utils import instantiate
 
     train = cfg.data.train
     dataset = adapter.open_numeric_split(train)
+    if not smoke:
+        validation = adapter.open_numeric_split(cfg.data.val)
+        rows = training_rows(rows, dataset, validation, train)
     processor = instantiate(train.processor)
     stats = dataset.get_dataset_stats(processor)
     if stats["num_episodes"] != len(rows) or stats["num_transition"] != sum(r["frames"] for r, _ in rows):
@@ -64,7 +101,9 @@ def smoke_statistics(cfg, rows, adapter):
     for key in ("state", "action"):
         for value in stats[key]["default"].values():
             if value.shape[-1] != cfg.model.proprio_dim or not torch.isfinite(value).all():
-                raise ValueError(f"Invalid FastWAM smoke {key} statistics")
+                raise ValueError(f"Invalid FastWAM {key} statistics")
+        if not smoke and not (stats[key]["default"]["global_std"] > 0).all():
+            raise ValueError(f"Degenerate {key} standard deviation")
     processor.set_normalizer_from_stats(stats)
     save_dataset_stats_to_json(stats, train.pretrained_norm_stats)
 
@@ -151,6 +190,8 @@ def prepare(job):
     adapter = import_module(f"prepare_{namespace(job.repo)}")
 
     rows = list(gripper_data.episodes(job))
+    linked = "videos" in rows[0][0]
+    expected = "video" if linked else "image"
     for task in job.tasks:
         info = json.loads((job.lerobot / task / "meta/info.json").read_text())
         if not job.smoke and info["total_episodes"] < 2:
@@ -159,14 +200,14 @@ def prepare(job):
             )
         for column in job.cfg["cameras"].values():
             feature = info["features"][column]
-            if feature["dtype"] != "image" or feature["shape"] != [480, 640, 3]:
+            if feature["dtype"] != expected or feature["shape"] != [480, 640, 3]:
                 raise ValueError(f"Expected a 480x640 RGB image in {task}/{column}")
 
     backbone = Path(os.environ.get("FASTWAM_ACTION_DIT", job.work / "action_dit.pt")).resolve()
     cfg = compose_config(job, backbone)
     OmegaConf.save(cfg, job.work / "resolved-config.yaml")
-    if job.smoke:
-        smoke_statistics(cfg, rows, adapter)
+    if job.smoke or linked:
+        numeric_statistics(cfg, rows, adapter, smoke=job.smoke)
     else:
         adapter.prepare_stats(cfg)
     if not os.environ.get("FASTWAM_ACTION_DIT"):

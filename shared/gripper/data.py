@@ -10,7 +10,6 @@ from infra.dataset import BODIES, selected_episodes
 
 SHAPE = (480, 640, 3)
 FPS = 20
-SEMANTICS = "absolute position setpoint last applied before next_timestamp"
 
 
 def sources(raw, selection):
@@ -18,21 +17,20 @@ def sources(raw, selection):
     tasks = {}
     for row, rel in selected_episodes(selection):
         task, episode, seed = row["task"], row["episode"], row["seed"]
-        file = rel / "trajectory.hdf5"
-        with (raw / file).open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if row.get("sha256") and digest != row["sha256"]["trajectory.hdf5"]:
-            raise ValueError(f"SHA-256 mismatch for {file}")
-        videos = {k: v for k, v in row.get("sha256", {}).items() if k.endswith(".mp4")}
+        file = str(rel / "trajectory.hdf5")
+        stat = (raw / file).stat()
+        identity = [stat.st_size, stat.st_mtime_ns]
+        files = row.get("files", {file: identity})
+        if files.get(file) != identity:
+            raise ValueError(f"Source recording changed: {file}")
         tasks.setdefault(task, []).append(
             {
-                "source": str(file),
+                "source": file,
                 "task_id": task,
                 "scene": row["scene"],
                 "source_episode": episode,
                 "seed": seed,
-                "source_sha256": digest,
-                **({"video_sha256": videos} if videos else {}),
+                "source_files": files,
             }
         )
     if not tasks:
@@ -47,8 +45,6 @@ def read_episode(hdf, origin, body):
     file = origin["source"]
     if (
         attrs.get("embodiment") != body.EMBODIMENT
-        or attrs.get("action_semantics") != SEMANTICS
-        or attrs.get("state_semantics") != "measured arm joint radians + full finger gap meters"
         or attrs.get("fps") != FPS
         or attrs.get("task_id") != origin["task_id"]
         or attrs.get("scene") != origin["scene"]
@@ -216,6 +212,12 @@ def episodes(job):
             or sum(r["frames"] for r in origins) != info["total_frames"]
         ):
             raise ValueError(f"Inconsistent {task} episode/frame counts")
+        marker = root / "selection.json"
+        if marker.is_file() or "videos" in origins[0]:
+            from shared.gripper.lerobot import verify_sources
+
+            source = json.loads(marker.read_text())
+            verify_sources(root, body, info, source, origins)
         for i, (origin, row) in enumerate(zip(origins, rows, strict=True)):
             text = origin["training_instruction"]
             if (
@@ -238,6 +240,9 @@ def manifest(job, rows):
     digest = hashlib.sha256()
     count = 0
     for count, (origin, file) in enumerate(rows, 1):
+        for video in origin.get("videos", {}).values():
+            stat = (job.lerobot / origin["task_id"] / video).stat()
+            digest.update(json.dumps([video, stat.st_size, stat.st_mtime_ns]).encode())
         stat = file.stat()
         digest.update(
             json.dumps([origin, str(file), stat.st_size, stat.st_mtime_ns], sort_keys=True).encode()
@@ -245,7 +250,7 @@ def manifest(job, rows):
     return {"tasks": list(job.tasks), "episodes": count, "input_fingerprint": digest.hexdigest()}
 
 
-def observation(job):
+def observation(job, episode=None):
     """Read the first recorded frame, state and instruction for native inference."""
     import io
 
@@ -253,11 +258,10 @@ def observation(job):
     import pyarrow.parquet as pq
     from PIL import Image
 
-    origin, file = next(episodes(job))
+    origin, file = episode if episode is not None else next(episodes(job))
     cameras = job.cfg["cameras"]
-    row = next(
-        pq.ParquetFile(file).iter_batches(batch_size=1, columns=["state", *cameras.values()])
-    ).to_pylist()[0]
+    columns = ["state"] if "videos" in origin else ["state", *cameras.values()]
+    row = next(pq.ParquetFile(file).iter_batches(batch_size=1, columns=columns)).to_pylist()[0]
     state = np.asarray(row["state"], dtype=np.float32)
     if state.shape != (job.cfg["action_dim"],) or not np.isfinite(state).all():
         raise ValueError(f"Invalid state in {file}")
@@ -267,6 +271,16 @@ def observation(job):
         "prompt": origin["training_instruction"],
     }
     for name, column in cameras.items():
+        if "videos" in origin:
+            import av
+
+            path = job.lerobot / origin["task_id"] / origin["videos"][column]
+            with av.open(str(path)) as container:
+                frame = next(container.decode(video=0))
+                obs[name] = frame.to_ndarray(format="rgb24")
+            if obs[name].shape != SHAPE:
+                raise ValueError(f"Expected 640x480 video for {column}")
+            continue
         with Image.open(io.BytesIO(row[column]["bytes"])) as frame:
             if frame.size != (640, 480):
                 raise ValueError(f"Expected 640x480 image for {column}")

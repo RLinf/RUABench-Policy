@@ -80,7 +80,9 @@ python -m infra fr3_sharpa "$model" infer --output "$output"
 
 ## Recording format
 
-Each episode in the [single-arm-sharpa release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/single-arm-sharpa) needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`. The adapter reads the instruction and success outcome from HDF5 attributes and checks task, scene, seed, joint layout, timestamps and both videos.
+The [LeRobot v2.1 release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_lerobot_v21_video/single-arm-sharpa) provides one Parquet file per episode and two MP4s (`agentview` and `wrist`). The [adapter](lerobot.py) verifies 20 Hz timing, the recorded instruction and both validity masks. It selects columns `29:58` of `observation.state` and `action` in DexHand order.
+
+For [HDF5 with external videos](../docs/data.md#hdf5-with-external-videos), choose `--format hdf5-lossless` or `--format hdf5-light`. Use [`--format hdf5`](../docs/data.md#original-hdf5-recordings) for the original recordings. Each HDF5 episode needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`. The adapter reads the instruction and success outcome from HDF5 attributes and checks task, scene, seed, joint layout, timestamps and both videos.
 
 | HDF5 dataset | Meaning |
 | --- | --- |
@@ -89,11 +91,13 @@ Each episode in the [single-arm-sharpa release](https://huggingface.co/datasets/
 | `observations/qpos_valid`, `action_valid` | Per-frame masks marking the 29 active columns |
 | `timestamp`, `done` | Sample time in seconds and terminal flag |
 
+Some successful recordings end between two 20 Hz ticks. For all three HDF5 inputs, the adapter keeps that terminal sample and its corresponding video frame. Earlier timestamps must follow the 20 Hz grid.
+
 In `SharpaDex-v1.0`, the right arm uses columns `29:36` and the hand uses `36:58`. The active values must be finite and follow the DexHand joint order in the exported SDK.
 
 ### Preparation outputs
 
-Each model has its own workspace. The adapter translates HDF5 attributes into DexHand metadata, creates a frame index and links the source datasets and videos under the names required by the upstream loader.
+Each model has its own workspace. The adapter links the source videos under the names required by the upstream loader. Keep the snapshot accessible to all training hosts.
 
-- π0.5 uses DexHand's RGB and joint cache with training-set normalization and a masked left wrist.
+- π0.5 uses DexHand's RGB and joint cache with training-set normalization and a masked left wrist. For LeRobot, the adapter writes a small numeric HDF5 file in the workspace for the pinned DexHand reader. Its required success flag comes from membership in the published demonstration split. The LeRobot files have no per-episode outcome, so use this path only for that split. Budget about 240 GB for two 224 × 224 RGB views of all 795,597 frames.
 - GR00T uses DexHand's LeRobot v2.1 converter, linked videos and native statistics. Each episode needs at least 25 frames.

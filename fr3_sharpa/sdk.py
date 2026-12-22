@@ -22,7 +22,7 @@ def launch(ctx):
     options = {}
     if ctx.stage in ("prepare", "train"):
         options["episodes"] = ctx.episodes
-    if ctx.stage == "prepare":
+    if ctx.stage == "prepare" or (ctx.stage == "train" and not pi and ctx.format != "hdf5"):
         options["raw"] = ctx.raw
     if ctx.stage != "infer":
         dex = options["dex"] = ctx.repo("dexhand")

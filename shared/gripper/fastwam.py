@@ -197,8 +197,8 @@ def infer(job):
 
     adapter = import_module(f"{fastwam_prepare.namespace(job.repo)}_infer")
 
-    origin, episode = next(gripper_data.episodes(job))
-    tasks = job.lerobot / origin["task_id"] / "meta/tasks.jsonl"
+    episode = next(gripper_data.episodes(job))
+    origin, parquet = episode
     actions = job.work / "actions.npy"
     settings = job.cfg["inference"]
     seed = int(os.environ.get("FASTWAM_INFERENCE_SEED", settings["default_seed"]))
@@ -210,13 +210,18 @@ def infer(job):
         str(seed),
         "--denoise-steps",
         str(settings["denoise_steps"]),
-        "--episode",
-        str(episode),
-        "--tasks",
-        str(tasks),
         "--output",
         str(actions),
     ]
+    if "videos" in origin:
+        obs = gripper_data.observation(job, episode)
+        sample = job.work / "sample.npz"
+        images = {column: obs[key] for key, column in job.cfg["cameras"].items()}
+        np.savez(sample, state=obs["state"], instruction=obs["prompt"], **images)
+        args.extend(["--observation", str(sample)])
+    else:
+        tasks = job.lerobot / origin["task_id"] / "meta/tasks.jsonl"
+        args.extend(["--episode", str(parquet), "--tasks", str(tasks)])
     # The pinned verifier compares the tensors, frozen VAE and both action chunks at zero tolerance.
     source = job.work / "export.json"
     exported = json.loads(source.read_text()) if source.exists() else {}

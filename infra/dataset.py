@@ -1,7 +1,7 @@
-"""Select published trajectories by directory. Content validation belongs to each converter."""
+"""Select published trajectories and bind each workspace to its input files."""
 
-import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -12,25 +12,57 @@ from panda_gripper import data as panda
 BODIES = {body.__package__: body for body in (panda, arx5, wave01)}
 DATASET = "RLinf/RUABench"
 REVISION = "main"
+# The original recordings were removed when the video releases moved under data/.
+HDF5_REVISION = "9e2ee2ae2046d79d08cd3eb7724f62dfe2aee7cc"
 EPISODE = re.compile(r"(?:episode_(\d+)_)?seed_(\d+)")
 FOLDERS = {name: body.FOLDER for name, body in BODIES.items()}
 SMOKE_EPISODES = {name: body.SMOKE_EPISODE for name, body in BODIES.items()}
+LAYOUTS = {
+    "lerobot-v21": "data/RUABench_lerobot_v21_video",
+    "hdf5-lossless": "data/RUABench_hdf5_video",
+    "hdf5-light": "data/RUABench_hdf5_video_compressed",
+    "hdf5": "data",
+}
+FORMATS = tuple(LAYOUTS)
 
 
-def body_root(path, body):
+def add_format(parser):
+    parser.add_argument(
+        "--format",
+        choices=FORMATS,
+        help="published recording format (default: lerobot-v21)",
+    )
+
+
+def input_format(parser, value):
+    """Apply the environment default only when selecting new input data."""
+    value = value or os.getenv("RUA_DATA_FORMAT", "lerobot-v21")
+    if value not in FORMATS:
+        parser.error(f"RUA_DATA_FORMAT must be one of {', '.join(FORMATS)}")
+    return value
+
+
+def body_root(path, body, layout="data"):
     path = Path(path).expanduser().resolve()
     name = FOLDERS[body]
     if path.name == name:
         return path
-    return (path if path.name == "data" else path / "data") / name
+    layout = Path(layout)
+    if path.name == layout.name:
+        return path / name
+    if path.name == "data":
+        layout = layout.relative_to("data")
+    return path / layout / name
 
 
-def select(raw, tasks, scene, seed, limit, reference=None):
+def select(raw, tasks, scene, seed, limit, reference=None, *, known=()):
     records = []
     counts = {}
     pattern = reference or "*/*/*"
-    for file in sorted(raw.glob(f"{pattern}/trajectory.hdf5")):
-        rel = file.parent.relative_to(raw)
+    paths = {file.parent.relative_to(raw) for file in raw.glob(f"{pattern}/trajectory.hdf5")}
+    # Include missing or interrupted downloads before applying the per-task limit.
+    paths.update(Path(name) for name in known if not reference or name == reference)
+    for rel in sorted(paths):
         task, location, name = rel.parts
         if (tasks and task not in tasks) or (scene and location != scene):
             continue
@@ -79,42 +111,59 @@ def selected_episodes(path):
         yield row, rel
 
 
-def release_files(manifest):
-    release = json.loads(manifest.read_text())
-    if release.get("revision") != REVISION or release.get("dataset") != DATASET:
-        raise ValueError(
-            f"{manifest} does not describe {DATASET} at {REVISION}. Use a fresh RUA_DATA directory."
-        )
-    return release["files"]
-
-
-def _verify_episode(raw, row, body, release):
-    """The gripper converter hashes the trajectory itself when it builds the cache."""
-    checksums = {}
-    for filename in body.INPUT_FILES:
-        name = f"data/{raw.name}/{row['path']}/{filename}"
-        if name not in release:
-            raise ValueError(f"Missing {name} in {raw.name}.json")
-        checksums[filename] = release[name]
-        if body.prepare_lerobot and filename == "trajectory.hdf5":
-            continue
-        with (raw / row["path"] / filename).open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != release[name]:
-                raise ValueError(f"SHA-256 mismatch for {name}")
-    row.update(dataset=DATASET, revision=REVISION, sha256=checksums)
-
-
 def prepare_selection(ctx, args):
-    rows = select(
-        ctx.raw, args.task, args.scene, args.seed, args.limit or (1 if ctx.smoke else None), args.reference
-    )
-    manifest = ctx.raw.parent.parent / f"{ctx.raw.name}.json"
-    if manifest.exists():
-        release = release_files(manifest)
-        for row in rows:
-            _verify_episode(ctx.raw, row, BODIES[ctx.embodiment], release)
+    if ctx.format == "lerobot-v21":
+        from .lerobot import local_selection
+
+        rows = local_selection(ctx.raw, args)
+    else:
+        rows = hdf5_selection(ctx.raw, args)
     text = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
     if ctx.episodes.exists() and ctx.episodes.read_text() != text:
         raise ValueError("Selection differs from the saved run. Choose a new --output.")
     ctx.episodes.write_text(text)
     return tuple(dict.fromkeys(row["task"] for row in rows))
+
+
+def hdf5_selection(raw, args):
+    from .snapshot import bind_files, read_release
+
+    body = BODIES[args.embodiment]
+    release = read_release(raw, LAYOUTS[args.format])
+    pending = set(release.get("pending", ())) if release else set()
+    known = set(pending)
+    if release:
+        known.update(Path(name).parent.as_posix() for name in release["files"])
+        known.update(Path(name).parent.as_posix() for name in release.get("local_files", ()))
+    rows = select(
+        raw,
+        args.task,
+        args.scene,
+        args.seed,
+        args.limit or (1 if args.smoke else None),
+        args.reference,
+        known=known,
+    )
+    for row in rows:
+        if row["path"] in pending:
+            raise ValueError(f"Incomplete download for {row['path']}. Rerun infra.download.")
+        if args.format != "hdf5":
+            row["format"] = args.format
+            row["videos"] = {
+                "agentview" if name == "external.mp4" else Path(name).stem: f"{row['path']}/{name}"
+                for name in body.INPUT_FILES
+                if name.endswith(".mp4")
+            }
+
+    def inputs(row):
+        # Standalone original gripper recordings include RGB frames in trajectory.hdf5.
+        trajectory = f"{row['path']}/trajectory.hdf5"
+        if (
+            args.format == "hdf5"
+            and body.prepare_lerobot
+            and (not release or trajectory not in release["files"])
+        ):
+            return (trajectory,)
+        return (f"{row['path']}/{name}" for name in body.INPUT_FILES)
+
+    return bind_files(raw, rows, release, inputs)
