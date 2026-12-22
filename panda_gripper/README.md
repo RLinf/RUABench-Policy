@@ -8,7 +8,7 @@ Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two
 
 | Item | Convention |
 | --- | --- |
-| Task selection | `meta/episode_sources.jsonl` maps each episode to a task, scene and seed |
+| Task selection | LeRobot uses `meta/episode_sources.jsonl`. HDF5 uses the task, scene and episode folders |
 | State & action layout (8-D) | `[panda_joint1 .. panda_joint7 (rad), finger_gap_m (m)]` |
 | Camera mapping | `agentview` → `image` / `main_rgb` · `wrist` → `wrist_image` / `wrist_rgb` |
 | Control frequency | 20 Hz synchronized observations and action chunks |

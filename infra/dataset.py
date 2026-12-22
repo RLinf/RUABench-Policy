@@ -1,6 +1,5 @@
 """Select published trajectories and bind each workspace to its input files."""
 
-import hashlib
 import json
 import os
 import re
@@ -112,42 +111,13 @@ def selected_episodes(path):
         yield row, rel
 
 
-def hdf5_release(manifest):
-    release = json.loads(manifest.read_text())
-    # Older local snapshots recorded the branch name instead of the resolved commit.
-    if release.get("revision") not in (REVISION, HDF5_REVISION) or release.get("dataset") != DATASET:
-        raise ValueError(f"{manifest} does not describe the original {DATASET} release.")
-    return release
-
-
-def _verify_episode(raw, row, body, release):
-    """The gripper converter hashes the trajectory itself when it builds the cache."""
-    checksums = {}
-    files = release["files"]
-    for filename in body.INPUT_FILES:
-        name = f"data/{raw.name}/{row['path']}/{filename}"
-        if name not in files:
-            raise ValueError(f"Missing {name} in {raw.name}.json")
-        checksums[filename] = files[name]
-        if body.prepare_lerobot and filename == "trajectory.hdf5":
-            continue
-        with (raw / row["path"] / filename).open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != files[name]:
-                raise ValueError(f"SHA-256 mismatch for {name}")
-    row.update(dataset=DATASET, revision=release["revision"], sha256=checksums)
-
-
 def prepare_selection(ctx, args):
     if ctx.format == "lerobot-v21":
         from .lerobot import local_selection
 
         rows = local_selection(ctx.raw, args)
-    elif ctx.format == "hdf5":
-        rows = hdf5_selection(ctx.raw, args)
     else:
-        from .snapshot import video_selection
-
-        rows = video_selection(ctx.raw, args)
+        rows = hdf5_selection(ctx.raw, args)
     text = "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
     if ctx.episodes.exists() and ctx.episodes.read_text() != text:
         raise ValueError("Selection differs from the saved run. Choose a new --output.")
@@ -156,12 +126,44 @@ def prepare_selection(ctx, args):
 
 
 def hdf5_selection(raw, args):
+    from .snapshot import bind_files, read_release
+
+    body = BODIES[args.embodiment]
+    release = read_release(raw, LAYOUTS[args.format])
+    pending = set(release.get("pending", ())) if release else set()
+    known = set(pending)
+    if release:
+        known.update(Path(name).parent.as_posix() for name in release["files"])
+        known.update(Path(name).parent.as_posix() for name in release.get("local_files", ()))
     rows = select(
-        raw, args.task, args.scene, args.seed, args.limit or (1 if args.smoke else None), args.reference
+        raw,
+        args.task,
+        args.scene,
+        args.seed,
+        args.limit or (1 if args.smoke else None),
+        args.reference,
+        known=known,
     )
-    manifest = raw.parent.parent / f"{raw.name}.json"
-    if manifest.exists():
-        release = hdf5_release(manifest)
-        for row in rows:
-            _verify_episode(raw, row, BODIES[args.embodiment], release)
-    return rows
+    for row in rows:
+        if row["path"] in pending:
+            raise ValueError(f"Incomplete download for {row['path']}. Rerun infra.download.")
+        if args.format != "hdf5":
+            row["format"] = args.format
+            row["videos"] = {
+                "agentview" if name == "external.mp4" else Path(name).stem: f"{row['path']}/{name}"
+                for name in body.INPUT_FILES
+                if name.endswith(".mp4")
+            }
+
+    def inputs(row):
+        # Standalone original gripper recordings include RGB frames in trajectory.hdf5.
+        trajectory = f"{row['path']}/trajectory.hdf5"
+        if (
+            args.format == "hdf5"
+            and body.prepare_lerobot
+            and (not release or trajectory not in release["files"])
+        ):
+            return (trajectory,)
+        return (f"{row['path']}/{name}" for name in body.INPUT_FILES)
+
+    return bind_files(raw, rows, release, inputs)

@@ -8,9 +8,9 @@ Bimanual ARX5 tabletop system with two 6-DoF arms, two 1-DoF parallel grippers, 
 
 | Item | Convention |
 | --- | --- |
-| Task selection | `meta/episode_sources.jsonl` maps each episode to a task, scene and seed |
+| Task selection | LeRobot uses `meta/episode_sources.jsonl`. HDF5 uses the task, scene and episode folders |
 | State & action layout (14-D) | **Physical left arm first, then right arm** · `[left/joint1..6 (rad), left/finger_gap_m (m), right/joint1..6 (rad), right/finger_gap_m (m)]` |
-| Arm-order canonicalization | LeRobot already uses this order. When an original HDF5 recording lists `["right", "left"]` in `arm_names`, the [converter](../shared/gripper/data.py) reorders state and action columns to `left` then `right` while keeping wrist cameras tied to their physical arms |
+| Arm-order canonicalization | LeRobot already uses this order. When an HDF5 recording lists `["right", "left"]` in `arm_names`, the [converter](../shared/gripper/data.py) reorders state and action columns to `left` then `right` while keeping wrist cameras tied to their physical arms |
 | Camera mapping | `agentview` → `cam_high` / `main_rgb` · `wrist_left` → `cam_left_wrist` · `wrist_right` → `cam_right_wrist` |
 | Control frequency | 20 Hz synchronized observations and bimanual action chunks |
 | Default `--smoke` reference task | `B-COFFEE-01` · `home` (`seed_000000`) |

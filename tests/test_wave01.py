@@ -40,9 +40,6 @@ def sample(tmp_path):
             seed=68,
             outcome="success",
             embodiment="single_arm_fr3_sharpa_dexhand",
-            joint_layout="SharpaDex-v1.0",
-            state_semantics="absolute 65D SharpaDex joint positions in rad",
-            action_semantics="applied 65D joint position setpoints in rad for sampled physics tick",
             num_frames=25,
             fps=20,
             joint_slices=json.dumps({"right_arm": [29, 36], "right_hand": [36, 58]}),
@@ -91,7 +88,7 @@ def test_selection_and_joint_order(sample, tmp_path):
         np.testing.assert_array_equal(arrays["action"][0], np.arange(30, 59))
 
 
-@pytest.mark.parametrize("fmt", ["hdf5-light", "hdf5-lossless"])
+@pytest.mark.parametrize("fmt", [None, "hdf5-light", "hdf5-lossless"])
 def test_short_terminal_interval_keeps_the_last_frame(sample, tmp_path, fmt):
     dex, raw, rel, record, _ = sample
     ep = raw / rel
@@ -99,13 +96,14 @@ def test_short_terminal_interval_keeps_the_last_frame(sample, tmp_path, fmt):
     with h5py.File(ep / "trajectory.hdf5", "r+") as f:
         f.attrs["camera_names"] = '["agentview", "wrist"]'
         f["timestamp"][-1] = f["timestamp"][-2] + 0.01
-    with pytest.raises(ValueError, match="timestamps"):
-        data.read_episode(ep, record, joints, tmp_path)
-    selected = {**record, "format": fmt}
-    data.read_episode(ep, selected, joints, tmp_path)
+        f["action"][-1, 29] = 0.125
+    selected = {**record, "format": fmt} if fmt else record
+    _, arrays = data.read_episode(ep, selected, joints, tmp_path)
+    assert arrays["action"][-1, 0] == 0.125
     with h5py.File(tmp_path / "trajectory.hdf5") as view:
         np.testing.assert_array_equal(view["frame_index"][:], np.arange(25))
-    for index, value in [(10, 0.49), (-1, 1.15), (-1, 1.21)]:
+        assert view["action"][-1, 29] == 0.125
+    for index, value in [(10, 0.49), (-1, 1.15), (-1, 1.14), (-1, 1.21)]:
         with h5py.File(ep / "trajectory.hdf5", "r+") as f:
             f["timestamp"][10] = 0.5
             f["timestamp"][index] = value

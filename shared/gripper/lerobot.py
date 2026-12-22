@@ -8,15 +8,7 @@ from pathlib import Path
 
 from infra.artifacts import write_json
 from infra.dataset import BODIES, selected_episodes
-from infra.lerobot import (
-    check_video,
-    lines,
-    metadata,
-    read_table,
-    verify_cache,
-    verify_videos,
-    write_cache_checksums,
-)
+from infra.lerobot import check_video, lines, metadata, read_table, verify_episode
 from shared.gripper import hdf5_video
 
 
@@ -103,6 +95,7 @@ def _write_task(raw, root, body, info, stats, rows):
         target = root / info["data_path"].format(**ids)
         target.parent.mkdir(parents=True, exist_ok=True)
         pq.write_table(table, target)
+        stat = target.stat()
         videos = {}
         for column, cam in body.CAMERAS.items():
             video = info["video_path"].format(**ids, video_key=column)
@@ -115,6 +108,7 @@ def _write_task(raw, root, body, info, stats, rows):
                 "source": row.get("parquet", f"{row['path']}/trajectory.hdf5"),
                 "source_index": row.get("episode_index"),
                 "source_files": row["files"],
+                "table_stat": [stat.st_size, stat.st_mtime_ns],
                 "source_episode": row["episode"],
                 "task_id": row["task"],
                 "scene": row["scene"],
@@ -151,13 +145,16 @@ def _write_task(raw, root, body, info, stats, rows):
 
 
 def verify_sources(root, body, info, source, origins):
-    verify_cache(root)
     raw = Path(source["root"])
     for i, (row, origin) in enumerate(zip(source["selection"], origins, strict=True)):
-        videos = {column: raw / row["videos"][cam] for column, cam in body.CAMERAS.items()}
-        paths = verify_videos(root, info, i, videos)
+        videos = {column: row["videos"][cam] for column, cam in body.CAMERAS.items()}
+        paths = verify_episode(
+            root, info, i, raw, videos, files=row["files"], table_stat=origin.get("table_stat")
+        )
         if origin.get("source_index") != row.get("episode_index") or origin.get("videos") != paths:
             raise ValueError(f"Video source mismatch at {root}, episode {i}")
+        if "instruction" in row and row["instruction"] != origin["training_instruction"]:
+            raise ValueError(f"Inconsistent recorded instruction at {root}, episode {i}")
 
 
 def prepare(raw, selection, output, embodiment):
@@ -189,14 +186,14 @@ def prepare(raw, selection, output, embodiment):
             marker = dest / "selection.json"
             if not marker.is_file() or json.loads(marker.read_text()) != source:
                 raise FileExistsError(f"Existing {dest} has different sources. Choose a new cache directory.")
-            verify_sources(dest, body, info, source, lines(dest / "episode_sources.jsonl"))
+            cached = json.loads((dest / "meta/info.json").read_text())
+            verify_sources(dest, body, cached, source, lines(dest / "episode_sources.jsonl"))
             print(f"Reusing {dest} ({len(rows)} episodes)", flush=True)
             continue
         with tempfile.TemporaryDirectory(dir=output) as scratch:
             root = Path(scratch) / task
             _write_task(raw, root, body, info, stats, rows)
             write_json(root / "selection.json", source)
-            write_cache_checksums(root)
             root.rename(dest)
         print(f"Prepared {dest} ({len(rows)} episodes)", flush=True)
 

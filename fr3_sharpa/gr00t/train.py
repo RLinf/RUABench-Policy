@@ -8,7 +8,7 @@ from fr3_sharpa import data
 from fr3_sharpa import sdk as backend
 from infra.artifacts import write_json
 from infra.dataset import selected_episodes
-from infra.lerobot import verify_cache, verify_videos, video_feature, write_cache_checksums
+from infra.lerobot import verify_episode, video_feature
 
 CAMERAS = {"external": "agentview", "right_wrist": "wrist"}
 
@@ -37,7 +37,6 @@ def prepare(job):
             for target, camera in CAMERAS.items():
                 info["features"][f"observation.images.{target}"] = source[f"observation.images.{camera}"]
             write_json(path, info)
-            write_cache_checksums(stage / "lerobot")
         backend.python(
             "-m",
             "gr00t.data.stats",
@@ -54,11 +53,10 @@ def prepare(job):
 
 def verify_links(job):
     root = job.work / "data/lerobot"
-    verify_cache(root)
     info = json.loads((root / "meta/info.json").read_text())
     for i, (row, _) in enumerate(selected_episodes(job.episodes)):
-        videos = {f"observation.images.{key}": job.raw / row["videos"][cam] for key, cam in CAMERAS.items()}
-        verify_videos(root, info, i, videos)
+        videos = {f"observation.images.{key}": row["videos"][cam] for key, cam in CAMERAS.items()}
+        verify_episode(root, info, i, job.raw, videos, files=row["files"])
 
 
 def train(job):

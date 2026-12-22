@@ -1,6 +1,5 @@
 """Exercise published LeRobot inputs without Hub access or model environments."""
 
-import hashlib
 import json
 import shutil
 import sys
@@ -121,14 +120,7 @@ def hub(tmp_path, monkeypatch):
 
     def paths(self, paths, **kwargs):
         assert kwargs["revision"] == "pinned"
-        files = []
-        for path in paths:
-            data = (upstream / path).read_bytes()
-            sha = hashlib.sha256(data).hexdigest()
-            oid = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
-            lfs = None if "/meta/" in path else SimpleNamespace(sha256=sha)
-            files.append(SimpleNamespace(path=path, size=len(data), lfs=lfs, blob_id=oid))
-        return files
+        return [SimpleNamespace(path=path, size=(upstream / path).stat().st_size) for path in paths]
 
     def fetch(filename, local_dir, **kwargs):
         assert kwargs["revision"] == "pinned"
@@ -192,7 +184,7 @@ def test_append_to_standalone_snapshot(tmp_path, hub, existing):
         lerobot.local_selection(root, args)
     parked.rename(parquet)
     (root / after[1]["videos"]["wrist"]).write_bytes(b"truncated")
-    with pytest.raises(ValueError, match="Checksum"):
+    with pytest.raises(ValueError, match="size mismatch"):
         lerobot.local_selection(root, args)
 
 
@@ -202,13 +194,39 @@ def test_standalone_snapshot_rejects_different_metadata(tmp_path, hub):
     args = parse(["panda_gripper", "pi05", "prepare", "--data", str(output), "--smoke"])
     root = Run(args).raw
     meta = root / "meta/tasks.jsonl"
-    meta.write_text(meta.read_text() + "\n")
     before = lerobot.local_selection(root, args)
-    with pytest.raises(ValueError, match="Checksum"):
+    original = meta.read_text()
+    meta.write_text(original + "\n")
+    with pytest.raises(ValueError, match="size mismatch"):
         snapshot.download(args)
-    assert not hub
-    assert not (root.parent / f"{root.name}.json").exists()
+    assert (root.parent / f"{root.name}.json").is_file()
+    with pytest.raises(ValueError, match="Incomplete metadata"):
+        lerobot.local_selection(root, args)
+    meta.write_text(original)
+    snapshot.download(args)
     assert lerobot.local_selection(root, args) == before
+    assert not hub
+
+
+def test_failed_local_video_check_blocks_selection_until_retry(tmp_path, hub):
+    output = tmp_path / "snapshot"
+    shutil.copytree(tmp_path / "upstream", output)
+    flags = ["panda_gripper", "pi05", "prepare", "--data", str(output)]
+    smoke = parse([*flags, "--smoke"])
+    other = parse([*flags, "--scene", "laboratory"])
+    root = Run(smoke).raw
+    (row,) = lerobot.local_selection(root, smoke)
+    video = root / row["videos"]["wrist"]
+    video.write_bytes(b"truncated")
+    with pytest.raises(ValueError, match="size mismatch"):
+        snapshot.download(smoke)
+    with pytest.raises(ValueError, match="Incomplete download"):
+        lerobot.local_selection(root, smoke)
+    assert [r["episode_index"] for r in lerobot.local_selection(root, other)] == [1]
+    shutil.copy2(tmp_path / "upstream" / video.relative_to(output), video)
+    snapshot.download(smoke)
+    assert [r["episode_index"] for r in lerobot.local_selection(root, smoke)] == [3]
+    assert not hub
 
 
 def test_interrupted_task_download_requires_completion(tmp_path, monkeypatch, hub):
@@ -243,7 +261,7 @@ def test_interrupted_task_download_requires_completion(tmp_path, monkeypatch, hu
     assert [row["episode_index"] for row in lerobot.local_selection(root, args)] == [1, 3]
 
 
-def test_download_task_checksums_and_smoke_reference(tmp_path, monkeypatch, hub):
+def test_download_task_files_and_smoke_reference(tmp_path, monkeypatch, hub):
     output = tmp_path / "snapshot"
     robot = output / "data/RUABench_lerobot_v21_video/single-arm-panda"
     monkeypatch.setattr(sys, "argv", ["download", "panda_gripper", "--data", str(robot), "--task", "C-TR-01"])
@@ -262,7 +280,7 @@ def test_download_task_checksums_and_smoke_reference(tmp_path, monkeypatch, hub)
     with pytest.raises(FileNotFoundError, match="episode_000001"):
         lerobot.local_selection(root, full)
     (root / row["videos"]["wrist"]).write_bytes(b"truncated")
-    with pytest.raises(ValueError, match="Checksum"):
+    with pytest.raises(ValueError, match="size mismatch"):
         lerobot.local_selection(root, args)
 
 
@@ -324,8 +342,10 @@ def test_local_indices_labels_video_and_reuse(body, tmp_path, monkeypatch):
         gripper.observation(job)
 
 
-@pytest.mark.parametrize("change", ["task_index", "actions", "missing parquet", "missing metadata", "legacy"])
-def test_cache_integrity_on_reuse_and_read(tmp_path, change):
+@pytest.mark.parametrize(
+    "change", ["task_index", "actions", "instruction", "missing parquet", "missing metadata", "source video"]
+)
+def test_cache_sources_on_reuse_and_read(tmp_path, change):
     body = "panda_gripper"
     root = release(tmp_path, dataset.BODIES[body])
     args = parse([body, "pi05", "prepare", "--data", str(tmp_path), "--output", str(tmp_path)])
@@ -333,18 +353,26 @@ def test_cache_integrity_on_reuse_and_read(tmp_path, change):
     job.work.mkdir(parents=True)
     job.tasks = dataset.prepare_selection(job, args)
     adapter.prepare(root, job.episodes, job.lerobot, body)
-    (_, first), (_, second) = gripper.episodes(job)
-    if change == "missing parquet":
-        first.unlink()
-    elif change == "missing metadata":
-        (job.lerobot / job.tasks[0] / "meta/info.json").unlink()
-    elif change == "legacy":
-        (job.lerobot / job.tasks[0] / "checksums.json").unlink()
-    else:
+    (origin, first), (_, second) = gripper.episodes(job)
+    cache = job.lerobot / job.tasks[0]
+    if change in ("task_index", "actions"):
         table = pq.read_table(first)
         other = pq.read_table(second)[change]
-        pq.write_table(table.set_column(table.schema.get_field_index(change), change, other), first)
-    error = "Checksum mismatch|Missing or unexpected cache file|Missing cache checksums|info.json"
+        pq.write_table(table.set_column(table.column_names.index(change), change, other), first)
+        error = "Cached table changed"
+    elif change == "missing parquet":
+        first.unlink()
+        error = "episode_000000.parquet"
+    elif change == "missing metadata":
+        (cache / "meta/info.json").unlink()
+        error = "info.json"
+    elif change == "source video":
+        (cache / origin["videos"]["image"]).resolve().write_bytes(b"truncated")
+        error = "Source video changed"
+    else:
+        origins = cache / "episode_sources.jsonl"
+        origins.write_text(origins.read_text().replace("Move item 1.", "Move item 3."))
+        error = "instruction"
     with pytest.raises((ValueError, FileNotFoundError), match=error):
         adapter.prepare(root, job.episodes, job.lerobot, body)
     with pytest.raises((ValueError, FileNotFoundError), match=error):

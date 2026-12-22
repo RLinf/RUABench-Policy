@@ -30,7 +30,7 @@ def read_table(raw, row, body):
 
     origin = {**row, "source": f"{row['path']}/trajectory.hdf5", "task_id": row["task"]}
     with h5py.File(raw / origin["source"], "r") as hdf:
-        text, arrays = read_episode(hdf, origin, body, external_video=True)
+        text, arrays = read_episode(hdf, origin, body)
         if set(json.loads(hdf.attrs["camera_names"])) != set(body.CAMERAS.values()):
             raise ValueError(f"Unexpected cameras in {origin['source']}")
     n = len(arrays["state"])

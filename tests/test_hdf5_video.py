@@ -1,6 +1,5 @@
 """Exercise both external-video releases without downloading recordings or model weights."""
 
-import hashlib
 import json
 import sys
 from types import SimpleNamespace
@@ -41,7 +40,6 @@ def recording(root, body, rel):
             f.attrs["arm_names"] = '["right","left"]'
         f.attrs.update(
             embodiment=body.EMBODIMENT,
-            state_semantics="measured arm joint radians + full finger gap meters",
             task_id=task,
             scene=scene,
             seed=int(episode.split("seed_")[1]),
@@ -121,11 +119,13 @@ def test_action_values_are_independent_of_description(tmp_path, name):
     _, original, _ = hdf5_video.read_table(tmp_path, row, body)
     with h5py.File(path, "r+") as f:
         f.attrs["action_semantics"] = "absolute position target admitted at timestamp"
+        f.attrs["state_semantics"] = "measured joint positions"
+        _, values = data.read_episode(f, {**row, "task_id": row["task"], "source": str(path)}, body)
+    np.testing.assert_array_equal(values["state"], np.stack(original["observation.state"].to_numpy()))
+    np.testing.assert_array_equal(values["actions"], np.stack(original["action"].to_numpy()))
     _, labeled, _ = hdf5_video.read_table(tmp_path, row, body)
     assert labeled.equals(original)
     with h5py.File(path, "r+") as f:
-        with pytest.raises(ValueError, match="ineligible"):
-            data.read_episode(f, {**row, "task_id": row["task"], "source": str(path)}, body)
         f["action"][0, 0] = np.nan
     with pytest.raises(ValueError, match="Invalid action"):
         hdf5_video.read_table(tmp_path, row, body)
@@ -133,28 +133,29 @@ def test_action_values_are_independent_of_description(tmp_path, name):
 
 @pytest.mark.parametrize(
     "fmt, layout",
-    [("hdf5-light", "data/RUABench_hdf5_video_compressed"), ("hdf5-lossless", "data/RUABench_hdf5_video")],
+    [
+        ("hdf5-light", "data/RUABench_hdf5_video_compressed"),
+        ("hdf5-lossless", "data/RUABench_hdf5_video"),
+        ("hdf5", "data"),
+    ],
 )
-def test_partial_download_and_checksums(tmp_path, monkeypatch, fmt, layout):
+def test_partial_download_and_sizes(tmp_path, monkeypatch, fmt, layout):
     body = dataset.BODIES["panda_gripper"]
     prefix = f"{layout}/{body.FOLDER}"
+    pinned = dataset.HDF5_REVISION if fmt == "hdf5" else "pinned"
     second = "C-TR-01/laboratory/seed_000001"
     files = [f"{prefix}/{rel}/{file}" for rel in (body.SMOKE_EPISODE, second) for file in body.INPUT_FILES]
     requests = []
 
     def tree(self, path_in_repo, recursive, revision, **kwargs):
-        assert recursive and revision == "pinned"
+        assert recursive and revision == pinned
         requests.append(path_in_repo)
         for file in files:
             if file.startswith(path_in_repo + "/"):
-                content = file.encode()
-                sha = hashlib.sha256(content).hexdigest()
-                oid = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
-                lfs = None if file.endswith(".hdf5") else SimpleNamespace(sha256=sha)
-                yield SimpleNamespace(path=file, size=len(content), lfs=lfs, blob_id=oid)
+                yield SimpleNamespace(path=file, size=len(file))
 
     def fetch(filename, local_dir, revision, **kwargs):
-        assert revision == "pinned"
+        assert revision == pinned
         if broken and second in filename and filename.endswith("wrist.mp4"):
             raise OSError("interrupted")
         path = local_dir / filename
@@ -176,20 +177,21 @@ def test_partial_download_and_checksums(tmp_path, monkeypatch, fmt, layout):
     with pytest.raises(SystemExit):
         download.main()
     with pytest.raises(ValueError, match="Incomplete download"):
-        snapshot.video_selection(root, args)
+        dataset.hdf5_selection(root, args)
     broken = False
+    monkeypatch.setattr(huggingface_hub.HfApi, "dataset_info", lambda *a, **k: pytest.fail("repinned"))
     monkeypatch.setattr(sys, "argv", [*cmd, str(tmp_path / "data"), "--smoke"])
     download.main()
     assert requests == [prefix + "/C-TR-01", prefix + "/" + body.SMOKE_EPISODE]
     with pytest.raises(ValueError, match="Incomplete download"):
-        snapshot.video_selection(root, args)
+        dataset.hdf5_selection(root, args)
     monkeypatch.setattr(sys, "argv", [*cmd, str(root.parent), "--all"])
     download.main()
     assert requests[-1] == prefix
-    assert len(snapshot.video_selection(root, args)) == 2
+    assert len(dataset.hdf5_selection(root, args)) == 2
     (root / second / "trajectory.hdf5").write_bytes(b"bad")
-    with pytest.raises(ValueError, match="Checksum"):
-        snapshot.video_selection(root, args)
+    with pytest.raises(ValueError, match="size mismatch"):
+        dataset.hdf5_selection(root, args)
     files.remove(f"{prefix}/{second}/external.mp4")
     with pytest.raises(ValueError, match="Missing external.mp4"):
         snapshot.download(args)

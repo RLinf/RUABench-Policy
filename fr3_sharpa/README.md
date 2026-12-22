@@ -91,7 +91,7 @@ For [HDF5 with external videos](../docs/data.md#hdf5-with-external-videos), choo
 | `observations/qpos_valid`, `action_valid` | Per-frame masks marking the 29 active columns |
 | `timestamp`, `done` | Sample time in seconds and terminal flag |
 
-Some recordings end between two 20 Hz ticks. For `hdf5-lossless` and `hdf5-light` the adapter keeps that terminal sample at its own video frame index. Earlier timestamps must follow the 20 Hz grid.
+Some successful recordings end between two 20 Hz ticks. For all three HDF5 inputs, the adapter keeps that terminal sample and its corresponding video frame. Earlier timestamps must follow the 20 Hz grid.
 
 In `SharpaDex-v1.0`, the right arm uses columns `29:36` and the hand uses `36:58`. The active values must be finite and follow the DexHand joint order in the exported SDK.
 

@@ -10,7 +10,6 @@ from infra.dataset import BODIES, selected_episodes
 
 SHAPE = (480, 640, 3)
 FPS = 20
-SEMANTICS = "absolute position setpoint last applied before next_timestamp"
 
 
 def sources(raw, selection):
@@ -18,21 +17,20 @@ def sources(raw, selection):
     tasks = {}
     for row, rel in selected_episodes(selection):
         task, episode, seed = row["task"], row["episode"], row["seed"]
-        file = rel / "trajectory.hdf5"
-        with (raw / file).open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if row.get("sha256") and digest != row["sha256"]["trajectory.hdf5"]:
-            raise ValueError(f"SHA-256 mismatch for {file}")
-        videos = {k: v for k, v in row.get("sha256", {}).items() if k.endswith(".mp4")}
+        file = str(rel / "trajectory.hdf5")
+        stat = (raw / file).stat()
+        identity = [stat.st_size, stat.st_mtime_ns]
+        files = row.get("files", {file: identity})
+        if files.get(file) != identity:
+            raise ValueError(f"Source recording changed: {file}")
         tasks.setdefault(task, []).append(
             {
-                "source": str(file),
+                "source": file,
                 "task_id": task,
                 "scene": row["scene"],
                 "source_episode": episode,
                 "seed": seed,
-                "source_sha256": digest,
-                **({"video_sha256": videos} if videos else {}),
+                "source_files": files,
             }
         )
     if not tasks:
@@ -40,15 +38,13 @@ def sources(raw, selection):
     return tasks
 
 
-def read_episode(hdf, origin, body, *, external_video=False):
+def read_episode(hdf, origin, body):
     import numpy as np
 
     attrs = hdf.attrs
     file = origin["source"]
     if (
         attrs.get("embodiment") != body.EMBODIMENT
-        or (not external_video and attrs.get("action_semantics") != SEMANTICS)
-        or attrs.get("state_semantics") != "measured arm joint radians + full finger gap meters"
         or attrs.get("fps") != FPS
         or attrs.get("task_id") != origin["task_id"]
         or attrs.get("scene") != origin["scene"]

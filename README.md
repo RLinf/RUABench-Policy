@@ -46,7 +46,9 @@ python -m infra.replay panda_gripper/pi05
 | Dual ARX5 | `dual_arx5_gripper/pi05` | `dual_arx5_gripper/gr00t` | `dual_arx5_gripper/fastwam` |
 | FR3 + Wave01 | `fr3_sharpa/pi05` | `fr3_sharpa/gr00t` | — |
 
-Weights are saved under `ruabench/ckpt/<bundle>/`. Recordings default to LeRobot v2.1 under `ruabench/data/RUABench_lerobot_v21_video/`. Set `RUA_DATA` to change the snapshot root. For [HDF5 with external videos](docs/data.md#hdf5-with-external-videos), pass `--format hdf5-lossless` or `--format hdf5-light` to both download and prepare. Use `--format hdf5` to fetch the [original HDF5 recordings](docs/data.md#original-hdf5-recordings) from a pinned Hub commit.
+Weights are saved under `ruabench/ckpt/<bundle>/`. Recordings default to LeRobot v2.1 under `ruabench/data/RUABench_lerobot_v21_video/`. Set `RUA_DATA` to change the snapshot root. [Additional downloads](docs/data.md#download-only-what-you-need) reuse the recorded version for each robot and format.
+
+For [HDF5 with external videos](docs/data.md#hdf5-with-external-videos), pass `--format hdf5-lossless` or `--format hdf5-light` to both download and prepare. Use `--format hdf5` to fetch the [original HDF5 recordings](docs/data.md#original-hdf5-recordings) from a pinned Hub commit.
 
 The last line prints the result path and shape. Check `actions` and `execute_steps` in `runs/replay.*/smoke/<bundle>/inference.json`. This checks one recorded observation. For closed-loop evaluation, see [RUABench](https://github.com/RLinf/RUABench/tree/main/policy).
 

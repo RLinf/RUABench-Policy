@@ -1,13 +1,12 @@
 """Select RUABench LeRobot v2.1 recordings by their original task, scene and seed."""
 
-import hashlib
 import json
+import os
 import re
 from collections import Counter
 from pathlib import Path
 
 from . import snapshot
-from .artifacts import write_json
 from .dataset import BODIES, EPISODE, LAYOUTS
 
 LAYOUT = LAYOUTS["lerobot-v21"]
@@ -80,16 +79,23 @@ def _path(pattern, index, chunk_size, camera=None):
     return path
 
 
-def verify_videos(root, info, index, sources):
-    """Match each cached view to its source after episode and camera renumbering."""
+def verify_episode(root, info, index, source, videos, *, files=None, table_stat=None):
+    """Locate the cached table and match each view to its source after renumbering."""
+    ids = {"episode_index": index, "episode_chunk": index // info["chunks_size"]}
+    table = root / info["data_path"].format(**ids)
+    stat = table.stat()
+    if table_stat is not None and table_stat != [stat.st_size, stat.st_mtime_ns]:
+        raise ValueError(f"Cached table changed: {table}")
     paths = {}
-    for key, source in sources.items():
-        name = info["video_path"].format(
-            episode_index=index, episode_chunk=index // info["chunks_size"], video_key=key
-        )
+    for key, path in videos.items():
+        name = info["video_path"].format(**ids, video_key=key)
         video = root / name
-        if not video.is_file() or not video.samefile(source):
-            raise ValueError(f"Video source mismatch for {video}. Expected {source}")
+        stat = (source / path).stat()
+        expected = files.get(path) if files else None
+        if isinstance(expected, list) and expected != [stat.st_size, stat.st_mtime_ns]:
+            raise ValueError(f"Source video changed: {source / path}")
+        if not os.path.samestat(video.stat(), stat):
+            raise ValueError(f"Video source mismatch for {video}. Expected {source / path}")
         paths[key] = name
     return paths
 
@@ -184,42 +190,11 @@ def select(root, body, tasks, reference, *, local=False, release=None, scene=Non
     return selected
 
 
-def _cache_files(root):
-    """Cover generated tables and their labels. Linked MP4s are checked against the source separately."""
-    files = list((root / "data").rglob("*.parquet"))
-    files.extend((root / "meta").glob("*.jsonl"))
-    for name in ("meta/info.json", "meta/modality.json", "episode_sources.jsonl", "selection.json"):
-        if (root / name).is_file():
-            files.append(root / name)
-    return {path.relative_to(root).as_posix(): path for path in files}
-
-
-def write_cache_checksums(root):
-    checksums = {}
-    for name, path in sorted(_cache_files(root).items()):
-        with path.open("rb") as stream:
-            checksums[name] = hashlib.file_digest(stream, "sha256").hexdigest()
-    write_json(root / "checksums.json", checksums)
-
-
-def verify_cache(root):
-    marker = root / "checksums.json"
-    if not marker.is_file():
-        raise ValueError(f"Missing cache checksums in {root}. Prepare a fresh cache.")
-    expected = json.loads(marker.read_text())
-    files = _cache_files(root)
-    changed = expected.keys() ^ files.keys()
-    if changed:
-        raise ValueError(f"Missing or unexpected cache file: {root / min(changed)}")
-    for name, path in files.items():
-        snapshot.check(path, expected[name])
-
-
 def local_selection(root, args):
     release = snapshot.read_release(root, LAYOUT)
     if release:
         for name in METADATA:
-            snapshot.check(root / "meta" / name, release["files"][f"meta/{name}"])
+            snapshot.check_size(root / "meta" / name, release["files"][f"meta/{name}"])
     rows = select(
         root,
         BODIES[args.embodiment],

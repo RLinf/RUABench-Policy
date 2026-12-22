@@ -29,9 +29,9 @@ Choose **one** download mode. Add `--dry-run` to preview the requested selection
 | `--task C-TR-01 --task C-TR-02` | Every scene for the named tasks on the selected robot |
 | `--all` | Every task for that robot. Check free space first. The [public dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_lerobot_v21_video) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
 
-LeRobot downloads fetch the robot's five metadata files and only the selected Parquet files and videos. The launcher pins one Hub commit and records checksums in `data/RUABench_lerobot_v21_video/<robot-folder>.json`. Downloads to the same robot folder run one at a time. Other robot folders can download in parallel. If a download stops early, rerun the same command. Preparation checks the selected files against the manifest and rejects unfinished episodes.
+LeRobot downloads fetch the robot's five metadata files and only the selected Parquet files and videos. For the three video releases, the first download records the Hub revision in the robot's manifest. Later downloads in the same directory use that revision, even when `main` changes. Use a separate snapshot root to fetch a newer release.
 
-You can also prepare a standalone local robot folder. The launcher identifies existing files by size and modification time. When adding recordings with `infra.download`, it checks the local metadata against the pinned release, verifies existing files in the requested selection and downloads only missing files. Other local episodes keep their original file information. Use a new snapshot root when changing revisions.
+Downloads to the same robot folder run one at a time. If a transfer stops, rerun the same command. The launcher checks file sizes and keeps incomplete episodes out of preparation. You can also prepare a standalone local robot folder. When adding episodes, keep the existing files in place and use the same release.
 
 `prepare` and `run` select local episodes. Repeat `--task` and narrow the selection with `--scene`, `--seed` or `--limit` (per task). Without filters, `--smoke` uses the exact reference recording and full mode uses all local recordings. With filters, smoke mode defaults to one episode per selected task and to the reference task if no task is named. Use a fresh output and cache when changing selections or formats. Later stages read the saved format in `input.json`. Workspaces created before format selection use HDF5.
 
@@ -57,7 +57,7 @@ Inspect `runs/conversion/smoke/panda_gripper/pi05/episodes.jsonl` for the select
 
 Keep the source videos at the same paths on every host. The adapter checks that each cached video points to the original episode and camera before reuse. Use `--lerobot-dir` to share this prepared cache across gripper models for an identical selection. Point `--data` at the source snapshot.
 
-For inputs with linked videos, the gripper adapter and GR00T converters record SHA-256 checksums of the generated Parquet files and metadata in `checksums.json`. If the cache has changed or predates these checksums, run `prepare` with a fresh `--output` and, if shared, a fresh `--lerobot-dir`. The source recordings can stay in place.
+The launcher records file sizes and modification times so it can reuse a selection without rereading entire videos. Keep source files and prepared caches unchanged. If you replace a recording, use a fresh `--output` and, for a shared cache, a new `--lerobot-dir`.
 
 | Robot | Front | Wrist |
 | --- | --- | --- |
@@ -84,11 +84,11 @@ python -m infra dual_arx5_gripper gr00t prepare --format hdf5-light --task B-COF
 python -m infra dual_arx5_gripper gr00t train --output runs/light
 ```
 
-Keep `trajectory.hdf5`, `external.mp4` and `wrist.mp4` together under `<robot-folder>/<task>/<scene>/<episode>/`. Dual ARX5 uses `wrist_left.mp4` and `wrist_right.mp4`. The downloader records the release revision and file checksums in `<layout>/<robot-folder>.json`. Keep the source files available on every training host.
+Keep `trajectory.hdf5`, `external.mp4` and `wrist.mp4` together under `<robot-folder>/<task>/<scene>/<episode>/`. Dual ARX5 uses `wrist_left.mp4` and `wrist_right.mp4`. The downloader records the revision and file sizes in `<layout>/<robot-folder>.json`. Keep the source files available on every training host.
 
 The adapters read `observations/qpos`, `action` and the recorded `instruction` from HDF5. Each row corresponds to a frame in every camera video. Training does not require `control/`, `final_observation/` or embedded images. The [gripper adapter](../shared/gripper/hdf5_video.py) writes the same numeric columns as the LeRobot input, samples up to 16 frames per camera for channel statistics and links the original MP4s without re-encoding. The sampled channel statistics can differ from those published with LeRobot. The linked videos retain their original pixels.
 
-For Panda and dual ARX5, the adapter reads absolute targets directly from `action`. The `action_semantics` attribute is optional and its text does not affect conversion. [Wave01](../fr3_sharpa/README.md#recording-format) uses the same 29 active joints and model-specific caches as for LeRobot.
+Both HDF5 layouts use the recorded joint order and numeric values in `observations/qpos` and `action`. The text of `state_semantics` and `action_semantics` is optional. [Wave01](../fr3_sharpa/README.md#recording-format) uses the same 29 active joints and model-specific caches as for LeRobot.
 
 ## Original HDF5 recordings
 
@@ -98,7 +98,7 @@ Pass `--format hdf5` to download and prepare the [original release at `9e2ee2a`]
 python -m infra.download panda_gripper --format hdf5 --smoke
 ```
 
-If an older `<robot-folder>.json` manifest lists `main` as its revision, you can still prepare those local recordings. Use a fresh `RUA_DATA` directory for new downloads of the original release to keep revisions separate.
+You can continue using older local snapshots whose `<robot-folder>.json` lists `main`. New downloads of the original recordings use the pinned release.
 
 The original [gripper converter](../shared/gripper/data.py) uses the pinned LeRobot writer. If you already installed [OpenPI](../upstream_deps/README.md#openpi) with this writer, run `export RUA_DATA_PYTHON="$RUA_OPENPI_PYTHON"` and skip the installation below. Otherwise, create the converter environment from the repository root.
 
@@ -119,10 +119,10 @@ Prepare the HDF5 episode in a separate output directory.
 python -m infra panda_gripper pi05 prepare --format hdf5 --smoke --data-only --output runs/hdf5
 ```
 
-The converter reads synchronized RGB frames from `observations/images`, measured `observations/qpos`, absolute `action` targets and the recorded instruction in `trajectory.hdf5`. Keep the accompanying MP4 files for review and checksum verification. Each camera must contain one 640 × 480 RGB image per 20 Hz observation. The 200 Hz control trace is separate.
+The gripper converter reads synchronized RGB frames from `observations/images`, measured `observations/qpos`, absolute `action` targets and the recorded instruction in `trajectory.hdf5`. Each camera must contain one 640 × 480 RGB image per 20 Hz observation. The accompanying MP4 files are useful for review. The 200 Hz control trace is separate.
 
-The converter checks the robot, task, scene, seed, sample count, timestamps and command semantics. An eligible episode has `outcome=success`, score 100 and a single terminal flag on the last frame. Joint angles are in radians and finger gaps in metres. Physical arm names determine the output order even when a recording lists the right arm first. Wrist cameras stay tied to the named arms.
+The converter checks the robot, task, scene, seed, sample count and timestamps. An eligible gripper episode has `outcome=success`, score 100 and a single terminal flag on the last frame. Joint angles are in radians and finger gaps in metres. Physical arm names determine the output order even when a recording lists the right arm first. Wrist cameras stay tied to the named arms.
 
-The example creates `runs/hdf5/smoke/panda_gripper/pi05/`. Check `episodes.jsonl` for the raw selection and `lerobot/<task>/episode_sources.jsonl` for the mapping from source paths, SHA-256 digests and recorded instructions to LeRobot episode and language IDs. Each Parquet episode contains float32 `state` and `actions` plus RGB images.
+The example creates `runs/hdf5/smoke/panda_gripper/pi05/`. Check `episodes.jsonl` for the raw selection and `lerobot/<task>/episode_sources.jsonl` for the mapping from source paths and recorded instructions to LeRobot episode and language IDs. Each Parquet episode contains float32 `state` and `actions` plus RGB images.
 
-The writer checks state, actions, timestamps and frame IDs after saving. It compares the trajectory checksum with the release manifest when supplied. Rerunning `prepare` can reuse the same source episodes. Choose a fresh `--output` if the data or selection changes.
+The writer checks state, actions, timestamps and frame IDs after saving. Rerunning `prepare` can reuse the same source episodes. Choose a fresh `--output` if the data or selection changes.

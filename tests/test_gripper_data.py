@@ -30,8 +30,6 @@ def test_raw_recording(tmp_path, robot, name):
     with h5py.File(file, "w") as hdf:
         hdf.attrs.update(
             embodiment=body.EMBODIMENT,
-            action_semantics=gripper_data.SEMANTICS,
-            state_semantics="measured arm joint radians + full finger gap meters",
             task_id="task",
             scene="home",
             seed=int(seed),
@@ -53,7 +51,8 @@ def test_raw_recording(tmp_path, robot, name):
             hdf.create_dataset(f"observations/images/{camera}", shape=(2, 480, 640, 3), dtype="u1")
 
     selection = tmp_path / "episodes.jsonl"
-    selection.write_text(json.dumps(dataset.select(tmp_path, ["task"], "home", seed, 1)[0]))
+    (row,) = dataset.select(tmp_path, ["task"], "home", seed, 1)
+    selection.write_text(json.dumps(row))
     (origin,) = gripper_data.sources(tmp_path, selection)["task"]
     assert origin["seed"] == seed
     with h5py.File(file, "r+") as hdf:
@@ -70,8 +69,7 @@ def test_raw_recording(tmp_path, robot, name):
         hdf.attrs["outcome"] = "failure"
         with pytest.raises(ValueError, match="ineligible"):
             gripper_data.read_episode(hdf, origin, body)
-    bad = json.loads(selection.read_text())
-    bad["sha256"] = {"trajectory.hdf5": origin["source_sha256"]}
-    selection.write_text(json.dumps(bad))
-    with pytest.raises(ValueError, match="SHA-256"):
+    selection.write_text(json.dumps({**row, "files": origin["source_files"]}))
+    file.write_bytes(b"incomplete")
+    with pytest.raises(ValueError, match="Source recording changed"):
         gripper_data.sources(tmp_path, selection)

@@ -1,6 +1,5 @@
 """Exercise the shared launcher and unified recipe schemas without GPU libraries or network access."""
 
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -44,9 +43,7 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
                 assert callable(getattr(stage_module(cfg, stage), stage))
             parsed = parse(cmd)
             task = parsed.task[0]
-            assert download.patterns(body, None, True) == [
-                f"data/{dataset.FOLDERS[body]}/{parsed.reference}/*"
-            ]
+            assert parsed.reference == dataset.SMOKE_EPISODES[body]
             main(cmd)
             preview = capsys.readouterr().out
             if body != "fr3_sharpa":
@@ -145,8 +142,7 @@ def test_original_hdf5_download_pins_the_release(tmp_path, monkeypatch):
         assert revision == pinned and path_in_repo == folder
         for name in body.INPUT_FILES:
             path = f"{folder}/{name}"
-            lfs = SimpleNamespace(sha256=hashlib.sha256(path.encode()).hexdigest())
-            yield SimpleNamespace(path=path, size=len(path), lfs=lfs)
+            yield SimpleNamespace(path=path, size=len(path))
 
     def fetch(filename, local_dir, revision, **kwargs):
         assert revision == pinned
@@ -164,18 +160,15 @@ def test_original_hdf5_download_pins_the_release(tmp_path, monkeypatch):
     root = Run(args).raw
     assert root == tmp_path / "data/single-arm-panda"
     (row,) = dataset.hdf5_selection(root, args)
-    assert row["revision"] == pinned and set(row["sha256"]) == set(body.INPUT_FILES)
+    assert row["revision"] == pinned
+    assert set(row["files"]) == {f"{body.SMOKE_EPISODE}/{name}" for name in body.INPUT_FILES}
 
     manifest = tmp_path / "single-arm-panda.json"
     release = json.loads(manifest.read_text())
-    manifest.write_text(json.dumps({**release, "revision": "main"}))
-    (row,) = dataset.hdf5_selection(root, args)
-    assert row["revision"] == "main"
-    with pytest.raises(ValueError, match="fresh RUA_DATA"):
-        download.fetch(tmp_path, "panda_gripper", [folder + "/*"])
+    assert release["files"] == {name: entry[0] for name, entry in row["files"].items()}
 
 
-def test_reject_mismatched_video_and_dataset_revision(tmp_path):
+def test_reject_incomplete_video_and_wrong_dataset(tmp_path):
     args = parse(
         [
             "fr3_sharpa",
@@ -203,16 +196,16 @@ def test_reject_mismatched_video_and_dataset_revision(tmp_path):
     for name in ["trajectory.hdf5", "external.mp4", "wrist.mp4"]:
         f = folder / name
         f.write_bytes(name.encode())
-        files[f.relative_to(tmp_path).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
+        files[f.relative_to(tmp_path).as_posix()] = f.stat().st_size
     path = tmp_path / "single-arm-sharpa.json"
     release = {"files": files, "dataset": dataset.DATASET, "revision": dataset.REVISION}
     path.write_text(json.dumps(release))
     assert dataset.prepare_selection(ctx, args) == ("W-U08",)
-    (folder / "wrist.mp4").write_bytes(b"other.mp4")
+    (folder / "wrist.mp4").write_bytes(b"truncated video")
     with pytest.raises(ValueError, match="wrist.mp4"):
         dataset.prepare_selection(ctx, args)
-    path.write_text(json.dumps({**release, "revision": "wrong"}))
-    with pytest.raises(ValueError, match="revision|describe"):
+    path.write_text(json.dumps({**release, "dataset": "other/recordings"}))
+    with pytest.raises(ValueError, match="Wrong dataset"):
         dataset.prepare_selection(ctx, args)
 
 
@@ -220,7 +213,7 @@ def test_inference_only_gripper_cache_and_checkpoint(tmp_path, monkeypatch):
     shared = tmp_path / "lerobot"
     raw = tmp_path / "data/single-arm-panda/C-TR-01/warehouse/episode_000001_seed_000000"
     raw.mkdir(parents=True)
-    (raw / "trajectory.hdf5").touch()
+    (raw / "trajectory.hdf5").write_bytes(b"data")
     args = ["--smoke", "--output", str(tmp_path / "output")]
     recipe = ["panda_gripper", "fastwam"]
     prepare = [

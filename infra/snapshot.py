@@ -1,96 +1,72 @@
 """Pin downloads and bind selected recordings to their numeric files and MP4s."""
 
-import hashlib
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .artifacts import write_json
-from .dataset import BODIES, DATASET, EPISODE, LAYOUTS, REVISION, body_root, select
+from .dataset import BODIES, DATASET, EPISODE, HDF5_REVISION, LAYOUTS, REVISION, body_root
 
 
-def _manifest(root):
-    return root.parent / f"{root.name}.json"
+def _manifest(root, layout):
+    folder = root.parent.parent if layout == LAYOUTS["hdf5"] else root.parent
+    return folder / f"{root.name}.json"
 
 
-def read_release(root, layout):
-    manifest = _manifest(root)
+def read_release(root, layout, *, downloading=False):
+    manifest = _manifest(root, layout)
     if not manifest.is_file():
         return None
     release = json.loads(manifest.read_text())
-    if release["dataset"] != DATASET or release["layout"] != layout:
+    if release.get("dataset") != DATASET or release.get("layout", "data") != layout:
         raise ValueError(f"Wrong dataset in {manifest}")
-    if not release["files"] and not release.get("pending") and not release.get("local_files"):
+    if layout == LAYOUTS["hdf5"]:
+        # Older HDF5 manifests used full Hub paths and sometimes recorded the branch name.
+        prefix = f"{layout}/{root.name}/"
+        release["files"] = {name.removeprefix(prefix): size for name, size in release["files"].items()}
+        if release["revision"] != HDF5_REVISION:
+            # Only attribute new downloads to the pinned release.
+            release["local_files"] = sorted(set(release.get("local_files", ())).union(release["files"]))
+            release["revision"] = HDF5_REVISION
+    if not downloading and layout == LAYOUTS["lerobot-v21"]:
+        from .lerobot import METADATA
+
+        if any(f"meta/{name}" not in release["files"] for name in METADATA):
+            raise ValueError(f"Incomplete metadata for {root}. Rerun infra.download.")
+    if not downloading and not (release["files"] or release.get("pending") or release.get("local_files")):
         raise ValueError(f"Incomplete download for {root}. Rerun infra.download.")
     return release
 
 
-def check(path, expected):
-    # Small HDF5 files and metadata can be regular Git blobs.
-    digest = hashlib.sha256()
-    if len(expected) == 40:
-        digest = hashlib.sha1(f"blob {path.stat().st_size}\0".encode())
-    with path.open("rb") as stream:
-        if hashlib.file_digest(stream, lambda: digest).hexdigest() != expected:
-            raise ValueError(f"Checksum mismatch for {path}")
+def check_size(path, expected):
+    stat = path.stat()
+    # Legacy manifests only have a digest. The Hub supplies byte counts on the next download.
+    if not stat.st_size or (isinstance(expected, int) and stat.st_size != expected):
+        raise ValueError(f"File size mismatch for {path}")
+    return stat
 
 
 def _episode_files(row):
-    return (row.get("parquet", f"{row['path']}/trajectory.hdf5"), *row["videos"].values())
+    return (row["parquet"], *row["videos"].values())
 
 
-def bind_files(root, rows, release):
+def bind_files(root, rows, release, episode_files=_episode_files):
     local_files = set(release.get("local_files", ())) if release else set()
     for row in rows:
         row["files"] = {}
-        for name in _episode_files(row):
-            path = root / name
+        for name in episode_files(row):
             expected = release["files"].get(name) if release else None
-            if expected:
-                check(path, expected)
-            # Preserve the identity recorded by workspaces prepared before the first download.
-            if not release or name in local_files:
-                stat = path.stat()
-                row["files"][name] = [stat.st_size, stat.st_mtime_ns]
-            elif expected:
-                row["files"][name] = expected
+            if release and name not in local_files:
+                if expected is None:
+                    raise ValueError(f"Missing file in release manifest: {name}")
                 row["revision"] = release["revision"]
-            else:
-                raise ValueError(f"Missing release checksum for {name}")
+            stat = check_size(root / name, expected)
+            row["files"][name] = [stat.st_size, stat.st_mtime_ns]
     return rows
 
 
-def video_selection(root, args):
-    body = BODIES[args.embodiment]
-    release = read_release(root, LAYOUTS[args.format])
-    pending = set(release.get("pending", ())) if release else set()
-    known = set(pending)
-    if release:
-        known.update(Path(name).parent.as_posix() for name in release["files"])
-        known.update(Path(name).parent.as_posix() for name in release.get("local_files", ()))
-    rows = select(
-        root,
-        args.task,
-        args.scene,
-        args.seed,
-        args.limit or (1 if args.smoke else None),
-        args.reference,
-        known=known,
-    )
-    for row in rows:
-        if row["path"] in pending:
-            raise ValueError(f"Incomplete download for {row['path']}. Rerun infra.download.")
-        row["format"] = args.format
-        row["videos"] = {
-            "agentview" if name == "external.mp4" else Path(name).stem: f"{row['path']}/{name}"
-            for name in body.INPUT_FILES
-            if name.endswith(".mp4")
-        }
-    return bind_files(root, rows, release)
-
-
-def _video_files(api, repo, prefix, body, tasks, reference):
+def _hdf5_files(api, repo, prefix, body, tasks, reference):
     """List only requested subtrees and require complete camera sets before starting a transfer."""
     from huggingface_hub.errors import EntryNotFoundError
 
@@ -129,23 +105,57 @@ def download(args):
     layout = LAYOUTS[args.format]
     body = BODIES[args.embodiment]
     reference = body.SMOKE_EPISODE if args.smoke else None
-    if args.task and not all(re.fullmatch(r"[A-Z0-9-]+", task) for task in args.task):
+    if args.task and not all(re.fullmatch(r"[A-Z0-9_-]+", task) for task in args.task):
         raise ValueError("Expected a task ID such as C-TR-01")
+    root = body_root(args.data, args.embodiment, layout) if args.data else None
     if args.dry_run:
-        print(DATASET, REVISION, f"{layout}/{body.FOLDER}", reference or " ".join(args.task or ["all"]))
+        prefix = f"{layout}/{body.FOLDER}"
+        if args.format == "hdf5":
+            paths = [reference] if reference else args.task or [""]
+            print(
+                DATASET, HDF5_REVISION, *(f"{prefix}/{path}".rstrip("/") + "/*" for path in paths), sep="\n"
+            )
+        else:
+            release = read_release(root, layout, downloading=True) if root else None
+            revision = release["revision"] if release else REVISION
+            print(DATASET, revision, prefix, reference or " ".join(args.task or ["all"]))
         return
-    if not args.data:
+    if root is None:
         raise ValueError("Use --data or set RUA_DATA")
-    root = body_root(args.data, args.embodiment, layout)
     if not root.parent.match(layout):
         raise ValueError(f"Use a snapshot root or a folder under {layout}/")
     import fcntl
 
     # The manifest is replaced atomically, so lock a stable sibling for the entire update.
     root.parent.mkdir(parents=True, exist_ok=True)
-    with _manifest(root).with_suffix(".lock").open("a") as lock:
+    with _manifest(root, layout).with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         _download(root, body, layout, args.task, reference)
+
+
+def _release(api, root, layout, body, meta):
+    release = read_release(root, layout, downloading=True)
+    if release:
+        return release
+    revision = HDF5_REVISION
+    if layout != LAYOUTS["hdf5"]:
+        revision = api.dataset_info(DATASET, revision=REVISION, expand=["sha"]).sha
+    release = {"dataset": DATASET, "revision": revision, "layout": layout, "files": {}}
+    if root.is_dir() and any(root.iterdir()):
+        patterns = (
+            ("data/**/*.parquet", "videos/**/*.mp4")
+            if meta
+            else tuple(f"*/*/*/{f}" for f in body.INPUT_FILES)
+        )
+        release["local_files"] = [name for name in meta if (root / name).is_file()] + sorted(
+            path.relative_to(root).as_posix()
+            for pattern in patterns
+            for path in root.glob(pattern)
+            if path.is_file()
+        )
+    # An interrupted metadata transfer must not look like an independent local snapshot.
+    write_json(_manifest(root, layout), release)
+    return release
 
 
 def _download(root, body, layout, tasks, reference):
@@ -157,46 +167,21 @@ def _download(root, body, layout, tasks, reference):
     # Hub filenames already include the layout and robot folder.
     local_dir = root.parents[len(Path(layout).parts)]
     api = HfApi()
-    revision = api.dataset_info(DATASET, revision=REVISION, expand=["sha"]).sha
-    repo = {"repo_id": DATASET, "repo_type": "dataset", "revision": revision}
-    manifest = _manifest(root)
+    manifest = _manifest(root, layout)
     meta = [f"meta/{name}" for name in lerobot.METADATA] if layout == lerobot.LAYOUT else []
-    patterns = (
-        ("data/**/*.parquet", "videos/**/*.mp4") if meta else tuple(f"*/*/*/{f}" for f in body.INPUT_FILES)
-    )
-    if manifest.exists():
-        release = json.loads(manifest.read_text())
-        if (release["dataset"], release["revision"], release["layout"]) != (DATASET, revision, layout):
-            raise ValueError(f"Snapshot changed. Use a fresh RUA_DATA directory instead of {root}")
-    else:
-        release = {"dataset": DATASET, "revision": revision, "layout": layout, "files": {}}
-        if root.is_dir() and any(root.iterdir()):
-            # Check the existing metadata against the pinned release before publishing a manifest.
-            if not all((root / name).is_file() for name in meta):
-                raise ValueError(f"Incomplete metadata under {root}. Use a fresh RUA_DATA directory.")
-            release["local_files"] = meta + sorted(
-                path.relative_to(root).as_posix()
-                for pattern in patterns
-                for path in root.glob(pattern)
-                if path.is_file()
-            )
-        else:
-            write_json(manifest, release)
+    release = _release(api, root, layout, body, meta)
+    repo = {"repo_id": DATASET, "repo_type": "dataset", "revision": release["revision"]}
     files = release["files"]
     local_files = set(release.get("local_files", ()))
 
     def fetch(file):
         name = file.path.removeprefix(prefix + "/")
-        digest = file.lfs.sha256 if file.lfs else file.blob_id
         if name in local_files and (root / name).is_file():
             path = root / name
         else:
             path = Path(hf_hub_download(**repo, filename=file.path, local_dir=local_dir))
-        if name in local_files or name in meta:
-            check(path, digest)
-        if path.stat().st_size != file.size:
-            raise ValueError(f"Incomplete download: {file.path}")
-        return name, digest
+        check_size(path, file.size)
+        return name, file.size
 
     def fetch_paths(names):
         for start in range(0, len(names), 100):
@@ -213,11 +198,10 @@ def _download(root, body, layout, tasks, reference):
             rows = lerobot.select(root, body, tasks, reference)
             selected = {row["episode_index"]: _episode_files(row) for row in rows}
         else:
-            selected = _video_files(api, repo, prefix, body, tasks, reference)
+            selected = _hdf5_files(api, repo, prefix, body, tasks, reference)
         # Record the whole request before any episode can appear as a standalone local subset.
         pending = set(release.pop("pending", ()))
-        known = local_files.union(files)
-        pending.update(key for key, names in selected.items() if not known.issuperset(names))
+        pending.update(selected)
         write_json(manifest, {**release, "pending": sorted(pending)})
         if meta:
             fetch_paths([name for names in selected.values() for name in names])

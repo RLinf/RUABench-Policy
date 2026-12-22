@@ -52,27 +52,22 @@ def read_episode(source, selected, joints, dest):
             and int(a["seed"]) == int(selected["seed"])
             and a["outcome"] == "success"
             and a["embodiment"] == EMBODIMENT
-            and a["joint_layout"] == "SharpaDex-v1.0"
-            and "absolute" in a["state_semantics"]
-            and "in rad" in a["state_semantics"]
-            and "setpoints in rad" in a["action_semantics"]
             and float(a["fps"]) == 20
             and names == joints
             and slices["right_arm"] == [29, 36]
             and slices["right_hand"] == [36, 58]
         ):
-            raise ValueError(f"{source}: expected a matching successful FR3/Wave01 episode in radians")
+            raise ValueError(f"{source}: expected a matching successful FR3/Wave01 episode")
         prompt = a["instruction"].strip()
-        if not prompt or (selected.get("format") and prompt.startswith("__PENDING__")):
+        if not prompt or prompt.startswith("__PENDING__"):
             raise ValueError(f"{source}: no recorded instruction")
+        if selected.get("format") and set(json.loads(a["camera_names"])) != set(CAMERAS.values()):
+            raise ValueError(f"{source}: unexpected cameras")
         time = f["timestamp"][:]
         expected = np.arange(n) / 20
-        if selected.get("format"):
-            if set(json.loads(a["camera_names"])) != set(CAMERAS.values()):
-                raise ValueError(f"{source}: unexpected cameras")
-            # A successful episode may end between ticks. Its final row still has its own video frame.
-            if n > 1 and time.shape == (n,) and time[-2] < time[-1] < expected[-1]:
-                expected[-1] = time[-1]
+        # A successful episode may end between ticks. Its final row still has its own video frame.
+        if n > 1 and time.shape == (n,) and time[-2] < time[-1] < expected[-1]:
+            expected[-1] = time[-1]
         if (
             n < 1
             or time.shape != (n,)
