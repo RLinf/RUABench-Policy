@@ -1,6 +1,6 @@
 # Panda with a Parallel Gripper (`panda_gripper`)
 
-Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two 640 × 480 RGB cameras at **20 Hz**. The [public RUABench dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1/single-arm-panda) provides **3,840 successful demonstrations across 32 tasks** under `data-lerobot-v2.1/single-arm-panda/`.
+Single-arm Franka Emika Panda equipped with a 1-DoF parallel-jaw gripper and two 640 × 480 RGB cameras at **20 Hz**. The [public RUABench dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_lerobot_v21_video/single-arm-panda) provides **3,840 successful demonstrations across 32 tasks** under `data/RUABench_lerobot_v21_video/single-arm-panda/`.
 
 [Repository Overview](../README.md) · [Environment Setup](../upstream_deps/README.md) · [Data mapping](data.py) · [Data conversion](../docs/data.md) · [Verification Guide](../docs/validation.md)
 

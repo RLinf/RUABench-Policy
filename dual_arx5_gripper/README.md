@@ -1,6 +1,6 @@
 # Dual ARX5 with Parallel Grippers (`dual_arx5_gripper`)
 
-Bimanual ARX5 tabletop system with two 6-DoF arms, two 1-DoF parallel grippers, and three 640 × 480 RGB cameras at **20 Hz**. The [public RUABench dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1/dual-arm-arx5) provides **1,560 successful demonstrations across 13 tasks** under `data-lerobot-v2.1/dual-arm-arx5/`.
+Bimanual ARX5 tabletop system with two 6-DoF arms, two 1-DoF parallel grippers, and three 640 × 480 RGB cameras at **20 Hz**. The [public RUABench dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_lerobot_v21_video/dual-arm-arx5) provides **1,560 successful demonstrations across 13 tasks** under `data/RUABench_lerobot_v21_video/dual-arm-arx5/`.
 
 [Repository Overview](../README.md) · [Environment Setup](../upstream_deps/README.md) · [Data mapping](data.py) · [Data conversion](../docs/data.md) · [Verification Guide](../docs/validation.md)
 

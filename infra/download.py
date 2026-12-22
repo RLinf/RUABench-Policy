@@ -11,12 +11,12 @@ from .dataset import (
     BODIES,
     DATASET,
     FOLDERS,
-    REVISION,
+    HDF5_REVISION,
     SMOKE_EPISODES,
     add_format,
     body_root,
+    hdf5_release,
     input_format,
-    release_files,
 )
 
 
@@ -34,12 +34,15 @@ def fetch(root, body, include):
     from huggingface_hub.errors import EntryNotFoundError, GatedRepoError
 
     manifest = root / f"{FOLDERS[body]}.json"
-    rows = release_files(manifest) if manifest.exists() else {}
+    rows = {}
+    if manifest.exists():
+        release = hdf5_release(manifest)
+        if release["revision"] != HDF5_REVISION:
+            raise ValueError(f"Snapshot changed. Use a fresh RUA_DATA directory instead of {root}")
+        rows = release["files"]
     inputs = tuple("/" + name for name in BODIES[body].INPUT_FILES)
-    repo = {"repo_id": DATASET, "repo_type": "dataset", "revision": REVISION}
+    repo = {"repo_id": DATASET, "repo_type": "dataset", "revision": HDF5_REVISION}
     api = HfApi()
-    # Resolve the branch once, so metadata and payloads always refer to the same files.
-    repo["revision"] = api.dataset_info(DATASET, revision=REVISION, expand=["sha"]).sha
 
     def download(file):
         target = hf_hub_download(**repo, filename=file.path, local_dir=root)
@@ -62,7 +65,7 @@ def fetch(root, body, include):
                 ) from None
             except EntryNotFoundError:
                 raise SystemExit(f"Missing file or task in release for {pattern}") from None
-    write_json(manifest, {"dataset": DATASET, "revision": REVISION, "files": rows})
+    write_json(manifest, {"dataset": DATASET, "revision": HDF5_REVISION, "files": rows})
     print(f"Recorded {len(rows)} file checksums in {manifest}")
 
 
@@ -91,14 +94,17 @@ def main():
         except ValueError as exc:
             p.error(str(exc))
     if args.dry_run:
-        print(DATASET, REVISION, *selected, sep="\n")
+        print(DATASET, HDF5_REVISION, *selected, sep="\n")
         return
     if not args.data:
         p.error("Use --data or set RUA_DATA")
     directory = body_root(args.data, args.embodiment)
     if directory.parent.name != "data":
         p.error("Downloads require a snapshot root, its data/ directory or data/<embodiment-folder>")
-    fetch(directory.parent.parent, args.embodiment, selected)
+    try:
+        fetch(directory.parent.parent, args.embodiment, selected)
+    except (ValueError, OSError) as exc:
+        p.error(str(exc))
 
 
 if __name__ == "__main__":

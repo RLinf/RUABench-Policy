@@ -80,7 +80,7 @@ python -m infra fr3_sharpa "$model" infer --output "$output"
 
 ## Recording format
 
-The [LeRobot v2.1 release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1/single-arm-sharpa) provides one Parquet file per episode and two MP4s (`agentview` and `wrist`). The [adapter](lerobot.py) verifies 20 Hz timing, the recorded instruction and both validity masks. It selects columns `29:58` of `observation.state` and `action` in DexHand order.
+The [LeRobot v2.1 release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_lerobot_v21_video/single-arm-sharpa) provides one Parquet file per episode and two MP4s (`agentview` and `wrist`). The [adapter](lerobot.py) verifies 20 Hz timing, the recorded instruction and both validity masks. It selects columns `29:58` of `observation.state` and `action` in DexHand order.
 
 For [HDF5 with external videos](../docs/data.md#hdf5-with-external-videos), choose `--format hdf5-lossless` or `--format hdf5-light`. Use [`--format hdf5`](../docs/data.md#original-hdf5-recordings) for the original recordings. Each HDF5 episode needs `trajectory.hdf5`, `external.mp4` and `wrist.mp4`. The adapter reads the instruction and success outcome from HDF5 attributes and checks task, scene, seed, joint layout, timestamps and both videos.
 

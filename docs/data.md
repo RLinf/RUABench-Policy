@@ -1,6 +1,6 @@
 # Preparing RUABench data
 
-The default input is [RUABench LeRobot v2.1](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1) (`--format lerobot-v21`). Each robot has one dataset with a Parquet file per episode and a lossless MP4 per camera and episode. Set `RUA_DATA` to the snapshot root, its `data-lerobot-v2.1/` folder or the robot folder under it. See [HDF5 with external videos](#hdf5-with-external-videos) and [original HDF5 recordings](#original-hdf5-recordings) for other inputs.
+The default input is [RUABench LeRobot v2.1](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_lerobot_v21_video) (`--format lerobot-v21`). Each robot has one dataset with a Parquet file per episode and a lossless MP4 per camera and episode. Set `RUA_DATA` to the snapshot root to share one directory across formats. You can also point it at `data/`, the selected format folder (e.g. `data/RUABench_lerobot_v21_video/`) or the robot folder inside it. See [HDF5 with external videos](#hdf5-with-external-videos) and [original HDF5 recordings](#original-hdf5-recordings) for other inputs.
 
 | Embodiment | Robot folder | State and action layout |
 | --- | --- | --- |
@@ -27,9 +27,9 @@ Choose **one** download mode. Add `--dry-run` to preview the requested selection
 | --- | --- |
 | `--smoke` | One [reference recording](validation.md#reference-smoke-trajectories) |
 | `--task C-TR-01 --task C-TR-02` | Every scene for the named tasks on the selected robot |
-| `--all` | Every task for that robot. Check free space first. The [public dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lerobot-v2.1) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
+| `--all` | Every task for that robot. Check free space first. The [public dataset](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_lerobot_v21_video) has 3,840 Panda, 1,560 dual ARX5 and 864 Wave01 recordings. |
 
-LeRobot downloads fetch the robot's five metadata files and only the selected Parquet files and videos. The launcher pins one Hub commit and records checksums in `data-lerobot-v2.1/<robot-folder>.json`. Downloads to the same robot folder run one at a time. Other robot folders can download in parallel. If a download stops early, rerun the same command. Preparation checks the selected files against the manifest and rejects unfinished episodes.
+LeRobot downloads fetch the robot's five metadata files and only the selected Parquet files and videos. The launcher pins one Hub commit and records checksums in `data/RUABench_lerobot_v21_video/<robot-folder>.json`. Downloads to the same robot folder run one at a time. Other robot folders can download in parallel. If a download stops early, rerun the same command. Preparation checks the selected files against the manifest and rejects unfinished episodes.
 
 You can also prepare a standalone local robot folder. The launcher identifies existing files by size and modification time. When adding recordings with `infra.download`, it checks the local metadata against the pinned release, verifies existing files in the requested selection and downloads only missing files. Other local episodes keep their original file information. Use a new snapshot root when changing revisions.
 
@@ -72,8 +72,8 @@ Use the same format for download and preparation. Each release can be used indep
 
 | Format | Snapshot folder | Camera video |
 | --- | --- | --- |
-| `hdf5-lossless` | [data-lossless/](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-lossless) | Lossless RGB H.264 |
-| `hdf5-light` | [data-light/](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data-light) | YUV 4:2:0 H.264, decoded pixels may differ |
+| `hdf5-lossless` | [data/RUABench_hdf5_video/](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_hdf5_video) | Lossless RGB H.264 |
+| `hdf5-light` | [data/RUABench_hdf5_video_compressed/](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data/RUABench_hdf5_video_compressed) | YUV 4:2:0 H.264, decoded pixels may differ |
 
 ```bash
 python -m infra.download panda_gripper --format hdf5-lossless --smoke
@@ -92,11 +92,13 @@ For Panda and dual ARX5, the adapter reads absolute targets directly from `actio
 
 ## Original HDF5 recordings
 
-Pass `--format hdf5` to download and prepare the [original release](https://huggingface.co/datasets/RLinf/RUABench/tree/main/data) under `data/<robot-folder>/`. Keep the original `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/` names, including leading zeros.
+Pass `--format hdf5` to download and prepare the [original release at `9e2ee2a`](https://huggingface.co/datasets/RLinf/RUABench/tree/9e2ee2ae2046d79d08cd3eb7724f62dfe2aee7cc/data) under `data/<robot-folder>/`. The downloader pins this commit because the original recordings are no longer on `main`. Keep the original `<task>/<scene>/episode_<index>_seed_<seed>/` or `<task>/<scene>/seed_<seed>/` names, including leading zeros.
 
 ```bash
 python -m infra.download panda_gripper --format hdf5 --smoke
 ```
+
+If an older `<robot-folder>.json` manifest lists `main` as its revision, you can still prepare those local recordings. Use a fresh `RUA_DATA` directory for new downloads of the original release to keep revisions separate.
 
 The original [gripper converter](../shared/gripper/data.py) uses the pinned LeRobot writer. If you already installed [OpenPI](../upstream_deps/README.md#openpi) with this writer, run `export RUA_DATA_PYTHON="$RUA_OPENPI_PYTHON"` and skip the installation below. Otherwise, create the converter environment from the repository root.
 

@@ -245,14 +245,15 @@ def test_interrupted_task_download_requires_completion(tmp_path, monkeypatch, hu
 
 def test_download_task_checksums_and_smoke_reference(tmp_path, monkeypatch, hub):
     output = tmp_path / "snapshot"
-    monkeypatch.setattr(
-        sys, "argv", ["download", "panda_gripper", "--data", str(output), "--task", "C-TR-01"]
-    )
+    robot = output / "data/RUABench_lerobot_v21_video/single-arm-panda"
+    monkeypatch.setattr(sys, "argv", ["download", "panda_gripper", "--data", str(robot), "--task", "C-TR-01"])
     download.main()
     assert len(hub) == 5 + 2 * 3
+    assert all(name.startswith("data/RUABench_lerobot_v21_video/single-arm-panda/") for name in hub)
     assert {Path(f).stem for f in hub if f.endswith(".parquet")} == {"episode_000001", "episode_000003"}
     args = parse(["panda_gripper", "pi05", "prepare", "--data", str(output), "--smoke"])
     root = Run(args).raw
+    assert root == robot
     (row,) = lerobot.local_selection(root, args)
     assert row["episode_index"] == 3 and row["instruction"] == "Move item 3."
     other = root / "data/chunk-000/episode_000001.parquet"

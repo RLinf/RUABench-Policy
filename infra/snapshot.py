@@ -128,17 +128,16 @@ def _video_files(api, repo, prefix, body, tasks, reference):
 def download(args):
     layout = LAYOUTS[args.format]
     body = BODIES[args.embodiment]
-    prefix = f"{layout}/{body.FOLDER}"
     reference = body.SMOKE_EPISODE if args.smoke else None
     if args.task and not all(re.fullmatch(r"[A-Z0-9-]+", task) for task in args.task):
         raise ValueError("Expected a task ID such as C-TR-01")
     if args.dry_run:
-        print(DATASET, REVISION, prefix, reference or " ".join(args.task or ["all"]))
+        print(DATASET, REVISION, f"{layout}/{body.FOLDER}", reference or " ".join(args.task or ["all"]))
         return
     if not args.data:
         raise ValueError("Use --data or set RUA_DATA")
     root = body_root(args.data, args.embodiment, layout)
-    if root.parent.name != layout:
+    if not root.parent.match(layout):
         raise ValueError(f"Use a snapshot root or a folder under {layout}/")
     import fcntl
 
@@ -146,15 +145,17 @@ def download(args):
     root.parent.mkdir(parents=True, exist_ok=True)
     with _manifest(root).with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        _download(root, body, prefix, args.task, reference)
+        _download(root, body, layout, args.task, reference)
 
 
-def _download(root, body, prefix, tasks, reference):
+def _download(root, body, layout, tasks, reference):
     from huggingface_hub import HfApi, hf_hub_download
 
     from . import lerobot
 
-    layout = root.parent.name
+    prefix = f"{layout}/{body.FOLDER}"
+    # Hub filenames already include the layout and robot folder.
+    local_dir = root.parents[len(Path(layout).parts)]
     api = HfApi()
     revision = api.dataset_info(DATASET, revision=REVISION, expand=["sha"]).sha
     repo = {"repo_id": DATASET, "repo_type": "dataset", "revision": revision}
@@ -190,7 +191,7 @@ def _download(root, body, prefix, tasks, reference):
         if name in local_files and (root / name).is_file():
             path = root / name
         else:
-            path = Path(hf_hub_download(**repo, filename=file.path, local_dir=root.parent.parent))
+            path = Path(hf_hub_download(**repo, filename=file.path, local_dir=local_dir))
         if name in local_files or name in meta:
             check(path, digest)
         if path.stat().st_size != file.size:

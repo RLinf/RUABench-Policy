@@ -131,10 +131,13 @@ def test_action_values_are_independent_of_description(tmp_path, name):
         hdf5_video.read_table(tmp_path, row, body)
 
 
-@pytest.mark.parametrize("fmt", ["hdf5-light", "hdf5-lossless"])
-def test_partial_download_and_checksums(tmp_path, monkeypatch, fmt):
+@pytest.mark.parametrize(
+    "fmt, layout",
+    [("hdf5-light", "data/RUABench_hdf5_video_compressed"), ("hdf5-lossless", "data/RUABench_hdf5_video")],
+)
+def test_partial_download_and_checksums(tmp_path, monkeypatch, fmt, layout):
     body = dataset.BODIES["panda_gripper"]
-    prefix = f"{dataset.LAYOUTS[fmt]}/{body.FOLDER}"
+    prefix = f"{layout}/{body.FOLDER}"
     second = "C-TR-01/laboratory/seed_000001"
     files = [f"{prefix}/{rel}/{file}" for rel in (body.SMOKE_EPISODE, second) for file in body.INPUT_FILES]
     requests = []
@@ -162,24 +165,25 @@ def test_partial_download_and_checksums(tmp_path, monkeypatch, fmt):
     monkeypatch.setattr(huggingface_hub.HfApi, "dataset_info", lambda *a, **k: SimpleNamespace(sha="pinned"))
     monkeypatch.setattr(huggingface_hub.HfApi, "list_repo_tree", tree)
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", fetch)
-    flags = ["--format", fmt, "--data", str(tmp_path)]
+    flags = ["--format", fmt, "--data"]
     cmd = ["download", "panda_gripper", *flags]
     task = ["--task", "C-TR-01"]
-    args = parse(["panda_gripper", "pi05", "prepare", *flags, *task])
+    args = parse(["panda_gripper", "pi05", "prepare", *flags, str(tmp_path), *task])
     root = Run(args).raw
+    assert root == tmp_path / prefix
     broken = True
-    monkeypatch.setattr(sys, "argv", [*cmd, *task])
+    monkeypatch.setattr(sys, "argv", [*cmd, str(tmp_path), *task])
     with pytest.raises(SystemExit):
         download.main()
     with pytest.raises(ValueError, match="Incomplete download"):
         snapshot.video_selection(root, args)
     broken = False
-    monkeypatch.setattr(sys, "argv", [*cmd, "--smoke"])
+    monkeypatch.setattr(sys, "argv", [*cmd, str(tmp_path / "data"), "--smoke"])
     download.main()
     assert requests == [prefix + "/C-TR-01", prefix + "/" + body.SMOKE_EPISODE]
     with pytest.raises(ValueError, match="Incomplete download"):
         snapshot.video_selection(root, args)
-    monkeypatch.setattr(sys, "argv", [*cmd, "--all"])
+    monkeypatch.setattr(sys, "argv", [*cmd, str(root.parent), "--all"])
     download.main()
     assert requests[-1] == prefix
     assert len(snapshot.video_selection(root, args)) == 2

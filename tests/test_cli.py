@@ -1,14 +1,16 @@
 """Exercise the shared launcher and unified recipe schemas without GPU libraries or network access."""
 
+import hashlib
 import json
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
+import huggingface_hub
 import pytest
 
-from infra import artifacts
+from infra import artifacts, dataset, download
 from infra.__main__ import main, parse
-from infra.dataset import FOLDERS
-from infra.download import patterns
 from infra.runner import Run, stage_module
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 )
 def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, capsys, options):
     count = 0
-    for body in FOLDERS:
+    for body in dataset.FOLDERS:
         for model in ("pi05", "gr00t", "fastwam"):
             cmd = [body, model, "run", "--dry-run", "--smoke", "--output", str(tmp_path), *options]
             if body == "fr3_sharpa" and model == "fastwam":
@@ -42,7 +44,9 @@ def test_all_recipes_conform_to_unified_schema_and_preview_cleanly(tmp_path, cap
                 assert callable(getattr(stage_module(cfg, stage), stage))
             parsed = parse(cmd)
             task = parsed.task[0]
-            assert patterns(body, None, True) == [f"data/{FOLDERS[body]}/{parsed.reference}/*"]
+            assert download.patterns(body, None, True) == [
+                f"data/{dataset.FOLDERS[body]}/{parsed.reference}/*"
+            ]
             main(cmd)
             preview = capsys.readouterr().out
             if body != "fr3_sharpa":
@@ -132,11 +136,46 @@ def test_run_never_reuses_an_old_checkpoint(tmp_path):
     assert list(root.iterdir()) == [marker]
 
 
+def test_original_hdf5_download_pins_the_release(tmp_path, monkeypatch):
+    pinned = "9e2ee2ae2046d79d08cd3eb7724f62dfe2aee7cc"
+    body = dataset.BODIES["panda_gripper"]
+    folder = f"data/{body.FOLDER}/{body.SMOKE_EPISODE}"
+
+    def tree(self, path_in_repo, revision, **kwargs):
+        assert revision == pinned and path_in_repo == folder
+        for name in body.INPUT_FILES:
+            path = f"{folder}/{name}"
+            lfs = SimpleNamespace(sha256=hashlib.sha256(path.encode()).hexdigest())
+            yield SimpleNamespace(path=path, size=len(path), lfs=lfs)
+
+    def fetch(filename, local_dir, revision, **kwargs):
+        assert revision == pinned
+        target = local_dir / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(filename.encode())
+        return target
+
+    monkeypatch.setattr(huggingface_hub.HfApi, "list_repo_tree", tree)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", fetch)
+    flags = ["--format", "hdf5", "--smoke", "--data", str(tmp_path / "data")]
+    monkeypatch.setattr(sys, "argv", ["download", "panda_gripper", *flags])
+    download.main()
+    args = parse(["panda_gripper", "pi05", "prepare", *flags])
+    root = Run(args).raw
+    assert root == tmp_path / "data/single-arm-panda"
+    (row,) = dataset.hdf5_selection(root, args)
+    assert row["revision"] == pinned and set(row["sha256"]) == set(body.INPUT_FILES)
+
+    manifest = tmp_path / "single-arm-panda.json"
+    release = json.loads(manifest.read_text())
+    manifest.write_text(json.dumps({**release, "revision": "main"}))
+    (row,) = dataset.hdf5_selection(root, args)
+    assert row["revision"] == "main"
+    with pytest.raises(ValueError, match="fresh RUA_DATA"):
+        download.fetch(tmp_path, "panda_gripper", [folder + "/*"])
+
+
 def test_reject_mismatched_video_and_dataset_revision(tmp_path):
-    import hashlib
-
-    from infra import dataset
-
     args = parse(
         [
             "fr3_sharpa",

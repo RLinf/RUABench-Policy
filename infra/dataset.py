@@ -13,13 +13,15 @@ from panda_gripper import data as panda
 BODIES = {body.__package__: body for body in (panda, arx5, wave01)}
 DATASET = "RLinf/RUABench"
 REVISION = "main"
+# The original recordings were removed when the video releases moved under data/.
+HDF5_REVISION = "9e2ee2ae2046d79d08cd3eb7724f62dfe2aee7cc"
 EPISODE = re.compile(r"(?:episode_(\d+)_)?seed_(\d+)")
 FOLDERS = {name: body.FOLDER for name, body in BODIES.items()}
 SMOKE_EPISODES = {name: body.SMOKE_EPISODE for name, body in BODIES.items()}
 LAYOUTS = {
-    "lerobot-v21": "data-lerobot-v2.1",
-    "hdf5-lossless": "data-lossless",
-    "hdf5-light": "data-light",
+    "lerobot-v21": "data/RUABench_lerobot_v21_video",
+    "hdf5-lossless": "data/RUABench_hdf5_video",
+    "hdf5-light": "data/RUABench_hdf5_video_compressed",
     "hdf5": "data",
 }
 FORMATS = tuple(LAYOUTS)
@@ -46,7 +48,12 @@ def body_root(path, body, layout="data"):
     name = FOLDERS[body]
     if path.name == name:
         return path
-    return (path if path.name == layout else path / layout) / name
+    layout = Path(layout)
+    if path.name == layout.name:
+        return path / name
+    if path.name == "data":
+        layout = layout.relative_to("data")
+    return path / layout / name
 
 
 def select(raw, tasks, scene, seed, limit, reference=None, *, known=()):
@@ -105,29 +112,29 @@ def selected_episodes(path):
         yield row, rel
 
 
-def release_files(manifest):
+def hdf5_release(manifest):
     release = json.loads(manifest.read_text())
-    if release.get("revision") != REVISION or release.get("dataset") != DATASET:
-        raise ValueError(
-            f"{manifest} does not describe {DATASET} at {REVISION}. Use a fresh RUA_DATA directory."
-        )
-    return release["files"]
+    # Older local snapshots recorded the branch name instead of the resolved commit.
+    if release.get("revision") not in (REVISION, HDF5_REVISION) or release.get("dataset") != DATASET:
+        raise ValueError(f"{manifest} does not describe the original {DATASET} release.")
+    return release
 
 
 def _verify_episode(raw, row, body, release):
     """The gripper converter hashes the trajectory itself when it builds the cache."""
     checksums = {}
+    files = release["files"]
     for filename in body.INPUT_FILES:
         name = f"data/{raw.name}/{row['path']}/{filename}"
-        if name not in release:
+        if name not in files:
             raise ValueError(f"Missing {name} in {raw.name}.json")
-        checksums[filename] = release[name]
+        checksums[filename] = files[name]
         if body.prepare_lerobot and filename == "trajectory.hdf5":
             continue
         with (raw / row["path"] / filename).open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != release[name]:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != files[name]:
                 raise ValueError(f"SHA-256 mismatch for {name}")
-    row.update(dataset=DATASET, revision=REVISION, sha256=checksums)
+    row.update(dataset=DATASET, revision=release["revision"], sha256=checksums)
 
 
 def prepare_selection(ctx, args):
@@ -154,7 +161,7 @@ def hdf5_selection(raw, args):
     )
     manifest = raw.parent.parent / f"{raw.name}.json"
     if manifest.exists():
-        release = release_files(manifest)
+        release = hdf5_release(manifest)
         for row in rows:
             _verify_episode(raw, row, BODIES[args.embodiment], release)
     return rows
