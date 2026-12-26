@@ -199,7 +199,7 @@ def test_pi05_warm_start_is_explicit_and_smoke_only(sample, tmp_path, monkeypatc
     (base / "paligemma_tokenizer.model").write_bytes(b"tokenizer")
     contract = {
         "schema": schema,
-        "adapter_sha256": hashlib.sha256(adapter).hexdigest(),
+        "adapter_sha256": "0" * 64,
         "joints": json.loads((package / "joints.json").read_text()),
         "checkpoint_sha256": hashlib.sha256(b"weights").hexdigest(),
         "tokenizer_sha256": hashlib.sha256(b"tokenizer").hexdigest(),

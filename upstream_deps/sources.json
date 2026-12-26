@@ -1,23 +1,23 @@
 {
   "openpi": {
     "github": 1482357047,
-    "until": "2026-12-13T09:08:44Z",
-    "sha256": "8e90e54e9e94fb1ca3a108bb62370e4ae9ec9c1b3de47266fcb740e738c354be"
+    "until": "2026-12-26T07:15:41Z",
+    "sha256": "dc163c75b2e5691d5b8b0e5b4aecf5f181292852a00df05ef61308a8259292ac"
   },
   "gr00t": {
     "github": 1469651281,
-    "until": "2026-12-13T15:51:00Z",
-    "sha256": "8b31f721abde6745a50de5b50617a603b4aad10e5f361c8acd106490709de664"
+    "until": "2026-12-26T07:14:22Z",
+    "sha256": "e45b73377f78e7cb2027db78e7c2d6724a45865780fc2d51180f2e6ce3c83f75"
   },
   "fastwam": {
     "github": 1485759296,
-    "until": "2026-12-13T15:51:49Z",
-    "sha256": "95b290415c08c032518fd5b6fd7e5dee239f599cb27f4a5cb82b904fe9335495"
+    "until": "2026-12-26T07:26:40Z",
+    "sha256": "2bcc4158c6659dca584c54c05a5ba512208f847b4364dfdf6edabef40e35e9f7"
   },
   "rlinf": {
     "github": 1495188246,
-    "until": "2026-12-13T15:49:48Z",
-    "sha256": "1c04a60cf6ff7ce8f278c864f4eccb69fc73d8259e888d8c5b5924cbe94c0052"
+    "until": "2026-12-26T07:26:40Z",
+    "sha256": "e711e823ed23a84ac22d8d51cae06e432854c4103b703d5163b62f20e11fcdd2"
   },
   "lerobot": {
     "github": "huggingface/lerobot",
@@ -26,8 +26,8 @@
   },
   "dexhand": {
     "github": 1495232431,
-    "until": "2026-12-13T09:28:53Z",
-    "sha256": "efb381e1f8f00fdf841249643ea93d2722f72b88392d67e79ef25f07e359d086"
+    "until": "2026-12-26T07:21:54Z",
+    "sha256": "2196e6183025b425a6f77db62a7309338ff42ea25bd23fa6a5001dafa434a71f"
   },
   "dexjoco": {
     "github": "dexjoco-x/DexJoCo-X-public",

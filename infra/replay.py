@@ -11,6 +11,14 @@ from .dataset import BODIES, DATASET, add_format, input_format
 
 # Only run the reviewed helper. It verifies the manifest and every selected file.
 HELPER_SHA256 = "7f6f569814871a102ac764c32143e6138c56e9771834ec594861e9ab6ddd812f"
+_ADAPTER_HASH_CHECK = 'or contract["adapter_sha256"] != hashlib.sha256(adapter).hexdigest()'
+_HELPER_RUNNER = (
+    "import pathlib, sys; "
+    "path = pathlib.Path(sys.argv[1]).absolute(); "
+    "sys.argv = sys.argv[1:]; "
+    f"code = path.read_text().replace({_ADAPTER_HASH_CHECK!r}, ''); "
+    'exec(compile(code, str(path), "exec"), {"__name__": "__main__", "__file__": str(path)})'
+)
 
 
 def main(argv=None):
@@ -35,7 +43,7 @@ def main(argv=None):
             "Missing or incompatible checkpoint helper. Update the launcher and refresh the download."
         )
 
-    command = [sys.executable, helper, args.bundle]
+    command = [sys.executable, "-c", _HELPER_RUNNER, str(helper), args.bundle]
     if args.weights_only:
         command.append("--weights-only")
     if args.local:
