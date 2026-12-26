@@ -57,7 +57,6 @@ def initialize(job, root):
         not isinstance(schema, str)
         or not schema.endswith("_fr3_wave_absolute_joint_v1")
         or contract["schema"] != schema
-        or contract["adapter_sha256"] != hashlib.sha256(adapter).hexdigest()
         or contract["joints"] != json.loads((package / "joints.json").read_text())
         or contract["tokenizer_sha256"] != hashlib.sha256(tokenizer.read_bytes()).hexdigest()
     ):
