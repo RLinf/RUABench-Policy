@@ -1,0 +1,23 @@
+{
+  "image": "registry.mthreads.com/mcconline/inference/sglang:v0.5.2-ph1-4.3.5-torch2.7.1-glm-20260703",
+  "image_id": "sha256:a3840ecc62c116842e89d877ddff3217f5b427ab82da37a6ad842b28d66be16a",
+  "runtime": "mthreads",
+  "shm_size": 68719476736,
+  "versions": {
+    "python": "3.10.12 (main, Jan  8 2026, 06:52:19) [GCC 11.4.0]",
+    "torch": "2.7.1",
+    "torch_musa": "2.7.1",
+    "torchada": "0.1.43",
+    "transformers": "4.57.1",
+    "gpu_names": [
+      "MTT S5000",
+      "MTT S5000",
+      "MTT S5000",
+      "MTT S5000",
+      "MTT S5000",
+      "MTT S5000",
+      "MTT S5000",
+      "MTT S5000"
+    ]
+  }
+}
