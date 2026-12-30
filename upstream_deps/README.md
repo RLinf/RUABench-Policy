@@ -12,7 +12,12 @@ uv pip install -e .
 
 Choose your [model and environment](../README.md#run-a-released-policy). The commands fetch only the sources required by that recipe under `upstream_deps/`. Keep the launcher active when installing the separate environments.
 
-[Source fingerprints](sources.json) cover nine GitHub projects. Five are independently maintained forks with custom robot adapters. Their stable repository IDs resolve through the public GitHub API. The installer selects a snapshot by date and checks the SHA-256 of its file list, modes and content IDs. A mismatch stops installation. If the API rate limit is reached, use `GH_TOKEN` or a verified local checkout.
+[The source lock](sources.json) pins all nine checkouts to full commit IDs under the RLinf organization. LeRobot and Wave01 RLinf use the corresponding RLinf repositories. The [source archive](https://github.com/RLinf/RUABench-Policy/tree/deps/ruabench-sources-v1) keeps the other seven snapshots and their provenance. Keep this branch available so the pinned commits remain reachable.
+
+The installer fetches the requested commit directly with Git and verifies the SHA-256 of its file list, modes and content IDs before checkout. Weights and datasets are downloaded separately.
+
+- Git LFS downloads for upstream demos and tests are skipped. On Linux ARM64, install Git LFS before fetching either GR00T checkout. The installer downloads only its required TorchCodec wheel from RLinf/Isaac-GR00T.
+- The DexJoCo-X snapshot contains the Wave01 π0.5 training and adapter sources, supporting metadata and notices. A clean checkout of the original full tree still passes local verification using its recorded fingerprint.
 
 To reuse a clean checkout, set `RUA_<NAME>_ROOT` before setup. For example, set `RUA_OPENPI_ROOT` to the OpenPI directory and run `python -m infra.sources --check openpi`.
 
@@ -20,12 +25,16 @@ To reuse a clean checkout, set `RUA_<NAME>_ROOT` before setup. For example, set 
 
 ### OpenPI
 
-Use JAX for both grippers. The replay command downloads the PaliGemma tokenizer into `.cache/openpi` on first use. Set `OPENPI_DATA_HOME` to reuse an existing cache.
+Use JAX for both grippers. The command below redirects OpenPI's frozen LeRobot URL to the verified local RLinf checkout for this installation only. The replay command downloads the PaliGemma tokenizer into `.cache/openpi` on first use. Set `OPENPI_DATA_HOME` to reuse an existing cache.
 
 ```bash
-python -m infra.sources openpi
+python -m infra.sources openpi lerobot
 export RUA_OPENPI_ROOT="${RUA_OPENPI_ROOT:-$PWD/upstream_deps/openpi}"
-(cd "$RUA_OPENPI_ROOT" && GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --python 3.11)
+lerobot_root=$(cd "${RUA_LEROBOT_ROOT:-upstream_deps/lerobot}" && pwd)
+(cd "$RUA_OPENPI_ROOT" && \
+  GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$lerobot_root.insteadOf" \
+  GIT_CONFIG_VALUE_0=https://github.com/huggingface/lerobot \
+  GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen --python 3.11)
 export RUA_OPENPI_PYTHON="$RUA_OPENPI_ROOT/.venv/bin/python"
 "$RUA_OPENPI_PYTHON" -c 'import av, jax, openpi.training.config'
 ```
