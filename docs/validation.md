@@ -75,4 +75,4 @@ uv pip install -e ".[test]"
 python -m pytest -q
 ```
 
-These tests verify CLI stage orchestration, unified `recipe.json` schemas, task selection from sparse LeRobot snapshots, download recovery, video links, recorded instructions, HDF5 conversion with embedded images or external videos, dual-arm joint canonicalization, FastWAM training/export contracts, and Wave01 SDK packaging without GPUs or network access.
+These tests verify pinned Git source downloads against a local fixture, offline cache integrity, CLI stage orchestration, unified `recipe.json` schemas, task selection from sparse LeRobot snapshots, download recovery, video links, recorded instructions, HDF5 conversion with embedded images or external videos, dual-arm joint canonicalization, FastWAM training/export contracts, and Wave01 SDK packaging without GPUs or network access.

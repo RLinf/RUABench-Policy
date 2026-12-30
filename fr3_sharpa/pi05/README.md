@@ -68,7 +68,7 @@ python -m fr3_sharpa.pi05.infer --smoke --output runs/demo
 
 ### Full training
 
-Start from `gs://openpi-assets/checkpoints/pi05_base` on shared storage. Follow `training/README.md` in the DexJoCo checkout and the [OpenPI PyTorch conversion guide](https://github.com/Physical-Intelligence/openpi#converting-jax-models-to-pytorch) using the JAX directory containing `params/`. Save the converted `model.safetensors` as `$PWD/.cache/backbones/pi05-base/pi05_base_openpi.safetensors`.
+Start from `gs://openpi-assets/checkpoints/pi05_base` on shared storage. Follow `training/README.md` in the DexJoCo checkout and the [OpenPI PyTorch conversion guide](https://github.com/RLinf/RUABench-Policy/blob/eb693e2cbf14cc2a214a919b38bfaaed383a091e/README.md#converting-jax-models-to-pytorch) using the JAX directory containing `params/`. Save the converted `model.safetensors` as `$PWD/.cache/backbones/pi05-base/pi05_base_openpi.safetensors`.
 
 On one host, convert to RLinf and verify the expected SHA-256 before training.
 

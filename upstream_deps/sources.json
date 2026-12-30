@@ -1,47 +1,48 @@
 {
   "openpi": {
-    "github": 1482357047,
-    "until": "2026-12-26T07:15:41Z",
+    "github": "RLinf/RUABench-Policy",
+    "commit": "eb693e2cbf14cc2a214a919b38bfaaed383a091e",
     "sha256": "dc163c75b2e5691d5b8b0e5b4aecf5f181292852a00df05ef61308a8259292ac"
   },
   "gr00t": {
-    "github": 1469651281,
-    "until": "2026-12-26T07:14:22Z",
+    "github": "RLinf/RUABench-Policy",
+    "commit": "efaa178437f4f6e20783f48e18cf1a15911bd734",
     "sha256": "e45b73377f78e7cb2027db78e7c2d6724a45865780fc2d51180f2e6ce3c83f75"
   },
   "fastwam": {
-    "github": 1485759296,
-    "until": "2026-12-26T07:26:40Z",
+    "github": "RLinf/RUABench-Policy",
+    "commit": "bda2d1f8c99c4d2ca4210a26fcceb6d64e23f060",
     "sha256": "2bcc4158c6659dca584c54c05a5ba512208f847b4364dfdf6edabef40e35e9f7"
   },
   "rlinf": {
-    "github": 1495188246,
-    "until": "2026-12-26T07:26:40Z",
+    "github": "RLinf/RUABench-Policy",
+    "commit": "c7e79f0dddb43b250e32eec45a265b1e037f5de7",
     "sha256": "e711e823ed23a84ac22d8d51cae06e432854c4103b703d5163b62f20e11fcdd2"
   },
   "lerobot": {
-    "github": "huggingface/lerobot",
-    "until": "2025-05-28T14:54:20Z",
+    "github": "RLinf/lerobot",
+    "commit": "0cf864870cf29f4738d3ade893e6fd13fbd7cdb5",
     "sha256": "01d98587546892898a8ab3ae5801f31c96a0f6d44f3f98b076e9747dba1ff92b"
   },
   "dexhand": {
-    "github": 1495232431,
-    "until": "2026-12-26T07:21:54Z",
+    "github": "RLinf/RUABench-Policy",
+    "commit": "9ab60d5dfc09b188494b1095ba51177c0bfb2828",
     "sha256": "2196e6183025b425a6f77db62a7309338ff42ea25bd23fa6a5001dafa434a71f"
   },
   "dexjoco": {
-    "github": "dexjoco-x/DexJoCo-X-public",
-    "until": "2026-11-25T08:06:43Z",
-    "sha256": "a231c17f847af0ddb4902f79cd79eb2974fa972d4228ab8cc1a0f7d878a238a3"
+    "github": "RLinf/RUABench-Policy",
+    "commit": "946c426a9c7ffedeb376d1cd7fc997db2f079e42",
+    "sha256": "64cc672301d976bbdb51e0bd2a490ea03489343a8f17e431180ffeab5d4e0ddd",
+    "original_sha256": "a231c17f847af0ddb4902f79cd79eb2974fa972d4228ab8cc1a0f7d878a238a3"
   },
   "wave_rlinf": {
     "github": "RLinf/RLinf",
-    "until": "2026-09-14T17:03:44Z",
+    "commit": "e1d1bac185fc8d2718c25df9ae8a9089893c46c2",
     "sha256": "a0da60c32bb9a267165bec81d91210cf2c8a3867cee2a35c0b5b6473b992241e"
   },
   "wave_gr00t": {
-    "github": "NVIDIA/Isaac-GR00T",
-    "until": "2026-11-17T22:53:19Z",
+    "github": "RLinf/RUABench-Policy",
+    "commit": "e1bb3b6fbd362a8406b81d47853d08dd2fd00b22",
     "sha256": "dd36b188f7ec2db4ce136574c88f430f06455da7e1f31d141e8d3429fb1cd308"
   }
 }

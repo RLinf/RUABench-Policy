@@ -1,17 +1,14 @@
-"""Fetch or verify source snapshots. Numeric GitHub IDs identify independently maintained forks.
-
-The date selects a candidate from main. SHA-256 of the full Git tree listing locks its contents.
-"""
+"""Fetch pinned source commits or verify previously downloaded Git trees."""
 
 import argparse
 import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import tempfile
 from pathlib import Path
-from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / "upstream_deps"
@@ -24,60 +21,68 @@ def repo(name):
     return Path(os.getenv(f"RUA_{name.upper()}_ROOT", UPSTREAM / name)).expanduser().resolve()
 
 
-def _project(name):
-    github = LOCK[name]["github"]
-    if isinstance(github, str):
-        return github
-    request = Request(f"https://api.github.com/repositories/{github}")
-    if token := os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN"):
-        request.add_unredirected_header("Authorization", f"Bearer {token}")
-    try:
-        with urlopen(request, timeout=30) as response:
-            return json.load(response)["full_name"]
-    except OSError as exc:
-        raise ValueError(
-            f"Cannot resolve {name} through GitHub ({exc}). For API limits, set GH_TOKEN "
-            f"or point RUA_{name.upper()}_ROOT to a matching local checkout."
-        ) from None
-
-
 def _check_tree(name, path, ref):
     tree = subprocess.check_output(["git", "ls-tree", "-r", "-z", ref], cwd=path)
-    if hashlib.sha256(tree).hexdigest() != LOCK[name]["sha256"]:
+    digest = hashlib.sha256(tree).hexdigest()
+    entry = LOCK[name]
+    # The complete DexJoCo-X tree is an accepted local cache only.
+    if ref == "HEAD" and digest == entry.get("original_sha256"):
+        return
+    if digest != entry["sha256"]:
         raise ValueError(
             f"Source fingerprint mismatch for {name}. Use the snapshot in upstream_deps/sources.json."
         )
 
 
 def _fetch(name, path):
-    url = f"https://github.com/{_project(name)}.git"
+    project = LOCK[name]["github"]
+    ref = LOCK[name]["commit"]
+    if not re.fullmatch(r"RLinf/[A-Za-z0-9_.-]+", project) or not re.fullmatch("[0-9a-f]{40}", ref):
+        raise ValueError(f"Invalid source lock for {name}")
+    url = f"https://github.com/{project}.git"
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-        # Download history without file bodies, then materialize only the verified snapshot.
-        options = ["--filter=blob:none", "--no-checkout", "--single-branch", "-b", "main"]
-        try:
+        # Skip upstream demos and deployment bundles. Linux ARM64 needs one local wheel.
+        env = {**os.environ, "GIT_LFS_SKIP_SMUDGE": "1"}
+
+        def git(*args):
             subprocess.run(
-                ["git", "clone", "-q", *options, url, "."], cwd=tmp, stderr=subprocess.PIPE, check=True
-            )
-            ref = subprocess.check_output(
-                ["git", "rev-list", "-1", "--until=" + LOCK[name]["until"], "HEAD"], cwd=tmp, text=True
-            ).strip()
-            if not ref:
-                raise ValueError(f"No source snapshot found for {name}")
-            _check_tree(name, tmp, ref)
-            # On x86-64, GR00T needs neither the demo recordings nor the ARM deployment wheels.
-            env = os.environ.copy()
-            if name in ("gr00t", "wave_gr00t") and platform.machine() == "x86_64":
-                env.setdefault("GIT_LFS_SKIP_SMUDGE", "1")
-            subprocess.run(
-                ["git", "checkout", "-q", "--detach", ref],
+                ["git", *args],
                 cwd=tmp,
                 env=env,
+                stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
                 check=True,
             )
+
+        try:
+            git("init", "-q")
+            git("remote", "add", "origin", url)
+            git("fetch", "-q", "--depth=1", "--no-tags", "origin", ref)
+            _check_tree(name, tmp, ref)
+            git("checkout", "-q", "--detach", ref)
         except subprocess.CalledProcessError:
-            raise ValueError(f"Failed to fetch {name}. Check GitHub access and retry.") from None
+            raise ValueError(
+                f"Failed to fetch {name} at {project}@{ref}. Check GitHub access and retry."
+            ) from None
+        if (
+            name in ("gr00t", "wave_gr00t")
+            and platform.system() == "Linux"
+            and platform.machine() == "aarch64"
+        ):
+            try:
+                git("lfs", "install", "--local", "--skip-repo")
+                git(
+                    "-c",
+                    "lfs.url=https://github.com/RLinf/Isaac-GR00T.git/info/lfs",
+                    "lfs",
+                    "pull",
+                    "--include=scripts/deployment/dgpu/wheels/torchcodec-*.whl",
+                )
+            except subprocess.CalledProcessError:
+                raise ValueError(
+                    f"Failed to fetch the ARM64 TorchCodec wheel for {name}. Check Git LFS and GitHub access."
+                ) from None
         Path(tmp).rename(path)
 
 
