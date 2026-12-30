@@ -1,0 +1,517 @@
+#usda 1.0
+(
+    defaultPrim = "Model"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Model" (
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+)
+{
+
+    def Scope "Looks"
+    {
+        def Material "SharedMat_0" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            token outputs:surface.connect = </Model/Looks/SharedMat_0/Shader.outputs:surface>
+            float physics:dynamicFriction = 1
+            float physics:restitution = 0
+            float physics:staticFriction = 1
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.9, 0.86, 0.74)
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+    }
+    bool physics:kinematicEnabled = 0
+    float physics:mass = 0.045
+
+    def Xform "Foot"
+    {
+        quatf xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:translate = (0, 0, 0.0025)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cylinder "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double height = 0.005
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double radius = 0.025
+        }
+    }
+
+    def Xform "Wall_0"
+    {
+        quatf xformOp:orient = (0.9969173, 0, 0, 0.0784591)
+        double3 xformOp:translate = (0.029630650217854132, 0.004693033951206926, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_1"
+    {
+        quatf xformOp:orient = (0.9723699, 0, 0, 0.23344536)
+        double3 xformOp:translate = (0.026730195725651038, 0.013619714992186402, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_2"
+    {
+        quatf xformOp:orient = (0.9238795, 0, 0, 0.38268343)
+        double3 xformOp:translate = (0.021213203435596427, 0.021213203435596423, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_3"
+    {
+        quatf xformOp:orient = (0.85264015, 0, 0, 0.52249855)
+        double3 xformOp:translate = (0.013619714992186404, 0.026730195725651034, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_4"
+    {
+        quatf xformOp:orient = (0.76040596, 0, 0, 0.64944804)
+        double3 xformOp:translate = (0.0046930339512069276, 0.029630650217854132, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_5"
+    {
+        quatf xformOp:orient = (0.64944804, 0, 0, 0.76040596)
+        double3 xformOp:translate = (-0.004693033951206924, 0.029630650217854132, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_6"
+    {
+        quatf xformOp:orient = (0.52249855, 0, 0, 0.85264015)
+        double3 xformOp:translate = (-0.0136197149921864, 0.026730195725651038, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_7"
+    {
+        quatf xformOp:orient = (0.38268343, 0, 0, 0.9238795)
+        double3 xformOp:translate = (-0.021213203435596423, 0.021213203435596427, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_8"
+    {
+        quatf xformOp:orient = (0.23344536, 0, 0, 0.9723699)
+        double3 xformOp:translate = (-0.026730195725651034, 0.013619714992186406, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_9"
+    {
+        quatf xformOp:orient = (0.0784591, 0, 0, 0.9969173)
+        double3 xformOp:translate = (-0.02963065021785413, 0.004693033951206929, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_10"
+    {
+        quatf xformOp:orient = (-0.0784591, 0, 0, 0.9969173)
+        double3 xformOp:translate = (-0.029630650217854132, -0.0046930339512069215, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_11"
+    {
+        quatf xformOp:orient = (-0.23344536, 0, 0, 0.9723699)
+        double3 xformOp:translate = (-0.026730195725651038, -0.0136197149921864, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_12"
+    {
+        quatf xformOp:orient = (-0.38268343, 0, 0, 0.9238795)
+        double3 xformOp:translate = (-0.02121320343559643, -0.021213203435596423, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_13"
+    {
+        quatf xformOp:orient = (-0.52249855, 0, 0, 0.85264015)
+        double3 xformOp:translate = (-0.013619714992186407, -0.026730195725651034, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_14"
+    {
+        quatf xformOp:orient = (-0.64944804, 0, 0, 0.76040596)
+        double3 xformOp:translate = (-0.004693033951206931, -0.02963065021785413, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_15"
+    {
+        quatf xformOp:orient = (-0.76040596, 0, 0, 0.64944804)
+        double3 xformOp:translate = (0.00469303395120692, -0.029630650217854132, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_16"
+    {
+        quatf xformOp:orient = (-0.85264015, 0, 0, 0.52249855)
+        double3 xformOp:translate = (0.013619714992186399, -0.02673019572565104, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_17"
+    {
+        quatf xformOp:orient = (-0.9238795, 0, 0, 0.38268343)
+        double3 xformOp:translate = (0.02121320343559642, -0.02121320343559643, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_18"
+    {
+        quatf xformOp:orient = (-0.9723699, 0, 0, 0.23344536)
+        double3 xformOp:translate = (0.026730195725651034, -0.01361971499218641, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Wall_19"
+    {
+        quatf xformOp:orient = (-0.9969173, 0, 0, 0.0784591)
+        double3 xformOp:translate = (0.02963065021785413, -0.004693033951206934, 0.0235)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004822806, 0.0185)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Liquid"
+    {
+        quatf xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:translate = (0, 0, 0.005)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cylinder "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double height = 0.002
+            rel material:binding = </Model/Liquid/Material>
+            double radius = 0.027
+        }
+
+        def Material "Material"
+        {
+            token outputs:surface.connect = </Model/Liquid/Material/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.55, 0.18, 0.025)
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Glaze" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform bool doubleSided = 1
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 1, 65, 64, 1, 2, 66, 65, 2, 3, 67, 66, 3, 4, 68, 67, 4, 5, 69, 68, 5, 6, 70, 69, 6, 7, 71, 70, 7, 8, 72, 71, 8, 9, 73, 72, 9, 10, 74, 73, 10, 11, 75, 74, 11, 12, 76, 75, 12, 13, 77, 76, 13, 14, 78, 77, 14, 15, 79, 78, 15, 16, 80, 79, 16, 17, 81, 80, 17, 18, 82, 81, 18, 19, 83, 82, 19, 20, 84, 83, 20, 21, 85, 84, 21, 22, 86, 85, 22, 23, 87, 86, 23, 24, 88, 87, 24, 25, 89, 88, 25, 26, 90, 89, 26, 27, 91, 90, 27, 28, 92, 91, 28, 29, 93, 92, 29, 30, 94, 93, 30, 31, 95, 94, 31, 32, 96, 95, 32, 33, 97, 96, 33, 34, 98, 97, 34, 35, 99, 98, 35, 36, 100, 99, 36, 37, 101, 100, 37, 38, 102, 101, 38, 39, 103, 102, 39, 40, 104, 103, 40, 41, 105, 104, 41, 42, 106, 105, 42, 43, 107, 106, 43, 44, 108, 107, 44, 45, 109, 108, 45, 46, 110, 109, 46, 47, 111, 110, 47, 48, 112, 111, 48, 49, 113, 112, 49, 50, 114, 113, 50, 51, 115, 114, 51, 52, 116, 115, 52, 53, 117, 116, 53, 54, 118, 117, 54, 55, 119, 118, 55, 56, 120, 119, 56, 57, 121, 120, 57, 58, 122, 121, 58, 59, 123, 122, 59, 60, 124, 123, 60, 61, 125, 124, 61, 62, 126, 125, 62, 63, 127, 126, 63, 0, 64, 127, 64, 65, 129, 128, 65, 66, 130, 129, 66, 67, 131, 130, 67, 68, 132, 131, 68, 69, 133, 132, 69, 70, 134, 133, 70, 71, 135, 134, 71, 72, 136, 135, 72, 73, 137, 136, 73, 74, 138, 137, 74, 75, 139, 138, 75, 76, 140, 139, 76, 77, 141, 140, 77, 78, 142, 141, 78, 79, 143, 142, 79, 80, 144, 143, 80, 81, 145, 144, 81, 82, 146, 145, 82, 83, 147, 146, 83, 84, 148, 147, 84, 85, 149, 148, 85, 86, 150, 149, 86, 87, 151, 150, 87, 88, 152, 151, 88, 89, 153, 152, 89, 90, 154, 153, 90, 91, 155, 154, 91, 92, 156, 155, 92, 93, 157, 156, 93, 94, 158, 157, 94, 95, 159, 158, 95, 96, 160, 159, 96, 97, 161, 160, 97, 98, 162, 161, 98, 99, 163, 162, 99, 100, 164, 163, 100, 101, 165, 164, 101, 102, 166, 165, 102, 103, 167, 166, 103, 104, 168, 167, 104, 105, 169, 168, 105, 106, 170, 169, 106, 107, 171, 170, 107, 108, 172, 171, 108, 109, 173, 172, 109, 110, 174, 173, 110, 111, 175, 174, 111, 112, 176, 175, 112, 113, 177, 176, 113, 114, 178, 177, 114, 115, 179, 178, 115, 116, 180, 179, 116, 117, 181, 180, 117, 118, 182, 181, 118, 119, 183, 182, 119, 120, 184, 183, 120, 121, 185, 184, 121, 122, 186, 185, 122, 123, 187, 186, 123, 124, 188, 187, 124, 125, 189, 188, 125, 126, 190, 189, 126, 127, 191, 190, 127, 64, 128, 191, 128, 129, 193, 192, 129, 130, 194, 193, 130, 131, 195, 194, 131, 132, 196, 195, 132, 133, 197, 196, 133, 134, 198, 197, 134, 135, 199, 198, 135, 136, 200, 199, 136, 137, 201, 200, 137, 138, 202, 201, 138, 139, 203, 202, 139, 140, 204, 203, 140, 141, 205, 204, 141, 142, 206, 205, 142, 143, 207, 206, 143, 144, 208, 207, 144, 145, 209, 208, 145, 146, 210, 209, 146, 147, 211, 210, 147, 148, 212, 211, 148, 149, 213, 212, 149, 150, 214, 213, 150, 151, 215, 214, 151, 152, 216, 215, 152, 153, 217, 216, 153, 154, 218, 217, 154, 155, 219, 218, 155, 156, 220, 219, 156, 157, 221, 220, 157, 158, 222, 221, 158, 159, 223, 222, 159, 160, 224, 223, 160, 161, 225, 224, 161, 162, 226, 225, 162, 163, 227, 226, 163, 164, 228, 227, 164, 165, 229, 228, 165, 166, 230, 229, 166, 167, 231, 230, 167, 168, 232, 231, 168, 169, 233, 232, 169, 170, 234, 233, 170, 171, 235, 234, 171, 172, 236, 235, 172, 173, 237, 236, 173, 174, 238, 237, 174, 175, 239, 238, 175, 176, 240, 239, 176, 177, 241, 240, 177, 178, 242, 241, 178, 179, 243, 242, 179, 180, 244, 243, 180, 181, 245, 244, 181, 182, 246, 245, 182, 183, 247, 246, 183, 184, 248, 247, 184, 185, 249, 248, 185, 186, 250, 249, 186, 187, 251, 250, 187, 188, 252, 251, 188, 189, 253, 252, 189, 190, 254, 253, 190, 191, 255, 254, 191, 128, 192, 255]
+        rel material:binding = </Model/Glaze/Surface>
+        point3f[] points = [(0.022, 0, 0.001), (0.021894064, 0.002156377, 0.001), (0.021577276, 0.004291987, 0.001), (0.021052686, 0.006386263, 0.001), (0.02032535, 0.008419036, 0.001), (0.019402267, 0.010370729, 0.001), (0.018292332, 0.012222545, 0.001), (0.01700623, 0.013956652, 0.001), (0.015556349, 0.015556349, 0.001), (0.013956652, 0.01700623, 0.001), (0.012222545, 0.018292332, 0.001), (0.010370729, 0.019402267, 0.001), (0.008419036, 0.02032535, 0.001), (0.006386263, 0.021052686, 0.001), (0.004291987, 0.021577276, 0.001), (0.002156377, 0.021894064, 0.001), (1.3471115e-18, 0.022, 0.001), (-0.002156377, 0.021894064, 0.001), (-0.004291987, 0.021577276, 0.001), (-0.006386263, 0.021052686, 0.001), (-0.008419036, 0.02032535, 0.001), (-0.010370729, 0.019402267, 0.001), (-0.012222545, 0.018292332, 0.001), (-0.013956652, 0.01700623, 0.001), (-0.015556349, 0.015556349, 0.001), (-0.01700623, 0.013956652, 0.001), (-0.018292332, 0.012222545, 0.001), (-0.019402267, 0.010370729, 0.001), (-0.02032535, 0.008419036, 0.001), (-0.021052686, 0.006386263, 0.001), (-0.021577276, 0.004291987, 0.001), (-0.021894064, 0.002156377, 0.001), (-0.022, 2.694223e-18, 0.001), (-0.021894064, -0.002156377, 0.001), (-0.021577276, -0.004291987, 0.001), (-0.021052686, -0.006386263, 0.001), (-0.02032535, -0.008419036, 0.001), (-0.019402267, -0.010370729, 0.001), (-0.018292332, -0.012222545, 0.001), (-0.01700623, -0.013956652, 0.001), (-0.015556349, -0.015556349, 0.001), (-0.013956652, -0.01700623, 0.001), (-0.012222545, -0.018292332, 0.001), (-0.010370729, -0.019402267, 0.001), (-0.008419036, -0.02032535, 0.001), (-0.006386263, -0.021052686, 0.001), (-0.004291987, -0.021577276, 0.001), (-0.002156377, -0.021894064, 0.001), (-4.0413344e-18, -0.022, 0.001), (0.002156377, -0.021894064, 0.001), (0.004291987, -0.021577276, 0.001), (0.006386263, -0.021052686, 0.001), (0.008419036, -0.02032535, 0.001), (0.010370729, -0.019402267, 0.001), (0.012222545, -0.018292332, 0.001), (0.013956652, -0.01700623, 0.001), (0.015556349, -0.015556349, 0.001), (0.01700623, -0.013956652, 0.001), (0.018292332, -0.012222545, 0.001), (0.019402267, -0.010370729, 0.001), (0.02032535, -0.008419036, 0.001), (0.021052686, -0.006386263, 0.001), (0.021577276, -0.004291987, 0.001), (0.021894064, -0.002156377, 0.001), (0.031, 0, 0.008), (0.030850727, 0.0030385314, 0.008), (0.030404344, 0.0060478, 0.008), (0.02966515, 0.008998825, 0.008), (0.028640265, 0.011863186, 0.008), (0.027339559, 0.014613299, 0.008), (0.025775557, 0.017222676, 0.008), (0.023963325, 0.019666191, 0.008), (0.02192031, 0.02192031, 0.008), (0.019666191, 0.023963325, 0.008), (0.017222676, 0.025775557, 0.008), (0.014613299, 0.027339559, 0.008), (0.011863186, 0.028640265, 0.008), (0.008998825, 0.02966515, 0.008), (0.0060478, 0.030404344, 0.008), (0.0030385314, 0.030850727, 0.008), (1.8982025e-18, 0.031, 0.008), (-0.0030385314, 0.030850727, 0.008), (-0.0060478, 0.030404344, 0.008), (-0.008998825, 0.02966515, 0.008), (-0.011863186, 0.028640265, 0.008), (-0.014613299, 0.027339559, 0.008), (-0.017222676, 0.025775557, 0.008), (-0.019666191, 0.023963325, 0.008), (-0.02192031, 0.02192031, 0.008), (-0.023963325, 0.019666191, 0.008), (-0.025775557, 0.017222676, 0.008), (-0.027339559, 0.014613299, 0.008), (-0.028640265, 0.011863186, 0.008), (-0.02966515, 0.008998825, 0.008), (-0.030404344, 0.0060478, 0.008), (-0.030850727, 0.0030385314, 0.008), (-0.031, 3.796405e-18, 0.008), (-0.030850727, -0.0030385314, 0.008), (-0.030404344, -0.0060478, 0.008), (-0.02966515, -0.008998825, 0.008), (-0.028640265, -0.011863186, 0.008), (-0.027339559, -0.014613299, 0.008), (-0.025775557, -0.017222676, 0.008), (-0.023963325, -0.019666191, 0.008), (-0.02192031, -0.02192031, 0.008), (-0.019666191, -0.023963325, 0.008), (-0.017222676, -0.025775557, 0.008), (-0.014613299, -0.027339559, 0.008), (-0.011863186, -0.028640265, 0.008), (-0.008998825, -0.02966515, 0.008), (-0.0060478, -0.030404344, 0.008), (-0.0030385314, -0.030850727, 0.008), (-5.6946075e-18, -0.031, 0.008), (0.0030385314, -0.030850727, 0.008), (0.0060478, -0.030404344, 0.008), (0.008998825, -0.02966515, 0.008), (0.011863186, -0.028640265, 0.008), (0.014613299, -0.027339559, 0.008), (0.017222676, -0.025775557, 0.008), (0.019666191, -0.023963325, 0.008), (0.02192031, -0.02192031, 0.008), (0.023963325, -0.019666191, 0.008), (0.025775557, -0.017222676, 0.008), (0.027339559, -0.014613299, 0.008), (0.028640265, -0.011863186, 0.008), (0.02966515, -0.008998825, 0.008), (0.030404344, -0.0060478, 0.008), (0.030850727, -0.0030385314, 0.008), (0.0322, 0, 0.042), (0.032044947, 0.0031561519, 0.042), (0.031581286, 0.0062819086, 0.042), (0.030813478, 0.009347167, 0.042), (0.02974892, 0.012322406, 0.042), (0.028397866, 0.015178975, 0.042), (0.026773322, 0.017889362, 0.042), (0.024890937, 0.020427464, 0.042), (0.022768838, 0.022768838, 0.042), (0.020427464, 0.024890937, 0.042), (0.017889362, 0.026773322, 0.042), (0.015178975, 0.028397866, 0.042), (0.012322406, 0.02974892, 0.042), (0.009347167, 0.030813478, 0.042), (0.0062819086, 0.031581286, 0.042), (0.0031561519, 0.032044947, 0.042), (1.9716814e-18, 0.0322, 0.042), (-0.0031561519, 0.032044947, 0.042), (-0.0062819086, 0.031581286, 0.042), (-0.009347167, 0.030813478, 0.042), (-0.012322406, 0.02974892, 0.042), (-0.015178975, 0.028397866, 0.042), (-0.017889362, 0.026773322, 0.042), (-0.020427464, 0.024890937, 0.042), (-0.022768838, 0.022768838, 0.042), (-0.024890937, 0.020427464, 0.042), (-0.026773322, 0.017889362, 0.042), (-0.028397866, 0.015178975, 0.042), (-0.02974892, 0.012322406, 0.042), (-0.030813478, 0.009347167, 0.042), (-0.031581286, 0.0062819086, 0.042), (-0.032044947, 0.0031561519, 0.042), (-0.0322, 3.9433627e-18, 0.042), (-0.032044947, -0.0031561519, 0.042), (-0.031581286, -0.0062819086, 0.042), (-0.030813478, -0.009347167, 0.042), (-0.02974892, -0.012322406, 0.042), (-0.028397866, -0.015178975, 0.042), (-0.026773322, -0.017889362, 0.042), (-0.024890937, -0.020427464, 0.042), (-0.022768838, -0.022768838, 0.042), (-0.020427464, -0.024890937, 0.042), (-0.017889362, -0.026773322, 0.042), (-0.015178975, -0.028397866, 0.042), (-0.012322406, -0.02974892, 0.042), (-0.009347167, -0.030813478, 0.042), (-0.0062819086, -0.031581286, 0.042), (-0.0031561519, -0.032044947, 0.042), (-5.915044e-18, -0.0322, 0.042), (0.0031561519, -0.032044947, 0.042), (0.0062819086, -0.031581286, 0.042), (0.009347167, -0.030813478, 0.042), (0.012322406, -0.02974892, 0.042), (0.015178975, -0.028397866, 0.042), (0.017889362, -0.026773322, 0.042), (0.020427464, -0.024890937, 0.042), (0.022768838, -0.022768838, 0.042), (0.024890937, -0.020427464, 0.042), (0.026773322, -0.017889362, 0.042), (0.028397866, -0.015178975, 0.042), (0.02974892, -0.012322406, 0.042), (0.030813478, -0.009347167, 0.042), (0.031581286, -0.0062819086, 0.042), (0.032044947, -0.0031561519, 0.042), (0.028, 0, 0.042), (0.027865171, 0.00274448, 0.042), (0.027461987, 0.005462529, 0.042), (0.02679433, 0.008127971, 0.042), (0.025868626, 0.010715136, 0.042), (0.024693795, 0.013199109, 0.042), (0.02328115, 0.015555967, 0.042), (0.021644292, 0.017763011, 0.042), (0.01979899, 0.01979899, 0.042), (0.017763011, 0.021644292, 0.042), (0.015555967, 0.02328115, 0.042), (0.013199109, 0.024693795, 0.042), (0.010715136, 0.025868626, 0.042), (0.008127971, 0.02679433, 0.042), (0.005462529, 0.027461987, 0.042), (0.00274448, 0.027865171, 0.042), (1.7145055e-18, 0.028, 0.042), (-0.00274448, 0.027865171, 0.042), (-0.005462529, 0.027461987, 0.042), (-0.008127971, 0.02679433, 0.042), (-0.010715136, 0.025868626, 0.042), (-0.013199109, 0.024693795, 0.042), (-0.015555967, 0.02328115, 0.042), (-0.017763011, 0.021644292, 0.042), (-0.01979899, 0.01979899, 0.042), (-0.021644292, 0.017763011, 0.042), (-0.02328115, 0.015555967, 0.042), (-0.024693795, 0.013199109, 0.042), (-0.025868626, 0.010715136, 0.042), (-0.02679433, 0.008127971, 0.042), (-0.027461987, 0.005462529, 0.042), (-0.027865171, 0.00274448, 0.042), (-0.028, 3.429011e-18, 0.042), (-0.027865171, -0.00274448, 0.042), (-0.027461987, -0.005462529, 0.042), (-0.02679433, -0.008127971, 0.042), (-0.025868626, -0.010715136, 0.042), (-0.024693795, -0.013199109, 0.042), (-0.02328115, -0.015555967, 0.042), (-0.021644292, -0.017763011, 0.042), (-0.01979899, -0.01979899, 0.042), (-0.017763011, -0.021644292, 0.042), (-0.015555967, -0.02328115, 0.042), (-0.013199109, -0.024693795, 0.042), (-0.010715136, -0.025868626, 0.042), (-0.008127971, -0.02679433, 0.042), (-0.005462529, -0.027461987, 0.042), (-0.00274448, -0.027865171, 0.042), (-5.1435166e-18, -0.028, 0.042), (0.00274448, -0.027865171, 0.042), (0.005462529, -0.027461987, 0.042), (0.008127971, -0.02679433, 0.042), (0.010715136, -0.025868626, 0.042), (0.013199109, -0.024693795, 0.042), (0.015555967, -0.02328115, 0.042), (0.017763011, -0.021644292, 0.042), (0.01979899, -0.01979899, 0.042), (0.021644292, -0.017763011, 0.042), (0.02328115, -0.015555967, 0.042), (0.024693795, -0.013199109, 0.042), (0.025868626, -0.010715136, 0.042), (0.02679433, -0.008127971, 0.042), (0.027461987, -0.005462529, 0.042), (0.027865171, -0.00274448, 0.042)]
+        color3f[] primvars:displayColor = [(0.9, 0.86, 0.74)]
+        float[] primvars:displayOpacity = [1]
+        uniform token subdivisionScheme = "none"
+
+        def Material "Surface"
+        {
+            token outputs:surface.connect = </Model/Glaze/Surface/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.9, 0.86, 0.74)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.34
+                token outputs:surface
+            }
+        }
+    }
+}
+

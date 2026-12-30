@@ -1,0 +1,10 @@
+asset_id: template/cuboid
+parameters:
+  half_size:
+  - 0.07
+  - 0.16
+  - 0.012
+  mass_kg: 2.0
+  support_height_m: 0.012
+  contact_target: true
+  usd_path: ../../../../../assets/dual_arm_v1/tasks/B-WORD-ASSEMBLY-01/supply_pad/pad.usda

@@ -1,0 +1,1042 @@
+{
+  "schema": "ruabench.tray_ball.state_catalog.v1",
+  "task_id": "B-TRAY-BALL-01",
+  "split_policy": "disjoint physical layout IDs; test states excluded from training and model selection",
+  "layouts": {
+    "train_nominal": {
+      "layout_id": "train_nominal",
+      "split": "train",
+      "balls": [
+        {
+          "entity_id": "ball",
+          "label": "amber",
+          "colour_rgb": [
+            0.88,
+            0.36,
+            0.07
+          ],
+          "initial_xy_m": [
+            -0.1,
+            -0.065
+          ],
+          "start_direction_xy": [
+            0.5,
+            0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.1,
+            0.065
+          ]
+        },
+        {
+          "entity_id": "ball2",
+          "label": "blue",
+          "colour_rgb": [
+            0.035,
+            0.3,
+            0.58
+          ],
+          "initial_xy_m": [
+            -0.1,
+            0.065
+          ],
+          "start_direction_xy": [
+            0.5,
+            -0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.1,
+            -0.065
+          ]
+        }
+      ],
+      "asset_directory": "assets/dual_arm_v1/local-assets/tray_ball/layouts/train_nominal",
+      "asset_sha256": {
+        "tray.usda": "f51fe342333c4ff2901d7cd75a628197bffe34544fec163a7f377176fd28ffbe",
+        "ball2.usda": "aaf954d5cf344da2faa9562e786e53e5884865e58a318385bc2978c78b6d18cc",
+        "ball.usda": "1bd60403eca04b554e7c8ec99b47d3056acbda9683ba66ccb89f9c1a815c7ead"
+      },
+      "insert_colliders": 632
+    },
+    "train_short": {
+      "layout_id": "train_short",
+      "split": "train",
+      "balls": [
+        {
+          "entity_id": "ball",
+          "label": "amber",
+          "colour_rgb": [
+            0.88,
+            0.36,
+            0.07
+          ],
+          "initial_xy_m": [
+            -0.09,
+            -0.062
+          ],
+          "start_direction_xy": [
+            0.5,
+            0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.09,
+            0.062
+          ]
+        },
+        {
+          "entity_id": "ball2",
+          "label": "blue",
+          "colour_rgb": [
+            0.035,
+            0.3,
+            0.58
+          ],
+          "initial_xy_m": [
+            -0.09,
+            0.062
+          ],
+          "start_direction_xy": [
+            0.5,
+            -0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.09,
+            -0.062
+          ]
+        }
+      ],
+      "asset_directory": "assets/dual_arm_v1/local-assets/tray_ball/layouts/train_short",
+      "asset_sha256": {
+        "tray.usda": "5bb9f5c0a9e4aec1d66945d7729f2a29cefbb16c0fb78e7413a83bc5f6ef126d",
+        "ball2.usda": "aaf954d5cf344da2faa9562e786e53e5884865e58a318385bc2978c78b6d18cc",
+        "ball.usda": "1bd60403eca04b554e7c8ec99b47d3056acbda9683ba66ccb89f9c1a815c7ead"
+      },
+      "insert_colliders": 632
+    },
+    "train_long": {
+      "layout_id": "train_long",
+      "split": "train",
+      "balls": [
+        {
+          "entity_id": "ball",
+          "label": "amber",
+          "colour_rgb": [
+            0.88,
+            0.36,
+            0.07
+          ],
+          "initial_xy_m": [
+            -0.11,
+            -0.068
+          ],
+          "start_direction_xy": [
+            0.5,
+            0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.11,
+            0.068
+          ]
+        },
+        {
+          "entity_id": "ball2",
+          "label": "blue",
+          "colour_rgb": [
+            0.035,
+            0.3,
+            0.58
+          ],
+          "initial_xy_m": [
+            -0.11,
+            0.068
+          ],
+          "start_direction_xy": [
+            0.5,
+            -0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.11,
+            -0.068
+          ]
+        }
+      ],
+      "asset_directory": "assets/dual_arm_v1/local-assets/tray_ball/layouts/train_long",
+      "asset_sha256": {
+        "tray.usda": "ed0308beba3c060c8cf96db3768de4442d9303f8266c5c3d4f5708e117bcbd0e",
+        "ball2.usda": "aaf954d5cf344da2faa9562e786e53e5884865e58a318385bc2978c78b6d18cc",
+        "ball.usda": "1bd60403eca04b554e7c8ec99b47d3056acbda9683ba66ccb89f9c1a815c7ead"
+      },
+      "insert_colliders": 632
+    },
+    "train_offset": {
+      "layout_id": "train_offset",
+      "split": "train",
+      "balls": [
+        {
+          "entity_id": "ball",
+          "label": "amber",
+          "colour_rgb": [
+            0.88,
+            0.36,
+            0.07
+          ],
+          "initial_xy_m": [
+            -0.1,
+            -0.06
+          ],
+          "start_direction_xy": [
+            0.5,
+            0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.105,
+            0.068
+          ]
+        },
+        {
+          "entity_id": "ball2",
+          "label": "blue",
+          "colour_rgb": [
+            0.035,
+            0.3,
+            0.58
+          ],
+          "initial_xy_m": [
+            -0.1,
+            0.068
+          ],
+          "start_direction_xy": [
+            0.5,
+            -0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.105,
+            -0.06
+          ]
+        }
+      ],
+      "asset_directory": "assets/dual_arm_v1/local-assets/tray_ball/layouts/train_offset",
+      "asset_sha256": {
+        "tray.usda": "11568df6db38cafde06fbceda89f3e488b3cd57b4d62f2e0f17376b00ce694ca",
+        "ball2.usda": "aaf954d5cf344da2faa9562e786e53e5884865e58a318385bc2978c78b6d18cc",
+        "ball.usda": "1bd60403eca04b554e7c8ec99b47d3056acbda9683ba66ccb89f9c1a815c7ead"
+      },
+      "insert_colliders": 632
+    },
+    "val_middle": {
+      "layout_id": "val_middle",
+      "split": "validation",
+      "balls": [
+        {
+          "entity_id": "ball",
+          "label": "amber",
+          "colour_rgb": [
+            0.88,
+            0.36,
+            0.07
+          ],
+          "initial_xy_m": [
+            -0.095,
+            -0.067
+          ],
+          "start_direction_xy": [
+            0.5,
+            0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.105,
+            0.061
+          ]
+        },
+        {
+          "entity_id": "ball2",
+          "label": "blue",
+          "colour_rgb": [
+            0.035,
+            0.3,
+            0.58
+          ],
+          "initial_xy_m": [
+            -0.095,
+            0.061
+          ],
+          "start_direction_xy": [
+            0.5,
+            -0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.105,
+            -0.067
+          ]
+        }
+      ],
+      "asset_directory": "assets/dual_arm_v1/local-assets/tray_ball/layouts/val_middle",
+      "asset_sha256": {
+        "tray.usda": "6f97dcb9efe374b77bd25f56695f7440e356627fa89572014797a9557e61d7ee",
+        "ball2.usda": "aaf954d5cf344da2faa9562e786e53e5884865e58a318385bc2978c78b6d18cc",
+        "ball.usda": "1bd60403eca04b554e7c8ec99b47d3056acbda9683ba66ccb89f9c1a815c7ead"
+      },
+      "insert_colliders": 632
+    },
+    "test_far": {
+      "layout_id": "test_far",
+      "split": "test",
+      "balls": [
+        {
+          "entity_id": "ball",
+          "label": "amber",
+          "colour_rgb": [
+            0.88,
+            0.36,
+            0.07
+          ],
+          "initial_xy_m": [
+            -0.108,
+            -0.07
+          ],
+          "start_direction_xy": [
+            0.5,
+            0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.118,
+            0.07
+          ]
+        },
+        {
+          "entity_id": "ball2",
+          "label": "blue",
+          "colour_rgb": [
+            0.035,
+            0.3,
+            0.58
+          ],
+          "initial_xy_m": [
+            -0.108,
+            0.07
+          ],
+          "start_direction_xy": [
+            0.5,
+            -0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.118,
+            -0.07
+          ]
+        }
+      ],
+      "asset_directory": "assets/dual_arm_v1/local-assets/tray_ball/layouts/test_far",
+      "asset_sha256": {
+        "tray.usda": "307cd54960d7feded13c4493d3c74159ba7a6daefc16fef6a88750720fecf9e8",
+        "ball2.usda": "aaf954d5cf344da2faa9562e786e53e5884865e58a318385bc2978c78b6d18cc",
+        "ball.usda": "1bd60403eca04b554e7c8ec99b47d3056acbda9683ba66ccb89f9c1a815c7ead"
+      },
+      "insert_colliders": 632
+    },
+    "test_asymmetric": {
+      "layout_id": "test_asymmetric",
+      "split": "test",
+      "balls": [
+        {
+          "entity_id": "ball",
+          "label": "amber",
+          "colour_rgb": [
+            0.88,
+            0.36,
+            0.07
+          ],
+          "initial_xy_m": [
+            -0.115,
+            -0.064
+          ],
+          "start_direction_xy": [
+            0.5,
+            0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.092,
+            0.055999999999999994
+          ]
+        },
+        {
+          "entity_id": "ball2",
+          "label": "blue",
+          "colour_rgb": [
+            0.035,
+            0.3,
+            0.58
+          ],
+          "initial_xy_m": [
+            -0.115,
+            0.055999999999999994
+          ],
+          "start_direction_xy": [
+            0.5,
+            -0.8660254037844386
+          ],
+          "target_xy_m": [
+            0.092,
+            -0.064
+          ]
+        }
+      ],
+      "asset_directory": "assets/dual_arm_v1/local-assets/tray_ball/layouts/test_asymmetric",
+      "asset_sha256": {
+        "tray.usda": "24b338acbe159e90bb5c1ce9b727539f7ce3c9a00bf3dbb73e41f9af3414f871",
+        "ball2.usda": "aaf954d5cf344da2faa9562e786e53e5884865e58a318385bc2978c78b6d18cc",
+        "ball.usda": "1bd60403eca04b554e7c8ec99b47d3056acbda9683ba66ccb89f9c1a815c7ead"
+      },
+      "insert_colliders": 632
+    }
+  },
+  "states": [
+    {
+      "state_id": "train_nominal-000",
+      "layout_id": "train_nominal",
+      "split": "train",
+      "seed": 10000,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.00031166326714003644,
+          0.0010485121696682757
+        ],
+        "ball2": [
+          0.0018603943895235046,
+          0.0007605519032361269
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "26621f5797cda984222a1f7c5d59054c6523f07d4c59f57f6e80a4709c8282e4"
+    },
+    {
+      "state_id": "train_nominal-001",
+      "layout_id": "train_nominal",
+      "split": "train",
+      "seed": 10001,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.000574839739127147,
+          0.001299038495676477
+        ],
+        "ball2": [
+          -0.0015222980254597967,
+          0.0003241099540289517
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "7fe922733800ebb02d4b918a4903b26eb82e09cc0325e4faa6b9ee8a4905ab3a"
+    },
+    {
+      "state_id": "train_nominal-002",
+      "layout_id": "train_nominal",
+      "split": "train",
+      "seed": 10002,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.00044031035223410166,
+          -0.001572193545219903
+        ],
+        "ball2": [
+          -0.0018608042090440939,
+          0.0017113908622743653
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "0482eaeac4ba2ef3dc56995b9c46ed68374818adc4453c37fca98fd5593b54e8"
+    },
+    {
+      "state_id": "train_nominal-003",
+      "layout_id": "train_nominal",
+      "split": "train",
+      "seed": 10003,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.0014933356405124449,
+          -0.001980326043924681
+        ],
+        "ball2": [
+          -0.0013312059217405663,
+          -0.0004098892419361984
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "858499507849d2f7c4d152d7616b46fd055a3582bed48ec1ab357a294ab35629"
+    },
+    {
+      "state_id": "train_short-000",
+      "layout_id": "train_short",
+      "split": "train",
+      "seed": 10100,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.001558304746885334,
+          0.00191205117911633
+        ],
+        "ball2": [
+          -0.0013971647210317068,
+          0.001841326983339265
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "ce581534cb605863c448ee3ef71bf582774d5e4e775e836e71a46b06bb0fde81"
+    },
+    {
+      "state_id": "train_short-001",
+      "layout_id": "train_short",
+      "split": "train",
+      "seed": 10101,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.0009931417082404744,
+          -0.001051405224120058
+        ],
+        "ball2": [
+          0.0018636104039392045,
+          -0.0007798884612292807
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "bbaf443c41ba4bbed03153892f6156345f2b906a6323aef3ddb1019995bbf24b"
+    },
+    {
+      "state_id": "train_short-002",
+      "layout_id": "train_short",
+      "split": "train",
+      "seed": 10102,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.0007266535685351051,
+          0.0018383123347303866
+        ],
+        "ball2": [
+          0.00043248839618570357,
+          0.0013986311464651503
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "bbfa4281aa6f6181652623ecd6e046ca7859c12401231a64add02c81563b055f"
+    },
+    {
+      "state_id": "train_short-003",
+      "layout_id": "train_short",
+      "split": "train",
+      "seed": 10103,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0007356664969998352,
+          0.00020729434425127528
+        ],
+        "ball2": [
+          -0.001677868208653642,
+          -0.0013383347339760406
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "a2544ad256b833a4ee470866be9e8c5321fedec56e38362ead582f428eeb50ba"
+    },
+    {
+      "state_id": "train_long-000",
+      "layout_id": "train_long",
+      "split": "train",
+      "seed": 10200,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.0010092363159576916,
+          -0.0014186946373008704
+        ],
+        "ball2": [
+          0.0012884219730343069,
+          0.0017915265317548358
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "11663b822934540f22706a20ea6bec4799dcf243e935e3c0153b0365999d27d6"
+    },
+    {
+      "state_id": "train_long-001",
+      "layout_id": "train_long",
+      "split": "train",
+      "seed": 10201,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0003103313446053901,
+          -0.0017292900624642585
+        ],
+        "ball2": [
+          -0.0008941893567824414,
+          -0.0019462371006871832
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "358cd0cd86ef4de5d9939cc019b0b29d68a6c9934fef8fa2640e73e1ad479f22"
+    },
+    {
+      "state_id": "train_long-002",
+      "layout_id": "train_long",
+      "split": "train",
+      "seed": 10202,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0001459914922731498,
+          -0.0005115099870957164
+        ],
+        "ball2": [
+          -0.001140645418840694,
+          -0.0010226655949125032
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "006b90e0964bdf512e50cc604f60d20444c0bd79caae1d4f36a6ea29cce1117c"
+    },
+    {
+      "state_id": "train_long-003",
+      "layout_id": "train_long",
+      "split": "train",
+      "seed": 10203,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0018874755219944622,
+          -0.0017301817716446517
+        ],
+        "ball2": [
+          -0.0003095531189903115,
+          -0.0009614356208629796
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "c81be45235791f11493f692e4de3241d5c0a60aab1692a3fb9df5b8ff8e7604e"
+    },
+    {
+      "state_id": "train_offset-000",
+      "layout_id": "train_offset",
+      "split": "train",
+      "seed": 10300,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.0005337027245961227,
+          -8.928015535935555e-05
+        ],
+        "ball2": [
+          -0.0005407145181153732,
+          -0.0019594113616543305
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "d5102ff8c78c3c301b81414cf8cb8bc6e9c1c58de9fc4ab850bd5de941bb7dd5"
+    },
+    {
+      "state_id": "train_offset-001",
+      "layout_id": "train_offset",
+      "split": "train",
+      "seed": 10301,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0013420012283026968,
+          -0.0003367734840416664
+        ],
+        "ball2": [
+          0.001876749392123196,
+          -0.00028434327271831
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "be0a4c1b8a5bdb087890398380a63a27e1863dc45636530795b929cc22458dba"
+    },
+    {
+      "state_id": "train_offset-002",
+      "layout_id": "train_offset",
+      "split": "train",
+      "seed": 10302,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0019213524040890522,
+          0.00037092277443925457
+        ],
+        "ball2": [
+          0.0014349151109359455,
+          -0.00038102072453143174
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "4523ff13b6b305f1a735e65355b007720b8b3d291e5f43b9565927009c5dc3e9"
+    },
+    {
+      "state_id": "train_offset-003",
+      "layout_id": "train_offset",
+      "split": "train",
+      "seed": 10303,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0007801060770871971,
+          -0.0012329620253013242
+        ],
+        "ball2": [
+          -0.000195181778110844,
+          0.0018849313002343086
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "0fdf15a58131239f889b061bfd4074501b8f882093c151be2fbaf1c209c25de8"
+    },
+    {
+      "state_id": "val_middle-000",
+      "layout_id": "val_middle",
+      "split": "validation",
+      "seed": 10400,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.0009141579537819181,
+          0.0013435925403937126
+        ],
+        "ball2": [
+          -0.0017399501963004035,
+          -0.0007261828644919866
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "58d444371665dbc6f50ccb5884d279b5b5bc5931cbc0d912c90b983790b89f7d"
+    },
+    {
+      "state_id": "val_middle-001",
+      "layout_id": "val_middle",
+      "split": "validation",
+      "seed": 10401,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.000365226888112011,
+          0.00019997996199230426
+        ],
+        "ball2": [
+          -0.00037017333234365206,
+          -0.0011437186668482443
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "7109b71351cced9135e269ca7b4d9d8fa907b48e3296be3ab388fcd79f2983a4"
+    },
+    {
+      "state_id": "test_far-000",
+      "layout_id": "test_far",
+      "split": "test",
+      "seed": 10500,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.00036301364254016054,
+          -0.001960710050188665
+        ],
+        "ball2": [
+          0.0019916623884775556,
+          -0.0006485620436105348
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "c6edd6302cb7fcfcf9b7ccbdbcf2ba4c46e9fc8825d04288cc5b293af5dc0666"
+    },
+    {
+      "state_id": "test_far-001",
+      "layout_id": "test_far",
+      "split": "test",
+      "seed": 10501,
+      "ball_offsets_xy_m": {
+        "ball": [
+          3.173723024023269e-05,
+          0.0002363605283718746
+        ],
+        "ball2": [
+          -0.0014424749348867175,
+          0.0014675115019228803
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "917955cd0641f3bdcde94def1f869eefda5336f3dcd04042a34bb9a0b9dacff3"
+    },
+    {
+      "state_id": "test_far-002",
+      "layout_id": "test_far",
+      "split": "test",
+      "seed": 10502,
+      "ball_offsets_xy_m": {
+        "ball": [
+          0.0017488665727967132,
+          0.0006510640472797242
+        ],
+        "ball2": [
+          -0.001913564438429908,
+          -0.0008511477624909944
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "27ea37e3ce75d86e719a46c402f3cc2c0fea8e77080ace9b098c4c3ec86ea321"
+    },
+    {
+      "state_id": "test_asymmetric-000",
+      "layout_id": "test_asymmetric",
+      "split": "test",
+      "seed": 10600,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0006694887355101825,
+          0.0010671706615922759
+        ],
+        "ball2": [
+          0.0007172754762271496,
+          -0.0016515408145893126
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "0e697b35a326ea14d226260a06a624065a00bbddc50969b64659f75af5254463"
+    },
+    {
+      "state_id": "test_asymmetric-001",
+      "layout_id": "test_asymmetric",
+      "split": "test",
+      "seed": 10601,
+      "ball_offsets_xy_m": {
+        "ball": [
+          6.794442928548727e-05,
+          0.0013604919255866296
+        ],
+        "ball2": [
+          0.0013262504924056637,
+          -0.0013552306027402885
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "6b4852bb2c0cf1684a856eaf28d50c7af285423a6853c5bc61518e8169f8c08a"
+    },
+    {
+      "state_id": "test_asymmetric-002",
+      "layout_id": "test_asymmetric",
+      "split": "test",
+      "seed": 10602,
+      "ball_offsets_xy_m": {
+        "ball": [
+          -0.0006452201668485772,
+          -0.0005556764234434324
+        ],
+        "ball2": [
+          0.0016553505226476624,
+          0.001130881426885287
+        ]
+      },
+      "initial_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ],
+      "state_sha256": "ab900bb55b139337d5c4b99e75992c4221cfb0459fe99434e4b9ad0e7c7f43e9"
+    }
+  ]
+}

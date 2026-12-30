@@ -1,0 +1,16 @@
+description: >
+  The workspace contains a sweeping ball launcher, decoy items, and a central yellow collection
+  basket on the worktable. The robot's objective is to intercept rolling balls with both arms
+  and place at least three recovered balls securely into the yellow collection basket before the
+  round ends.
+instructions:
+  - Use both arms to catch the rolling balls and place them into the yellow recovery basket.
+  - Coordinate the left and right grippers to intercept each moving ball and drop it into the basket.
+  - Stop and grasp the rolling balls with the dual arms before placing every ball inside the collection basket.
+  - Catch each ball rolling across the workspace using both arms and deposit them into the yellow basket.
+  - Recover every rolling ball from the table with the two arms and release them cleanly into the basket.
+  - Track the moving balls with both grippers, grasp them cleanly, and transfer them into the recovery basket.
+  - Intercept the rolling balls before they escape and place all of them into the yellow basket.
+  - Use the dual arms to capture each ball on the table and settle them inside the collection basket.
+  - Coordinate both arms to grab the rolling balls and deliver every recovered ball into the basket.
+  - Gather all rolling balls using both grippers and put them safely inside the yellow recovery basket.

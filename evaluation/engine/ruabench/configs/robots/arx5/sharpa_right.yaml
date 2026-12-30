@@ -1,0 +1,128 @@
+# ARX5 (X5A) 6-DoF base arm + official IsaacLab-calibrated Sharpa Wave01 RIGHT dexterous hand (22 DoF).
+# Hand asset source: https://github.com/sharpa-robotics/sharpa-urdf-usd-xml (wave_01/right_sharpa_wave_with_flange)
+# Reference paradigm: Embodied Playground (Chen et al., arXiv:2610.27039)
+name: arx5_sharpa_right
+base_arm: arx5
+mount_variant: compact
+end_effector_type: dexterous_hand
+hand_side: right
+usd_path: ../../../../assets/models/robots/arx5_sharpa/v1/arx5_sharpa_right_compact.usd
+planner_file: ../../../../assets/models/robots/arx5_sharpa/v1/curobo_right_compact.yml
+arm_joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+tool_frame: link6
+palm_frame: right_hand_C_MC
+finger_joint_names:
+  - right_thumb_CMC_FE
+  - right_thumb_CMC_AA
+  - right_thumb_MCP_FE
+  - right_thumb_MCP_AA
+  - right_thumb_IP
+  - right_index_MCP_FE
+  - right_index_MCP_AA
+  - right_index_PIP
+  - right_index_DIP
+  - right_middle_MCP_FE
+  - right_middle_MCP_AA
+  - right_middle_PIP
+  - right_middle_DIP
+  - right_ring_MCP_FE
+  - right_ring_MCP_AA
+  - right_ring_PIP
+  - right_ring_DIP
+  - right_pinky_CMC
+  - right_pinky_MCP_FE
+  - right_pinky_MCP_AA
+  - right_pinky_PIP
+  - right_pinky_DIP
+fingertip_links:
+  - right_thumb_elastomer
+  - right_index_elastomer
+  - right_middle_elastomer
+  - right_ring_elastomer
+  - right_pinky_elastomer
+thumb_contact_links:
+  - right_thumb_elastomer
+  - right_thumb_DP
+  - right_thumb_PP
+opposing_contact_links:
+  - right_index_elastomer
+  - right_index_MP
+  - right_middle_elastomer
+  - right_middle_MP
+  - right_ring_elastomer
+  - right_ring_MP
+  - right_pinky_elastomer
+  - right_pinky_MP
+palm_contact_links:
+  - right_hand_C_MC
+finger_links:
+  - right_thumb_elastomer
+  - right_thumb_DP
+  - right_thumb_PP
+  - right_index_elastomer
+  - right_index_MP
+  - right_middle_elastomer
+  - right_middle_MP
+  - right_ring_elastomer
+  - right_ring_MP
+  - right_pinky_elastomer
+  - right_pinky_MP
+  - right_hand_C_MC
+gripper_max_width_m: 0.12
+default_joint_positions:
+  joint1: 0.0
+  joint2: 1.0803
+  joint3: 0.5924
+  joint4: 0.4878
+  joint5: 0.0
+  joint6: 0.0
+  right_thumb_CMC_FE: 0.0
+  right_thumb_CMC_AA: 0.0
+  right_thumb_MCP_FE: 0.0
+  right_thumb_MCP_AA: 0.0
+  right_thumb_IP: 0.0
+  right_index_MCP_FE: 0.0
+  right_index_MCP_AA: 0.0
+  right_index_PIP: 0.0
+  right_index_DIP: 0.0
+  right_middle_MCP_FE: 0.0
+  right_middle_MCP_AA: 0.0
+  right_middle_PIP: 0.0
+  right_middle_DIP: 0.0
+  right_ring_MCP_FE: 0.0
+  right_ring_MCP_AA: 0.0
+  right_ring_PIP: 0.0
+  right_ring_DIP: 0.0
+  right_pinky_CMC: 0.0
+  right_pinky_MCP_FE: 0.0
+  right_pinky_MCP_AA: 0.0
+  right_pinky_PIP: 0.0
+  right_pinky_DIP: 0.0
+arm_stiffness: 10000.0
+arm_damping: 1000.0
+arm_effort_limit: 100.0
+# Preserve IsaacLab-calibrated Wave01 per-joint drive parameters embedded in the official USD.
+hand_use_usd_drives: true
+gripper_effort_limit: 10.0
+solver_position_iteration_count: 32
+solver_velocity_iteration_count: 4
+collision_exclusions:
+  - [base_link, link2]
+  - [link3, link5]
+  - [link4, link6]
+  - [link5, right_hand_flange]
+  - [link5, right_hand_wrist]
+  - [link6, right_hand_flange]
+  - [link6, right_hand_wrist]
+  - [link6, right_hand_C_MC]
+  - [right_hand_wrist, right_hand_C_MC]
+  - [right_thumb_PP, right_thumb_elastomer]
+  - [right_index_MP, right_index_elastomer]
+  - [right_middle_MP, right_middle_elastomer]
+  - [right_ring_MP, right_ring_elastomer]
+  - [right_pinky_MP, right_pinky_elastomer]
+wrist_camera:
+  # Dorsal wrist camera on link6 looking forward (+X_link6) pitched 24 deg down over the knuckles.
+  position_m: [0.042, 0.0, 0.095]
+  orientation_wxyz: [0.59303, 0.385118, -0.385118, -0.59303]
+  vertical_fov_degrees: 90.0

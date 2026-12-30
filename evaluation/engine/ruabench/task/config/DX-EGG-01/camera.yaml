@@ -1,0 +1,7 @@
+# Third-person view shared with the B-COFFEE-01 recordings.
+enabled: true
+view: agent
+position_m: [1.22, -0.70, 1.58]
+target_m: [0.02, -0.02, 0.98]
+vertical_fov_degrees: 45
+up_vector: [0, 0, 1]

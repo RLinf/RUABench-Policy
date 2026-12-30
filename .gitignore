@@ -1,0 +1,14 @@
+__pycache__/
+.venv*/
+outputs/
+*.safetensors
+*.pt
+*.pth
+*.model
+*.log
+*.key
+*.pem
+.env
+/DexJoCo-X/
+/RLinf/
+/Isaac-GR00T/

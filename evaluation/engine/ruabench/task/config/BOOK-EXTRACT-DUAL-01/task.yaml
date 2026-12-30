@@ -1,0 +1,743 @@
+task_id: BOOK-EXTRACT-DUAL-01
+defaults:
+  scene: ../../../../assets/scenes/warehouse/configs/warehouse_process.yaml
+  robot: robots/panda/dual.yaml
+  realtime_rendering: rendering/realtime_bimanual.yaml
+parameters:
+  target_id: book2
+  max_tilt_rad: 0.7853981633974483
+  slide_physics_material: {static_friction: 0.4, dynamic_friction: 0.3, restitution: 0}
+  target_physics_material: {static_friction: 0.15, dynamic_friction: 0.12, restitution: 0}
+  slide_rigid_properties: {linear_damping: 0.05, angular_damping: 0.05}
+  upright_tilt_rad: 0.17453292519943295
+  required_dwell_s: 0.5
+  initial_tilt_rad: 0.4
+  book_ids: [book0, book1, book2, book3, book4, book5]
+  target_protrusion_m: 0.105
+  distractor_ids: [distractor0, distractor1, distractor2, distractor3, distractor4, distractor5]
+  distractor_count_range: [4, 6]
+  distractor_region_xy_m:
+  - [-0.28, -0.68]
+  - [0.26, -0.54]
+  - [0.26, 0.54]
+  - [-0.28, 0.68]
+  distractor_clearance_m: 0.035
+  operation_clearance_m: 0.1
+asset_pool:
+  book0:
+    book_polyhaven_cover_02_v2:
+      status: configuration_validated
+      entities:
+        book0:
+          asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_02/v2/parameters.yaml
+          parameters:
+            support_contacts: []
+          asset_choices:
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_02/v2/parameters.yaml
+            parameters: {appearance_id: '02'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_07_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '07'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_15_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '15'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_24_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '24'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_37_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '37'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_13_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '13'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_23_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '23'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_34_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '34'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_35_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '35'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_36_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '36'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_41_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '41'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_47_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '47'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_51_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '51'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_54_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '54'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_65_shape02/v1/parameters.yaml
+            parameters: {appearance_id: '65'}
+  book1:
+    book_polyhaven_cover_15_v2:
+      status: configuration_validated
+      entities:
+        book1:
+          asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_15/v2/parameters.yaml
+          parameters:
+            support_contacts: []
+          asset_choices:
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_02_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '02'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_07_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '07'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_15/v2/parameters.yaml
+            parameters: {appearance_id: '15'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_24_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '24'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_37_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '37'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_13_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '13'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_23_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '23'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_34_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '34'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_35_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '35'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_36_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '36'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_41_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '41'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_47_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '47'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_51_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '51'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_54_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '54'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_65_shape15/v1/parameters.yaml
+            parameters: {appearance_id: '65'}
+  book2:
+    book_polyhaven_cover_79_v2:
+      status: configuration_validated
+      entities:
+        book2:
+          asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_79/v2/parameters.yaml
+          parameters:
+            collider_contacts: true
+            support_contacts: [table_support, table_slab_support]
+            grasp_local_offset_m: [-0.035, 0, 0.087]
+  book3:
+    book_polyhaven_cover_24_v2:
+      status: configuration_validated
+      entities:
+        book3:
+          asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_24/v2/parameters.yaml
+          parameters:
+            support_contacts: []
+          asset_choices:
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_02_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '02'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_07_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '07'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_15_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '15'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_24/v2/parameters.yaml
+            parameters: {appearance_id: '24'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_37_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '37'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_13_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '13'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_23_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '23'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_34_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '34'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_35_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '35'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_36_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '36'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_41_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '41'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_47_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '47'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_51_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '51'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_54_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '54'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_65_shape24/v1/parameters.yaml
+            parameters: {appearance_id: '65'}
+  book4:
+    book_polyhaven_cover_37_v2:
+      status: configuration_validated
+      entities:
+        book4:
+          asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_37/v2/parameters.yaml
+          parameters:
+            support_contacts: []
+          asset_choices:
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_02_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '02'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_07_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '07'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_15_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '15'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_24_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '24'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_37/v2/parameters.yaml
+            parameters: {appearance_id: '37'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_13_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '13'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_23_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '23'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_34_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '34'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_35_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '35'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_36_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '36'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_41_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '41'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_47_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '47'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_51_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '51'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_54_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '54'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_65_shape37/v1/parameters.yaml
+            parameters: {appearance_id: '65'}
+  book5:
+    book_polyhaven_cover_07_v2:
+      status: configuration_validated
+      entities:
+        book5:
+          asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_07/v2/parameters.yaml
+          parameters:
+            support_contacts: []
+          asset_choices:
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_02_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '02'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_07/v2/parameters.yaml
+            parameters: {appearance_id: '07'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_15_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '15'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_24_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '24'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_37_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '37'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_13_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '13'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_23_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '23'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_34_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '34'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_35_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '35'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_36_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '36'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_41_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '41'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_47_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '47'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_51_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '51'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_54_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '54'}
+          - asset: ../../../../assets/models/objects/book/variants/polyhaven_cover_65_shape07/v1/parameters.yaml
+            parameters: {appearance_id: '65'}
+  bookend0:
+    bookend_metal_low_fixed_v2:
+      status: configuration_validated
+      entities:
+        bookend0: {asset: ../../../../assets/models/objects/bookend/variants/metal_low_fixed/v2/parameters.yaml}
+  bookend1:
+    bookend_metal_l_movable_v2:
+      status: configuration_validated
+      entities:
+        bookend1:
+          asset: ../../../../assets/models/objects/bookend/variants/metal_l_movable/v2/parameters.yaml
+          parameters:
+            collider_contacts: true
+            robot_contact: true
+            support_contacts: [table_support, table_slab_support]
+            grasp_local_offset_m: [0, 0, 0.215]
+            grasp_offset_m: 0.215
+entities:
+- entity_id: book0
+  role: movable
+  position: [0.06, -0.0525, 0.875]
+  parameters: {collider_contacts: true}
+- entity_id: book1
+  role: movable
+  position: [0.06, -0.0375, 0.875]
+- entity_id: book2
+  role: movable
+  position: [-0.045, 0, 0.875]
+- entity_id: book3
+  role: movable
+  position: [0.06, 0.06641433312817041, 0.8720002121175313]
+- entity_id: book4
+  role: movable
+  position: [0.06, 0.082899899553919, 0.8720002121175313]
+- entity_id: book5
+  role: movable
+  position: [0.06, 0.09938546597966758, 0.8720002121175313]
+- entity_id: bookend0
+  role: static
+  position: [0.06, -0.063, 0.8]
+- entity_id: bookend1
+  role: movable
+  position: [-0.15, 0.3, 0.8]
+- entity_id: table_support
+  role: static
+  position: [0, 0, 0.775]
+  asset: ../../../../assets/models/furniture/cuboid/parameters/cuboid_table_support.yaml
+- entity_id: table_slab_support
+  role: static
+  position: [0, 0, 0.775]
+  asset: ../../../../assets/models/furniture/cuboid/parameters/cuboid_table_support.yaml
+  parameters: {reuse_prim: true, contact_target: false, support_height_m: 0.025}
+  prim_path: /World/Workcell/table_slab/root/slab_collision
+- entity_id: distractor0
+  role: movable
+  position: [0, 0, 0.9]
+  asset: ../../../../assets/models/containers/drinking_cup/variants/robodojo_yellow_desk/v1/parameters.yaml
+  parameters:
+    support_contacts: [table_support]
+    robot_contact: true
+    collider_contacts: false
+    allow_sleep: true
+    simplify_convex_collider: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties: {enable_ccd: false}
+    physics_material: {static_friction: 0.6, dynamic_friction: 0.5, restitution: 0}
+- entity_id: distractor1
+  role: movable
+  position: [0, 0, 0.9]
+  asset: ../../../../assets/models/containers/serving_plate/variants/robodojo_floral_desk/v1/parameters.yaml
+  parameters:
+    support_contacts: [table_support]
+    robot_contact: true
+    collider_contacts: false
+    allow_sleep: true
+    simplify_convex_collider: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties: {enable_ccd: false}
+    physics_material: {static_friction: 0.6, dynamic_friction: 0.5, restitution: 0}
+- entity_id: distractor2
+  role: movable
+  position: [0, 0, 0.9]
+  asset: ../../../../assets/models/objects/desk_figurine/variants/robodojo_hat_child/v1/parameters.yaml
+  parameters:
+    support_contacts: [table_support]
+    robot_contact: true
+    collider_contacts: false
+    allow_sleep: true
+    simplify_convex_collider: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties: {enable_ccd: false}
+    physics_material: {static_friction: 0.6, dynamic_friction: 0.5, restitution: 0}
+- entity_id: distractor3
+  role: movable
+  position: [0, 0, 0.9]
+  asset: ../../../../assets/models/objects/desk_toy/variants/robodojo_teddy/v1/parameters.yaml
+  parameters:
+    support_contacts: [table_support]
+    robot_contact: true
+    collider_contacts: false
+    allow_sleep: true
+    simplify_convex_collider: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties: {enable_ccd: false}
+    physics_material: {static_friction: 0.6, dynamic_friction: 0.5, restitution: 0}
+- entity_id: distractor4
+  role: movable
+  position: [0, 0, 0.9]
+  asset: ../../../../assets/models/containers/drink_can/variants/robodojo_energy_desk/v1/parameters.yaml
+  parameters:
+    support_contacts: [table_support]
+    robot_contact: true
+    collider_contacts: false
+    allow_sleep: true
+    simplify_convex_collider: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties: {enable_ccd: false}
+    physics_material: {static_friction: 0.6, dynamic_friction: 0.5, restitution: 0}
+- entity_id: distractor5
+  role: movable
+  position: [0, 0, 0.9]
+  asset: ../../../../assets/models/containers/soda_bottle/variants/recovery_juice/v2/parameters.yaml
+  parameters:
+    support_contacts: [table_support]
+    robot_contact: true
+    collider_contacts: false
+    allow_sleep: true
+    simplify_convex_collider: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties: {enable_ccd: false}
+    physics_material: {static_friction: 0.6, dynamic_friction: 0.5, restitution: 0}
+layout:
+  native:
+    randomization:
+      layout_jitter_m: [0.05, 0.1]
+      bookend_jitter_m: [0.025, 0.035]
+randomization:
+  book_count_range: [4, 6]
+appearance: {enabled: false}
+lighting: {enabled: false}
+distractors: {enabled: false, reason: Task sampler places 4-6 category-specific desk distractors; generic scene clutter layer
+    is disabled.}
+expert:
+  steps:
+  - arms:
+      left:
+        steps:
+        - repeat:
+            targets:
+            - {key: set_bookend}
+            steps:
+            - skill: grasp
+              object_id: bookend1
+              settings: {align_held_object: true, held_offset_follows_rotation: true, keep_object_upright: true, pre_grasp_width_m: 0.08, closed_grasp_width_m: 0.002, close_duration_s: 0.35,
+                release_width_m: 0.08, release_duration_s: 0.6, transport_height_m: 1.23, retreat_height_m: 1.23, lift_after_grasp: false,
+                continuous_pickup: true, pickup_prediction_limit_s: 0}
+              timeout_s: 60
+            - skill: move_object
+              object_id: bookend1
+              target_query: bookend_entry
+              time_scale: 1.45
+              until: {name: bookend_entry_supported}
+              orientation_wxyz: [1, 0, 0, 0]
+              tolerance_m: 0.005
+              timeout_s: 30
+              contacts:
+              - - book0
+                - [held_object]
+              - - book1
+                - [held_object]
+              - - book2
+                - [held_object]
+              - - book3
+                - [held_object]
+              - - book4
+                - [held_object]
+              - - book5
+                - [held_object]
+              - - fixture:table_slab
+                - [held_object]
+              - - fixture:table_support
+                - [held_object]
+              - - table_support
+                - [held_object]
+              - - table_slab_support
+                - [held_object]
+              linear_axis: z
+              via:
+              - target_query: bookend_lift
+                height_m: 1.02
+                orientation_wxyz: [1, 0, 0, 0]
+              - target_query: dual_bookend_carry
+                orientation_wxyz: [1, 0, 0, 0]
+            - skill: move_object
+              object_id: bookend1
+              target_query: bookend_push_ready
+              time_scale: 1.5
+              measured_pose_feedback: true
+              orientation_wxyz: [1, 0, 0, 0]
+              tolerance_m: 0.006
+              until: {name: dual_bookend_unloaded_for_push}
+              timeout_s: 20
+              contacts:
+              - - book0
+                - [held_object]
+              - - book1
+                - [held_object]
+              - - book2
+                - [held_object]
+              - - book3
+                - [held_object]
+              - - book4
+                - [held_object]
+              - - book5
+                - [held_object]
+              - - fixture:table_slab
+                - [held_object]
+              - - fixture:table_support
+                - [held_object]
+              - - table_support
+                - [held_object]
+              - - table_slab_support
+                - [held_object]
+            - skill: wait
+              condition: {name: dual_guard_ready}
+              timeout_s: 45
+            - skill: move_object
+              object_id: bookend1
+              target_query: dual_bookend_push
+              time_scale: 4
+              measured_pose_feedback: true
+              orientation_wxyz: [1, 0, 0, 0]
+              tolerance_m: 0.006
+              orientation_tolerance_rad: 0.025
+              until: {name: dual_bookend_push_ready}
+              timeout_s: 60
+              contacts:
+              - - book0
+                - [held_object, link6, link7, link8]
+              - - book1
+                - [held_object, link6, link7, link8]
+              - - book2
+                - [held_object, link6, link7, link8]
+              - - book3
+                - [held_object, link6, link7, link8]
+              - - book4
+                - [held_object, link6, link7, link8]
+              - - book5
+                - [held_object, link6, link7, link8]
+              - - bookend0
+                - [held_object, link6, link7, link8]
+              - - fixture:table_slab
+                - [held_object, link6, link7, link8]
+              - - fixture:table_support
+                - [held_object, link6, link7, link8]
+              - - table_support
+                - [held_object, link6, link7, link8]
+              - - table_slab_support
+                - [held_object, link6, link7, link8]
+              hold_at_target_until_ready: true
+            - skill: move_object
+              object_id: bookend1
+              target_query: bookend_settle
+              time_scale: 3
+              orientation_wxyz: [1, 0, 0, 0]
+              tolerance_m: 0.002
+              until: {name: bookend_release_ready}
+              timeout_s: 15
+              contacts:
+              - - book0
+                - [held_object, link6, link7, link8]
+              - - book1
+                - [held_object, link6, link7, link8]
+              - - book2
+                - [held_object, link6, link7, link8]
+              - - book3
+                - [held_object, link6, link7, link8]
+              - - book4
+                - [held_object, link6, link7, link8]
+              - - book5
+                - [held_object, link6, link7, link8]
+              - - bookend0
+                - [held_object, link6, link7, link8]
+              - - fixture:table_slab
+                - [held_object, link6, link7, link8]
+              - - fixture:table_support
+                - [held_object, link6, link7, link8]
+              - - table_support
+                - [held_object, link6, link7, link8]
+              - - table_slab_support
+                - [held_object, link6, link7, link8]
+            - skill: wait
+              condition: {name: bookend_release_ready, dwell_s: 0.4}
+              timeout_s: 5
+            - skill: set_gripper
+              width_m: 0.08
+              until: {name: bookend_gripper_open}
+              timeout_s: 5
+            - skill: move
+              grip: 0
+              timeout_s: 20
+              contacts:
+              - - book0
+                - [held_object]
+              - - book1
+                - [held_object]
+              - - book2
+                - [held_object]
+              - - book3
+                - [held_object]
+              - - book4
+                - [held_object]
+              - - book5
+                - [held_object]
+              - - fixture:table_slab
+                - [held_object]
+              - - fixture:table_support
+                - [held_object]
+              - - table_support
+                - [held_object]
+              - - table_slab_support
+                - [held_object]
+              via:
+              - {target_query: bookend_retreat}
+              position_m: [-0.21, -0.24, 1.28]
+              orientation_wxyz: [0, 1, 0, 0]
+      right:
+        steps:
+        - {skill: set_gripper, width_m: 0.008, timeout_s: 10}
+        - {skill: move, target_query: dual_guard_approach, timeout_s: 30}
+        - skill: wait
+          condition: {name: dual_bookend_near_row}
+          timeout_s: 45
+        - skill: move
+          target_query: dual_guard_position
+          until: {name: dual_guard_ready}
+          time_scale: 2
+          timeout_s: 25
+        - skill: wait
+          condition: {name: dual_bookend_driving}
+          timeout_s: 25
+        - {skill: move, target_query: dual_guard_follow, linear_axis: y, time_scale: 4, timeout_s: 25}
+        - skill: wait
+          condition: {name: dual_bookend_reached_support}
+          timeout_s: 30
+        - {skill: move, target_query: dual_guard_give_space, tolerance_m: 0.003, time_scale: 2, timeout_s: 12}
+        - skill: wait
+          condition: {name: dual_bookend_ready, dwell_s: 0.45}
+          timeout_s: 45
+        - skill: wait
+          condition: {name: dual_left_clear_of_pickup, clearance_m: 0.23}
+          timeout_s: 15
+        - skill: grasp
+          robot_id: right
+          object_id: book2
+          settings: {lift_after_grasp: false, pre_grasp_width_m: 0.035, approach_clearance_m: 0.13, pickup_prediction_limit_s: 0,
+            descent_linear_axis: z, closed_grasp_width_m: 0.002, close_duration_s: 0.35, continuous_pickup: true}
+          timeout_s: 60
+          via:
+          - {target_query: dual_guard_exit_for_pickup}
+  - robot_id: right
+    skill: move_object
+    object_id: book2
+    contacts:
+    - - book0
+      - [held_object]
+    - - book1
+      - [held_object]
+    - - book3
+      - [held_object]
+    - - book4
+      - [held_object]
+    - - book5
+      - [held_object]
+    - - table_support
+      - [held_object]
+    - - table_slab_support
+      - [held_object]
+    - - fixture:table_slab
+      - [held_object]
+    tolerance_m: 0.013
+    timeout_s: 60
+    linear_axis: x
+    target_query: book_exit
+    until: {name: dual_book_outside_row}
+  - robot_id: right
+    skill: move_object
+    object_id: book2
+    target_query: book_release
+    time_scale: 1.0
+    orientation_wxyz: [0.9238795325112867, -0.3826834323650898, 0, 0]
+    contacts:
+    - - table_support
+      - [held_object]
+    - - table_slab_support
+      - [held_object]
+    tolerance_m: 0.02
+    orientation_tolerance_rad: 0.19
+    timeout_s: 60
+    offset_m: [-0.12, -0.32, 0.025]
+    via:
+    - {target_query: book_lift_clear}
+    - target_query: dual_book_delivery_above
+      orientation_wxyz: [0.9238795325112867, -0.3826834323650898, 0, 0]
+  - {robot_id: right, skill: set_gripper, width_m: 0.078, timeout_s: 15}
+  - robot_id: right
+    skill: move
+    grip: 0
+    timeout_s: 45
+    keep_orientation: true
+    target_query: book_withdraw
+    offset_m: [0, 0, 0.1]
+    linear_axis: z
+    contacts:
+    - - book2
+      - [link7, link8]
+  - robot_id: right
+    skill: wait
+    condition: {name: book_delivered, dwell_s: 0.5}
+    timeout_s: 10
+overrides:
+  runtime: {max_env_steps: 36000, expert_on_control_clock: true}
+  simulation:
+    contact_sensor: true
+  rendering:
+    settings:
+      enable_translucency: false
+  robot:
+    motion: {startup_timeout_s: 600, goal_timeout_s: 300, settle_error_rad: 0.015, attachment_spheres: 2048}
+    robots:
+    - arm_id: left
+      robot_name: arx5_compact
+      model_config: &arx5_book_extract
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+        tool_frame: link6
+        finger_joint_names: [joint7, joint8]
+        finger_links: [link7, link8]
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo_compact.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 10000.0
+        arm_damping: 1000.0
+        arm_effort_limit: 100.0
+        gripper_stiffness: 5000.0
+        gripper_damping: 100.0
+        gripper_effort_limit: 40.0
+        collision_exclusions: [[link7, link8]]
+      default_root_pos: [-0.3, -0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    - arm_id: right
+      robot_name: arx5_compact
+      model_config: *arx5_book_extract
+      default_root_pos: [-0.3, 0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+  scene:
+    kind: home
+    bindings: {table_support: table_support}
+    imports:
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/LeftArmPedestal
+      position: [-0.3, -0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+      deactivate_prims: [/World/Workcell/robot_pedestal]
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RightArmPedestal
+      position: [-0.3, 0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+variants:
+  dual_panda:
+    overrides:
+      robot:
+        robots:
+        - arm_id: left
+          robot_name: panda
+          default_root_pos: [-0.56, -0.26, 0.852]
+          default_root_rot: [1, 0, 0, 0]
+        - arm_id: right
+          robot_name: panda
+          default_root_pos: [-0.56, 0.26, 0.852]
+          default_root_rot: [1, 0, 0, 0]
+      scene:
+        imports:
+        - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+          prim_path: /World/LeftPandaBase
+          position: [-0.56, -0.26, 0]
+          scale: [1, 1, 1]
+          visual_only: true
+          deactivate_prims: [/World/Workcell/robot_pedestal]
+        - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+          prim_path: /World/RightPandaBase
+          position: [-0.56, 0.26, 0]
+          scale: [1, 1, 1]
+          visual_only: true
+  random: {}

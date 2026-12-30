@@ -1,0 +1,12 @@
+#usda 1.0
+(defaultPrim = "Model"
+metersPerUnit = 1
+upAxis = "Z")
+def Xform "Model" {
+    def Cube "Surface" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+        double size = 2
+        double3 xformOp:scale = (0.284, 0.52, 0.025)
+        uniform token[] xformOpOrder = ["xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.6, 0.57, 0.52)]
+    }
+}

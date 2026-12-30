@@ -1,0 +1,17 @@
+# OpenPI dual ARX5 order: left arm + width, then right arm + width.
+# Set execute_steps to the evaluation chunk for the checkpoint.
+contract:
+  control_hz: 20
+  execute_steps: 50
+  clip_gripper_width: true
+  arms:
+    - arm_id: left
+      joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+      hand_joint_names: []
+      wrist_view: wrist_left
+      gripper_encoding: width_m
+    - arm_id: right
+      joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+      hand_joint_names: []
+      wrist_view: wrist_right
+      gripper_encoding: width_m

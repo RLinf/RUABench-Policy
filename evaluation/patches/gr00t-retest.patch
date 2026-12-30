@@ -1,0 +1,219 @@
+diff --git a/ruabench/env/camera/render/worker.py b/ruabench/env/camera/render/worker.py
+index 9f24cfc..5fe0a8a 100644
+--- a/ruabench/env/camera/render/worker.py
++++ b/ruabench/env/camera/render/worker.py
+@@ -712,9 +712,9 @@ class RenderWorker:
+                                 mark_startup,
+                                 baseline_render_s=baseline_render_s,
+                                 baseline_cpu_s=baseline_cpu_s,
+-                                min_passes=2,
+-                                max_passes=12,
+-                                required_quiet=2,
++                                min_passes=32,
++                                max_passes=62,
++                                required_quiet=12,
+                                 label="startup quiet check",
+                             )
+                         else:
+diff --git a/ruabench/env/robot/isaac_control.py b/ruabench/env/robot/isaac_control.py
+index 984a6bb..64b2aa8 100644
+--- a/ruabench/env/robot/isaac_control.py
++++ b/ruabench/env/robot/isaac_control.py
+@@ -302,6 +302,44 @@ class IsaacControlAdapter:
+             def _apply_actuator_model(self):
+                 if self.device != "cpu" or not self.actuators:
+                     return super()._apply_actuator_model()
++                # FR3 Wave01 has interleaved implicit drives. Compute the identical
++                # PD expression once in joint order instead of indexing 8 times.
++                if len(self.actuators)==8 and self._data.joint_pos_target.shape==(1,29):
++                    import torch
++                    acts=tuple(self.actuators.values())
++                    if any(isinstance(a.joint_indices,slice) for a in acts):
++                        return super()._apply_actuator_model()
++                    idx=tuple(tuple(a.joint_indices.tolist() if hasattr(a.joint_indices,'tolist') else a.joint_indices) for a in acts)
++                    cached=getattr(self, "_packed_drives", None)
++                    if cached is None or idx!=cached[0]:
++                        if not all(type(a) is ImplicitActuator and not hasattr(a,"gear_ratio") for a in acts):
++                            return super()._apply_actuator_model()
++                        order=[j for group in idx for j in group]
++                        if sorted(order)!=list(range(29)):
++                            return super()._apply_actuator_model()
++                        inv=torch.tensor([order.index(j) for j in range(29)],device="cpu",dtype=torch.long)
++                        groups=[torch.tensor(group,dtype=torch.long,device="cpu") for group in idx]
++                        self._packed_drives=cached=(idx,inv,groups)
++                    _,inv,groups=cached
++                    data=self._data
++                    def pack(attr):
++                        return torch.cat([getattr(a,attr) for a in acts],dim=1).index_select(1,inv)
++                    target=data.joint_pos_target
++                    vel=data.joint_vel_target
++                    effort=data.joint_effort_target
++                    computed=pack("stiffness")*(target-data.joint_pos)+pack("damping")*(vel-data.joint_vel)+effort
++                    limit=pack("effort_limit")
++                    applied=torch.clip(computed,min=-limit,max=limit)
++                    self._joint_pos_target_sim.copy_(target)
++                    self._joint_vel_target_sim.copy_(vel)
++                    self._joint_effort_target_sim.copy_(effort)
++                    data.computed_torque.copy_(computed)
++                    data.applied_torque.copy_(applied)
++                    data.soft_joint_vel_limits.copy_(pack("velocity_limit"))
++                    for a,cols in zip(acts,groups,strict=True):
++                        a.computed_effort=computed.index_select(1,cols)
++                        a.applied_effort=applied.index_select(1,cols)
++                    return
+                 if len(self.actuators) == 1:
+                     actuator = next(iter(self.actuators.values()))
+                     if actuator.__class__ is not ImplicitActuator or hasattr(
+diff --git a/ruabench/env/robot/manager.py b/ruabench/env/robot/manager.py
+index 14c66ff..04d5ca4 100644
+--- a/ruabench/env/robot/manager.py
++++ b/ruabench/env/robot/manager.py
+@@ -232,6 +232,11 @@ class RobotManager(RobotStateReads):
+                             pa.CreateSolverVelocityIterationCountAttr().Set(
+                                 int(self.model["solver_velocity_iteration_count"])
+                             )
++        from pxr import PhysxSchema, Usd, UsdPhysics
++        for _prim in Usd.PrimRange(sim.stage.GetPrimAtPath(self.prim_path), Usd.TraverseInstanceProxies()):
++            if _prim.HasAPI(UsdPhysics.ArticulationRootAPI):
++                _api=PhysxSchema.PhysxArticulationAPI(_prim)
++                print("LOCAL_SOLVER",_prim.GetPath(),_api.GetSolverPositionIterationCountAttr().Get(),_api.GetSolverVelocityIterationCountAttr().Get(),flush=True)
+         exclusions = tuple(self.model.get("collision_exclusions") or ()) + tuple(
+             getattr(self.profile, "collision_exclusions", ())
+         )
+diff --git a/ruabench/env/robot/profiles/fr3_sharpa.py b/ruabench/env/robot/profiles/fr3_sharpa.py
+index e7fa85f..52bfb78 100644
+--- a/ruabench/env/robot/profiles/fr3_sharpa.py
++++ b/ruabench/env/robot/profiles/fr3_sharpa.py
+@@ -109,8 +109,8 @@ def build_articulation_cfg(usd_path):
+             rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+             articulation_props=sim_utils.ArticulationRootPropertiesCfg(
+                 enabled_self_collisions=True,
+-                solver_position_iteration_count=32,
+-                solver_velocity_iteration_count=4,
++                solver_position_iteration_count=16,
++                solver_velocity_iteration_count=1,
+             ),
+         ),
+         init_state=ArticulationCfg.InitialStateCfg(joint_pos=INITIAL_JOINT_POSITIONS.copy()),
+diff --git a/ruabench/runner/config.py b/ruabench/runner/config.py
+index f2534ce..d8254db 100644
+--- a/ruabench/runner/config.py
++++ b/ruabench/runner/config.py
+@@ -402,6 +402,7 @@ def _resolve_layout(args, *, parallel):
+         "time_scale",
+         "difficulty",
+         "control_hz",
++        "eval_hz",
+         "expert",
+         "policy_factory",
+         "planner_python",
+@@ -484,6 +485,13 @@ def _resolve_layout(args, *, parallel):
+                 ),
+                 run.control_hz,
+             )
++    if "eval_hz" in args:
++        hz = args["eval_hz"]
++        if hz <= 0 or env.simulation.physics_hz % hz or hz % run.control_hz:
++            raise ValueError(
++                "layout eval_hz must divide physics_hz and be a multiple of control_hz"
++            )
++        env.simulation.eval_hz = hz
+     if "expert_position_only" in args:
+         run.expert_position_only = args["expert_position_only"]
+     if "tactile_feedback" in args:
+diff --git a/ruabench/runner/parallel.py b/ruabench/runner/parallel.py
+index feffad2..aa5208f 100644
+--- a/ruabench/runner/parallel.py
++++ b/ruabench/runner/parallel.py
+@@ -404,6 +404,8 @@ class ResourceMeter:
+         self.thread.start()
+ 
+     def _run(self):
++        if os.environ.get("RUABENCH_SKIP_RESOURCE_POLL") == "1":
++            return
+         while not self.stop.is_set():
+             try:
+                 gpu = subprocess.run(
+diff --git a/ruabench/runner/rollout.py b/ruabench/runner/rollout.py
+index 49f0556..0c4d803 100644
+--- a/ruabench/runner/rollout.py
++++ b/ruabench/runner/rollout.py
+@@ -566,6 +566,10 @@ def _finish_unavailable_agents(self):
+ def _iterations(self, *, resume=False):
+     if self.clock is None:
+         self.clock = self._resolve_run_clock()
++    # Place the simulation loop on one physical core, leaving the other workers free.
++    if os.environ.get("RUABENCH_MAIN_CPU"):
++        os.sched_setaffinity(0, {int(os.environ["RUABENCH_MAIN_CPU"])})
++        print("SIM_MAIN_CPU", os.sched_getaffinity(0), flush=True)
+     # Collect SDK startup cycles, refresh initial images, then start episode timing.
+     setup_started = time.monotonic()
+     profiled = self.profiled
+diff --git a/ruabench/task/shared/task_families/tabletop_food/storage.py b/ruabench/task/shared/task_families/tabletop_food/storage.py
+index 88a0264..e2b831d 100644
+--- a/ruabench/task/shared/task_families/tabletop_food/storage.py
++++ b/ruabench/task/shared/task_families/tabletop_food/storage.py
+@@ -739,7 +739,9 @@ class ColdRetrieveTask(CumulativeSubtaskScore, ColdRetrieveTaskBase):
+         self.opened |= self.doors_open(state)
+         self.retrieved |= not self.in_cabinet(state, self.config.target_id)
+         self._advance_temperature(state, dt)
+-        return self.thermal_visuals()
++        # Same update as the base class. Reuse LCD segment values until
++        # the displayed temperature or the over-limit colour changes.
++        return self.thermal_visuals(only_changed=True)
+ 
+     def delivered(self, state):
+         obj, pad = state["entities"][self.config.target_id], state["entities"]["delivery"]
+diff --git a/ruabench/task/shared/task_families/w_u08_print.py b/ruabench/task/shared/task_families/w_u08_print.py
+index 28a9b54..c70cdb0 100644
+--- a/ruabench/task/shared/task_families/w_u08_print.py
++++ b/ruabench/task/shared/task_families/w_u08_print.py
+@@ -129,11 +129,18 @@ def clip_ink(api, corners):
+ 
+ 
+ def rotate(r, p):
+-    return [sum(r[i][j] * p[j] for j in range(3)) for i in range(3)]
++    x, y, z = p
++    return [a * x + b * y + c * z for a, b, c in r]
+ 
+ 
+ def relative(r, p):
+-    return [sum(r[j][i] * p[j] for j in range(3)) for i in range(3)]
++    x, y, z = p
++    a, b, c = r
++    return [
++        a[0] * x + b[0] * y + c[0] * z,
++        a[1] * x + b[1] * y + c[1] * z,
++        a[2] * x + b[2] * y + c[2] * z,
++    ]
+ 
+ 
+ def wrap(api, a):
+@@ -184,7 +191,7 @@ def evidence(api, state, info, target, paper_id, *, stamp_geometry):
+     contact_names = [
+         path.removeprefix(stamp_root)
+         for path in api.touching_paths(
+-            state,
++            state.get("_stamp_pairs", state),
+             (stamp_root + name for name in info["print_colliders"]),
+             paths[paper_id] + "/paper_surface",
+         )
+diff --git a/ruabench/task/tasks/w_u08.py b/ruabench/task/tasks/w_u08.py
+index 291cc53..b426457 100644
+--- a/ruabench/task/tasks/w_u08.py
++++ b/ruabench/task/tasks/w_u08.py
+@@ -374,6 +374,14 @@ class Task(AssemblyTask):
+         failures, successes = [], 0
+         stamp_info = self.stamp_info
+         stamp_geometry = _stamp_world_geometry(state["entities"]["part0"], stamp_info)
++        # Every print collider descends from part0. Index its pairs once for all sheets.
++        root = state["assembly"]["paths"]["part0"] + "/"
++        stamp_pairs = [
++            (a, b)
++            for a, b in state.get("contact_pairs", ())
++            if a.startswith(root) or b.startswith(root)
++        ]
++        state = dict(state, _stamp_pairs={"contact_pairs": stamp_pairs})
+         for name, attempt in self.papers.items():
+             result = evaluate_stamp(
+                 attempt,

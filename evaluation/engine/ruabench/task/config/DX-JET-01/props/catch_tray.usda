@@ -1,0 +1,394 @@
+#usda 1.0
+(
+    defaultPrim = "Model"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Model"
+{
+    def Scope "Looks"
+    {
+        def Material "glass"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.95, 0.98)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 0.18
+                float inputs:roughness = 0.06
+                token outputs:surface
+            }
+        }
+        def Material "graphite"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.11, 0.13, 0.16)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.12
+                float inputs:opacity = 1
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+        def Material "slate"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.19, 0.24)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.08
+                float inputs:opacity = 1
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+        def Material "steel"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.64, 0.68, 0.72)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.88
+                float inputs:opacity = 1
+                float inputs:roughness = 0.2
+                token outputs:surface
+            }
+        }
+        def Material "dark_steel"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.3, 0.34, 0.38)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.82
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+        def Material "rubber"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.05, 0.055, 0.06)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.78
+                token outputs:surface
+            }
+        }
+        def Material "crimson"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.1, 0.1)
+                color3f inputs:emissiveColor = (0.08, 0.01, 0.01)
+                float inputs:metallic = 0.15
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "red_band"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.07, 0.07)
+                color3f inputs:emissiveColor = (0.18, 0.01, 0.01)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+        def Material "white_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.97, 0.99)
+                color3f inputs:emissiveColor = (0.06, 0.06, 0.06)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+        def Material "blue_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.62, 0.96)
+                color3f inputs:emissiveColor = (0.05, 0.18, 0.3)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "cyan_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.82, 0.78)
+                color3f inputs:emissiveColor = (0.04, 0.2, 0.18)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "bore_dark"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.02, 0.03, 0.04)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "TrayBed" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/graphite>
+        bool physics:collisionEnabled = 1
+        uniform token physics:approximation = "convexHull"
+        float physxCollision:contactOffset = 0.0012
+        float physxCollision:restOffset = 0
+        float3[] extent = [(-0.0725, -0.14, 0), (0.0725, 0.14, 0.004)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.0725, -0.14, 0), (0.0725, -0.14, 0), (0.0725, 0.14, 0), (-0.0725, 0.14, 0), (-0.0725, -0.14, 0.004), (0.0725, -0.14, 0.004), (0.0725, 0.14, 0.004), (-0.0725, 0.14, 0.004)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "LipFront" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/dark_steel>
+        float3[] extent = [(0.0675, -0.14, 0.002), (0.0725, 0.14, 0.008)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.0675, -0.14, 0.002), (0.0725, -0.14, 0.002), (0.0725, 0.14, 0.002), (0.0675, 0.14, 0.002), (0.0675, -0.14, 0.008), (0.0725, -0.14, 0.008), (0.0725, 0.14, 0.008), (0.0675, 0.14, 0.008)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "LipBack" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/dark_steel>
+        float3[] extent = [(-0.0725, -0.14, 0.002), (-0.0675, 0.14, 0.008)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.0725, -0.14, 0.002), (-0.0675, -0.14, 0.002), (-0.0675, 0.14, 0.002), (-0.0725, 0.14, 0.002), (-0.0725, -0.14, 0.008), (-0.0675, -0.14, 0.008), (-0.0675, 0.14, 0.008), (-0.0725, 0.14, 0.008)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "LipLeft" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/dark_steel>
+        float3[] extent = [(-0.0725, 0.135, 0.002), (0.0725, 0.14, 0.008)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.0725, 0.135, 0.002), (0.0725, 0.135, 0.002), (0.0725, 0.14, 0.002), (-0.0725, 0.14, 0.002), (-0.0725, 0.135, 0.008), (0.0725, 0.135, 0.008), (0.0725, 0.14, 0.008), (-0.0725, 0.14, 0.008)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "LipRight" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/dark_steel>
+        float3[] extent = [(-0.0725, -0.14, 0.002), (0.0725, -0.135, 0.008)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.0725, -0.14, 0.002), (0.0725, -0.14, 0.002), (0.0725, -0.135, 0.002), (-0.0725, -0.135, 0.002), (-0.0725, -0.14, 0.008), (0.0725, -0.14, 0.008), (0.0725, -0.135, 0.008), (-0.0725, -0.135, 0.008)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerSpine" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.05475, -0.12, 0.004), (0.05725, 0.12, 0.0048)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.05475, -0.12, 0.004), (0.05725, -0.12, 0.004), (0.05725, 0.12, 0.004), (0.05475, 0.12, 0.004), (0.05475, -0.12, 0.0048), (0.05725, -0.12, 0.0048), (0.05725, 0.12, 0.0048), (0.05475, 0.12, 0.0048)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.038, -0.1211, 0.0041), (0.056, -0.1189, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.038, -0.1211, 0.0041), (0.056, -0.1211, 0.0041), (0.056, -0.1189, 0.0041), (0.038, -0.1189, 0.0041), (0.038, -0.1211, 0.0049), (0.056, -0.1211, 0.0049), (0.056, -0.1189, 0.0049), (0.038, -0.1189, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.045, -0.1011, 0.0041), (0.056, -0.0989, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.045, -0.1011, 0.0041), (0.056, -0.1011, 0.0041), (0.056, -0.0989, 0.0041), (0.045, -0.0989, 0.0041), (0.045, -0.1011, 0.0049), (0.056, -0.1011, 0.0049), (0.056, -0.0989, 0.0049), (0.045, -0.0989, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.038, -0.0811, 0.0041), (0.056, -0.0789, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.038, -0.0811, 0.0041), (0.056, -0.0811, 0.0041), (0.056, -0.0789, 0.0041), (0.038, -0.0789, 0.0041), (0.038, -0.0811, 0.0049), (0.056, -0.0811, 0.0049), (0.056, -0.0789, 0.0049), (0.038, -0.0789, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_3" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.045, -0.0611, 0.0041), (0.056, -0.0589, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.045, -0.0611, 0.0041), (0.056, -0.0611, 0.0041), (0.056, -0.0589, 0.0041), (0.045, -0.0589, 0.0041), (0.045, -0.0611, 0.0049), (0.056, -0.0611, 0.0049), (0.056, -0.0589, 0.0049), (0.045, -0.0589, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_4" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.038, -0.0411, 0.0041), (0.056, -0.0389, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.038, -0.0411, 0.0041), (0.056, -0.0411, 0.0041), (0.056, -0.0389, 0.0041), (0.038, -0.0389, 0.0041), (0.038, -0.0411, 0.0049), (0.056, -0.0411, 0.0049), (0.056, -0.0389, 0.0049), (0.038, -0.0389, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_5" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.045, -0.0211, 0.0041), (0.056, -0.0189, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.045, -0.0211, 0.0041), (0.056, -0.0211, 0.0041), (0.056, -0.0189, 0.0041), (0.045, -0.0189, 0.0041), (0.045, -0.0211, 0.0049), (0.056, -0.0211, 0.0049), (0.056, -0.0189, 0.0049), (0.045, -0.0189, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_6" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.038, -0.0011, 0.0041), (0.056, 0.0011, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.038, -0.0011, 0.0041), (0.056, -0.0011, 0.0041), (0.056, 0.0011, 0.0041), (0.038, 0.0011, 0.0041), (0.038, -0.0011, 0.0049), (0.056, -0.0011, 0.0049), (0.056, 0.0011, 0.0049), (0.038, 0.0011, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_7" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.045, 0.0189, 0.0041), (0.056, 0.0211, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.045, 0.0189, 0.0041), (0.056, 0.0189, 0.0041), (0.056, 0.0211, 0.0041), (0.045, 0.0211, 0.0041), (0.045, 0.0189, 0.0049), (0.056, 0.0189, 0.0049), (0.056, 0.0211, 0.0049), (0.045, 0.0211, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_8" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.038, 0.0389, 0.0041), (0.056, 0.0411, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.038, 0.0389, 0.0041), (0.056, 0.0389, 0.0041), (0.056, 0.0411, 0.0041), (0.038, 0.0411, 0.0041), (0.038, 0.0389, 0.0049), (0.056, 0.0389, 0.0049), (0.056, 0.0411, 0.0049), (0.038, 0.0411, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_9" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.045, 0.0589, 0.0041), (0.056, 0.0611, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.045, 0.0589, 0.0041), (0.056, 0.0589, 0.0041), (0.056, 0.0611, 0.0041), (0.045, 0.0611, 0.0041), (0.045, 0.0589, 0.0049), (0.056, 0.0589, 0.0049), (0.056, 0.0611, 0.0049), (0.045, 0.0611, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_10" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.038, 0.0789, 0.0041), (0.056, 0.0811, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.038, 0.0789, 0.0041), (0.056, 0.0789, 0.0041), (0.056, 0.0811, 0.0041), (0.038, 0.0811, 0.0041), (0.038, 0.0789, 0.0049), (0.056, 0.0789, 0.0049), (0.056, 0.0811, 0.0049), (0.038, 0.0811, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_11" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.045, 0.0989, 0.0041), (0.056, 0.1011, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.045, 0.0989, 0.0041), (0.056, 0.0989, 0.0041), (0.056, 0.1011, 0.0041), (0.045, 0.1011, 0.0041), (0.045, 0.0989, 0.0049), (0.056, 0.0989, 0.0049), (0.056, 0.1011, 0.0049), (0.045, 0.1011, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RulerTick_12" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/white_tick>
+        float3[] extent = [(0.038, 0.1189, 0.0041), (0.056, 0.1211, 0.0049)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.038, 0.1189, 0.0041), (0.056, 0.1189, 0.0041), (0.056, 0.1211, 0.0041), (0.038, 0.1211, 0.0041), (0.038, 0.1189, 0.0049), (0.056, 0.1189, 0.0049), (0.056, 0.1211, 0.0049), (0.038, 0.1211, 0.0049)]
+        uniform token subdivisionScheme = "none"
+    }
+}

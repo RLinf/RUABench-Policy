@@ -1,0 +1,192 @@
+schema: ruabench.workcell.v1
+asset_library: ../../../../assets
+fixtures:
+  workroom:
+    asset: warehouse_workcell_standard@5
+    adapter: warehouse_sorting_set_v1
+    position_m:
+    - 0
+    - 0
+    - 0
+    design_resolution:
+      model: environment/warehouse_workcell
+      components:
+        palette: standard
+      origins:
+        palette: style
+      catalogue_version: 8
+    selection:
+      category: environment
+      model: warehouse_workcell
+      style: industrial
+  table_frame:
+    asset: wc_workbench_frame_graphite@3
+    adapter: workbench_frame_v1
+    position_m:
+    - 0
+    - 0
+    - 0
+    design_resolution:
+      model: frame/workbench_frame
+      components:
+        finish: graphite
+      origins:
+        finish: style
+      catalogue_version: 8
+    selection:
+      category: frame
+      model: workbench_frame
+      style: industrial
+  table_slab:
+    asset: wc_workbench_slab_graphite@3
+    adapter: workbench_slab_v1
+    position_m:
+    - 0
+    - 0
+    - 0.75
+    design_resolution:
+      model: slab/workbench_slab
+      components:
+        finish: graphite
+      origins:
+        finish: style
+      catalogue_version: 8
+    selection:
+      category: slab
+      model: workbench_slab
+      style: industrial
+  robot_pedestal:
+    asset: wc_robot_pedestal_graphite@2
+    adapter: robot_pedestal_v1
+    position_m:
+    - -0.547
+    - -0.645
+    - 0
+    design_resolution:
+      model: frame/robot_pedestal
+      components:
+        finish: graphite
+      origins:
+        finish: style
+      catalogue_version: 8
+    selection:
+      category: frame
+      model: robot_pedestal
+      style: industrial
+  conveyor:
+    asset: wc_modular_conveyor_low_graphite@4
+    adapter: logistics_compact_conveyor_v1
+    position_m:
+    - 0.1
+    - 0
+    - 0.8
+    design_resolution:
+      model: conveyor/modular_conveyor
+      components:
+        guard: low
+        finish: graphite
+      origins:
+        guard: style
+        finish: style
+      catalogue_version: 8
+    selection:
+      category: conveyor
+      model: modular_conveyor
+      style: industrial
+  infeed:
+    asset: wc_wall_infeed_graphite@3
+    adapter: wall_belt_infeed_v1
+    position_m:
+    - 0.1
+    - -1.455
+    - 0.84
+    design_resolution:
+      model: fixture/wall_infeed
+      components:
+        finish: graphite
+      origins:
+        finish: style
+      catalogue_version: 8
+    selection:
+      category: fixture
+      model: wall_infeed
+      style: industrial
+  chute:
+    asset: wc_outfeed_chute_graphite@3
+    adapter: outfeed_chute_v1
+    position_m:
+    - 0.1
+    - 1.8
+    - 0.84
+    design_resolution:
+      model: chute/outfeed_chute
+      components:
+        finish: graphite
+      origins:
+        finish: style
+      catalogue_version: 8
+    selection:
+      category: chute
+      model: outfeed_chute
+      style: industrial
+  feed_wall:
+    asset: wc_feed_wall_graphite@5
+    adapter: feed_wall_v1
+    position_m:
+    - 0.1
+    - -1.8
+    - 0.84
+    design_resolution:
+      model: environment/feed_wall
+      components:
+        finish: graphite
+      origins:
+        finish: style
+      catalogue_version: 8
+    selection:
+      category: environment
+      model: feed_wall
+      style: industrial
+robot_preview:
+  asset: wc_franka_panda_ready@2
+  adapter: franka_panda_v1
+  position_m: &id001
+  - -0.547
+  - -0.645
+  - 0.852
+  design_resolution:
+    model: robot/franka_panda
+    components:
+      pose: ready
+    origins:
+      pose: style
+    catalogue_version: 8
+  selection:
+    category: robot
+    model: franka_panda
+    style: industrial
+robot_position_m: *id001
+agent_camera:
+  position_m:
+  - 1.95
+  - -0.245
+  - 1.75
+  target_m:
+  - -0.15
+  - -0.245
+  - 1.05
+  fov_deg: 42.0
+overview_camera:
+  position_m:
+  - 2.9
+  - 0
+  - 1.85
+  target_m:
+  - -0.1
+  - 0
+  - 1.05
+  fov_deg: 62
+sources:
+  asset_designs_version: 8
+  scene_template_path: assets/scenes/warehouse/configs/warehouse.yaml
+usd_scene: selected_user_work/assembly/assets/scenes/warehouse/conveyor

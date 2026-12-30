@@ -1,0 +1,12 @@
+# Dual-arm ARX5 (X5A) base + Sharpa Wave01 left/right dexterous hands (28 DoF per arm, 56 DoF total).
+# Anatomically aligned facing +X: left arm sits at +Y with left_sharpa_wave; right arm sits at -Y with right_sharpa_wave.
+profile: arx5_sharpa
+robots:
+  - arm_id: right
+    robot_name: arx5_sharpa_right
+    default_root_pos: [-0.30, -0.24, 0.852]
+    default_root_rot: [1.0, 0.0, 0.0, 0.0]
+  - arm_id: left
+    robot_name: arx5_sharpa_left
+    default_root_pos: [-0.30, 0.24, 0.852]
+    default_root_rot: [1.0, 0.0, 0.0, 0.0]

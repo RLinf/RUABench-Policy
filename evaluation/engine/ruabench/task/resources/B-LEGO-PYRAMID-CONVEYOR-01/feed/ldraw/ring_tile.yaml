@@ -1,0 +1,8 @@
+asset_id: template/compound
+parameters:
+  usd_path: ../../../../../../assets/dual_arm_v1/tasks/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/ring_tile.usda
+  mass_kg: 0.0002867344769622567
+  half_size:
+  - 0.008000201964
+  - 0.008000201964
+  - 0.0016

@@ -1,0 +1,335 @@
+{
+  "units": "metres",
+  "up_axis": "Z",
+  "origin": "bottom centre",
+  "rigid_body_owner": "scene wrapper",
+  "source": "Original procedural demonstration geometry; no third-party mesh.",
+  "robot_config_gripper_max_width_m": 0.088,
+  "parameters": {
+    "chemex_diameter": 0.11,
+    "chemex_height": 0.168,
+    "kettle_diameter": 0.1,
+    "kettle_height": 0.13,
+    "cup_diameter": 0.042,
+    "filter_grip_thickness": 0.011,
+    "kettle_handle_offset": 0.129
+  },
+  "assets": {
+    "chemex": {
+      "usd": "chemex.usda",
+      "default_prim": "/Model",
+      "markers": {
+        "grip": [
+          0,
+          0,
+          0.101
+        ],
+        "receiving_center": [
+          0,
+          0,
+          0.168
+        ],
+        "pour_lip": [
+          0.067,
+          0,
+          0.165
+        ],
+        "filter_seated_origin": [
+          0,
+          0,
+          0.104
+        ],
+        "liquid_center": [
+          0,
+          0,
+          0.038
+        ]
+      },
+      "grip": {
+        "position": [
+          0,
+          0,
+          0.101
+        ],
+        "closing_axis": [
+          0,
+          1,
+          0
+        ],
+        "width_m": 0.061
+      },
+      "dimensions_m": [
+        0.121,
+        0.108,
+        0.168
+      ],
+      "bounds_m": [
+        [
+          -0.054,
+          -0.054,
+          0.0
+        ],
+        [
+          0.067,
+          0.054,
+          0.168
+        ]
+      ],
+      "collision_pieces": 133,
+      "suggested_mass_kg": 0.22,
+      "opening_diameter_m": 0.104,
+      "pour_direction": [
+        1,
+        0,
+        0
+      ],
+      "pour_lip_note": "Outer edge of the glass pouring beak; tilt local +X downward to drain."
+    },
+    "gooseneck_kettle": {
+      "usd": "gooseneck_kettle.usda",
+      "default_prim": "/Model",
+      "markers": {
+        "grip": [
+          -0.129,
+          0,
+          0.075
+        ],
+        "spout_exit": [
+          0.154,
+          0.0,
+          0.142
+        ],
+        "receiving_center": [
+          0,
+          0,
+          0.13
+        ],
+        "liquid_center": [
+          0,
+          0,
+          0.05
+        ]
+      },
+      "grip": {
+        "position": [
+          -0.129,
+          0,
+          0.075
+        ],
+        "closing_axis": [
+          0,
+          1,
+          0
+        ],
+        "width_m": 0.014,
+        "straight_grip_length_m": 0.066
+      },
+      "dimensions_m": [
+        0.2894158380271129,
+        0.1,
+        0.15362682650084292
+      ],
+      "bounds_m": [
+        [
+          -0.1338897570735187,
+          -0.05,
+          0.0
+        ],
+        [
+          0.15552608095359424,
+          0.05,
+          0.15362682650084292
+        ]
+      ],
+      "collision_pieces": 130,
+      "suggested_mass_kg": 0.18,
+      "opening_diameter_m": 0.082,
+      "spout_forward": [
+        0.9647638212377322,
+        0.0,
+        -0.2631174057921091
+      ]
+    },
+    "filter_paper": {
+      "usd": "filter_paper.usda",
+      "default_prim": "/Model",
+      "markers": {
+        "grip": [
+          0.064,
+          0,
+          0.088
+        ],
+        "receiving_center": [
+          0,
+          0,
+          0.064
+        ],
+        "seat_origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "grip": {
+        "position": [
+          0.064,
+          0,
+          0.088
+        ],
+        "closing_axis": [
+          0,
+          1,
+          0
+        ],
+        "width_m": 0.0092,
+        "proxy_size_m": [
+          0.013,
+          0.00924,
+          0.022
+        ],
+        "visual_thickness_m": 0.0092
+      },
+      "dimensions_m": [
+        0.11280000000000001,
+        0.0876,
+        0.0995
+      ],
+      "bounds_m": [
+        [
+          -0.0438,
+          -0.0438,
+          0.0
+        ],
+        [
+          0.069,
+          0.0438,
+          0.0995
+        ]
+      ],
+      "collision_pieces": 18,
+      "suggested_mass_kg": 0.015,
+      "opening_diameter_m": 0.079,
+      "note": "Concentric nested cone filter with self-centering 25.7 deg collar and continuous folded paper seam ear."
+    },
+    "filter_paper_used": {
+      "usd": "filter_paper_used.usda",
+      "default_prim": "/Model",
+      "markers": {
+        "grip": [
+          0.064,
+          0,
+          0.088
+        ],
+        "receiving_center": [
+          0,
+          0,
+          0.064
+        ],
+        "seat_origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "grip": {
+        "position": [
+          0.064,
+          0,
+          0.088
+        ],
+        "closing_axis": [
+          0,
+          1,
+          0
+        ],
+        "width_m": 0.0092,
+        "proxy_size_m": [
+          0.013,
+          0.00924,
+          0.022
+        ],
+        "visual_thickness_m": 0.0092
+      },
+      "dimensions_m": [
+        0.11280000000000001,
+        0.0876,
+        0.0995
+      ],
+      "bounds_m": [
+        [
+          -0.0438,
+          -0.0438,
+          0.0
+        ],
+        [
+          0.069,
+          0.0438,
+          0.0995
+        ]
+      ],
+      "collision_pieces": 18,
+      "suggested_mass_kg": 0.015,
+      "opening_diameter_m": 0.079,
+      "note": "Concentric nested cone filter with self-centering 25.7 deg collar and continuous folded paper seam ear."
+    },
+    "dosing_cup": {
+      "usd": "dosing_cup.usda",
+      "default_prim": "/Model",
+      "markers": {
+        "grip": [
+          0.0483,
+          0,
+          0.032
+        ],
+        "receiving_center": [
+          0,
+          0,
+          0.056
+        ],
+        "pour_lip": [
+          0,
+          0.021525000000000002,
+          0.056
+        ],
+        "grounds_center": [
+          0,
+          0,
+          0.024
+        ]
+      },
+      "grip": {
+        "position": [
+          0.0483,
+          0,
+          0.032
+        ],
+        "closing_axis": [
+          0,
+          1,
+          0
+        ],
+        "width_m": 0.0126
+      },
+      "dimensions_m": [
+        0.087885,
+        0.04347,
+        0.056
+      ],
+      "bounds_m": [
+        [
+          -0.021735,
+          -0.021735,
+          0.0
+        ],
+        [
+          0.06615,
+          0.021735,
+          0.056
+        ]
+      ],
+      "collision_pieces": 18,
+      "suggested_mass_kg": 0.04,
+      "opening_diameter_m": 0.03885
+    }
+  }
+}

@@ -1,0 +1,286 @@
+#usda 1.0
+(
+    defaultPrim = "Model"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Model"
+{
+    def Scope "Looks"
+    {
+        def Material "glass"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.95, 0.98)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 0.18
+                float inputs:roughness = 0.06
+                token outputs:surface
+            }
+        }
+        def Material "graphite"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.11, 0.13, 0.16)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.12
+                float inputs:opacity = 1
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+        def Material "slate"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.19, 0.24)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.08
+                float inputs:opacity = 1
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+        def Material "steel"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.64, 0.68, 0.72)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.88
+                float inputs:opacity = 1
+                float inputs:roughness = 0.2
+                token outputs:surface
+            }
+        }
+        def Material "dark_steel"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.3, 0.34, 0.38)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.82
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+        def Material "rubber"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.05, 0.055, 0.06)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.78
+                token outputs:surface
+            }
+        }
+        def Material "crimson"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.1, 0.1)
+                color3f inputs:emissiveColor = (0.08, 0.01, 0.01)
+                float inputs:metallic = 0.15
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "red_band"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.07, 0.07)
+                color3f inputs:emissiveColor = (0.18, 0.01, 0.01)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+        def Material "white_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.97, 0.99)
+                color3f inputs:emissiveColor = (0.06, 0.06, 0.06)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+        def Material "blue_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.62, 0.96)
+                color3f inputs:emissiveColor = (0.05, 0.18, 0.3)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "cyan_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.82, 0.78)
+                color3f inputs:emissiveColor = (0.04, 0.2, 0.18)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "bore_dark"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.02, 0.03, 0.04)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+    def Xform "fixed"
+    {
+    }
+    def Xform "moving" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI"]
+    )
+    {
+        float physics:mass = 0.015
+        float3 physics:diagonalInertia = (1.2e-5, 1.2e-5, 1.2e-5)
+        bool physics:rigidBodyEnabled = 1
+        float physxRigidBody:linearDamping = 1.0
+        float physxRigidBody:angularDamping = 2.0
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+        def Mesh "RubberTip" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/rubber>
+            float3[] extent = [(-0.0046, -0.0046, -0.006), (0.0046, 0.0046, 0.012)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 21, 20, 1, 2, 22, 21, 2, 3, 23, 22, 3, 4, 24, 23, 4, 5, 25, 24, 5, 6, 26, 25, 6, 7, 27, 26, 7, 8, 28, 27, 8, 9, 29, 28, 9, 10, 30, 29, 10, 11, 31, 30, 11, 12, 32, 31, 12, 13, 33, 32, 13, 14, 34, 33, 14, 15, 35, 34, 15, 16, 36, 35, 16, 17, 37, 36, 17, 18, 38, 37, 18, 19, 39, 38, 19, 0, 20, 39, 40, 1, 0, 40, 2, 1, 40, 3, 2, 40, 4, 3, 40, 5, 4, 40, 6, 5, 40, 7, 6, 40, 8, 7, 40, 9, 8, 40, 10, 9, 40, 11, 10, 40, 12, 11, 40, 13, 12, 40, 14, 13, 40, 15, 14, 40, 16, 15, 40, 17, 16, 40, 18, 17, 40, 19, 18, 40, 0, 19, 41, 20, 21, 41, 21, 22, 41, 22, 23, 41, 23, 24, 41, 24, 25, 41, 25, 26, 41, 26, 27, 41, 27, 28, 41, 28, 29, 41, 29, 30, 41, 30, 31, 41, 31, 32, 41, 32, 33, 41, 33, 34, 41, 34, 35, 41, 35, 36, 41, 36, 37, 41, 37, 38, 41, 38, 39, 41, 39, 20]
+            point3f[] points = [(0.0046, 0, -0.006), (0.00437486, 0.001421478, -0.006), (0.003721478, 0.002703812, -0.006), (0.002703812, 0.003721478, -0.006), (0.001421478, 0.00437486, -0.006), (2.816688e-19, 0.0046, -0.006), (-0.001421478, 0.00437486, -0.006), (-0.002703812, 0.003721478, -0.006), (-0.003721478, 0.002703812, -0.006), (-0.00437486, 0.001421478, -0.006), (-0.0046, 5.633375e-19, -0.006), (-0.00437486, -0.001421478, -0.006), (-0.003721478, -0.002703812, -0.006), (-0.002703812, -0.003721478, -0.006), (-0.001421478, -0.00437486, -0.006), (-8.450063e-19, -0.0046, -0.006), (0.001421478, -0.00437486, -0.006), (0.002703812, -0.003721478, -0.006), (0.003721478, -0.002703812, -0.006), (0.00437486, -0.001421478, -0.006), (0.0046, 0, 0.012), (0.00437486, 0.001421478, 0.012), (0.003721478, 0.002703812, 0.012), (0.002703812, 0.003721478, 0.012), (0.001421478, 0.00437486, 0.012), (2.816688e-19, 0.0046, 0.012), (-0.001421478, 0.00437486, 0.012), (-0.002703812, 0.003721478, 0.012), (-0.003721478, 0.002703812, 0.012), (-0.00437486, 0.001421478, 0.012), (-0.0046, 5.633375e-19, 0.012), (-0.00437486, -0.001421478, 0.012), (-0.003721478, -0.002703812, 0.012), (-0.002703812, -0.003721478, 0.012), (-0.001421478, -0.00437486, 0.012), (-8.450063e-19, -0.0046, 0.012), (0.001421478, -0.00437486, 0.012), (0.002703812, -0.003721478, 0.012), (0.003721478, -0.002703812, 0.012), (0.00437486, -0.001421478, 0.012), (0, 0, -0.006), (0, 0, 0.012)]
+            uniform token subdivisionScheme = "none"
+        }
+        def Mesh "PlungerRod" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/steel>
+            float3[] extent = [(-0.0046, -0.0046, 0.012), (0.0046, 0.0046, 0.05)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 21, 20, 1, 2, 22, 21, 2, 3, 23, 22, 3, 4, 24, 23, 4, 5, 25, 24, 5, 6, 26, 25, 6, 7, 27, 26, 7, 8, 28, 27, 8, 9, 29, 28, 9, 10, 30, 29, 10, 11, 31, 30, 11, 12, 32, 31, 12, 13, 33, 32, 13, 14, 34, 33, 14, 15, 35, 34, 15, 16, 36, 35, 16, 17, 37, 36, 17, 18, 38, 37, 18, 19, 39, 38, 19, 0, 20, 39, 40, 1, 0, 40, 2, 1, 40, 3, 2, 40, 4, 3, 40, 5, 4, 40, 6, 5, 40, 7, 6, 40, 8, 7, 40, 9, 8, 40, 10, 9, 40, 11, 10, 40, 12, 11, 40, 13, 12, 40, 14, 13, 40, 15, 14, 40, 16, 15, 40, 17, 16, 40, 18, 17, 40, 19, 18, 40, 0, 19, 41, 20, 21, 41, 21, 22, 41, 22, 23, 41, 23, 24, 41, 24, 25, 41, 25, 26, 41, 26, 27, 41, 27, 28, 41, 28, 29, 41, 29, 30, 41, 30, 31, 41, 31, 32, 41, 32, 33, 41, 33, 34, 41, 34, 35, 41, 35, 36, 41, 36, 37, 41, 37, 38, 41, 38, 39, 41, 39, 20]
+            point3f[] points = [(0.0046, 0, 0.012), (0.00437486, 0.001421478, 0.012), (0.003721478, 0.002703812, 0.012), (0.002703812, 0.003721478, 0.012), (0.001421478, 0.00437486, 0.012), (2.816688e-19, 0.0046, 0.012), (-0.001421478, 0.00437486, 0.012), (-0.002703812, 0.003721478, 0.012), (-0.003721478, 0.002703812, 0.012), (-0.00437486, 0.001421478, 0.012), (-0.0046, 5.633375e-19, 0.012), (-0.00437486, -0.001421478, 0.012), (-0.003721478, -0.002703812, 0.012), (-0.002703812, -0.003721478, 0.012), (-0.001421478, -0.00437486, 0.012), (-8.450063e-19, -0.0046, 0.012), (0.001421478, -0.00437486, 0.012), (0.002703812, -0.003721478, 0.012), (0.003721478, -0.002703812, 0.012), (0.00437486, -0.001421478, 0.012), (0.0046, 0, 0.05), (0.00437486, 0.001421478, 0.05), (0.003721478, 0.002703812, 0.05), (0.002703812, 0.003721478, 0.05), (0.001421478, 0.00437486, 0.05), (2.816688e-19, 0.0046, 0.05), (-0.001421478, 0.00437486, 0.05), (-0.002703812, 0.003721478, 0.05), (-0.003721478, 0.002703812, 0.05), (-0.00437486, 0.001421478, 0.05), (-0.0046, 5.633375e-19, 0.05), (-0.00437486, -0.001421478, 0.05), (-0.003721478, -0.002703812, 0.05), (-0.002703812, -0.003721478, 0.05), (-0.001421478, -0.00437486, 0.05), (-8.450063e-19, -0.0046, 0.05), (0.001421478, -0.00437486, 0.05), (0.002703812, -0.003721478, 0.05), (0.003721478, -0.002703812, 0.05), (0.00437486, -0.001421478, 0.05), (0, 0, 0.012), (0, 0, 0.05)]
+            uniform token subdivisionScheme = "none"
+        }
+        def Mesh "TBarHandle" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/crimson>
+            bool physics:collisionEnabled = 1
+            uniform token physics:approximation = "convexHull"
+            float physxCollision:contactOffset = 0.0012
+            float physxCollision:restOffset = 0
+            float3[] extent = [(-0.008, -0.026, 0.05), (0.008, 0.026, 0.066)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+            point3f[] points = [(-0.008, -0.026, 0.05), (0.008, -0.026, 0.05), (0.008, 0.026, 0.05), (-0.008, 0.026, 0.05), (-0.008, -0.026, 0.066), (0.008, -0.026, 0.066), (0.008, 0.026, 0.066), (-0.008, 0.026, 0.066)]
+            uniform token subdivisionScheme = "none"
+        }
+        def Mesh "TBarEndCap_0" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/steel>
+            float3[] extent = [(-0.0085, -0.0295, 0.0495), (0.0085, -0.0255, 0.0665)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 21, 20, 1, 2, 22, 21, 2, 3, 23, 22, 3, 4, 24, 23, 4, 5, 25, 24, 5, 6, 26, 25, 6, 7, 27, 26, 7, 8, 28, 27, 8, 9, 29, 28, 9, 10, 30, 29, 10, 11, 31, 30, 11, 12, 32, 31, 12, 13, 33, 32, 13, 14, 34, 33, 14, 15, 35, 34, 15, 16, 36, 35, 16, 17, 37, 36, 17, 18, 38, 37, 18, 19, 39, 38, 19, 0, 20, 39, 40, 1, 0, 40, 2, 1, 40, 3, 2, 40, 4, 3, 40, 5, 4, 40, 6, 5, 40, 7, 6, 40, 8, 7, 40, 9, 8, 40, 10, 9, 40, 11, 10, 40, 12, 11, 40, 13, 12, 40, 14, 13, 40, 15, 14, 40, 16, 15, 40, 17, 16, 40, 18, 17, 40, 19, 18, 40, 0, 19, 41, 20, 21, 41, 21, 22, 41, 22, 23, 41, 23, 24, 41, 24, 25, 41, 25, 26, 41, 26, 27, 41, 27, 28, 41, 28, 29, 41, 29, 30, 41, 30, 31, 41, 31, 32, 41, 32, 33, 41, 33, 34, 41, 34, 35, 41, 35, 36, 41, 36, 37, 41, 37, 38, 41, 38, 39, 41, 39, 20]
+            point3f[] points = [(0.0085, -0.0295, 0.058), (0.00808398, -0.0295, 0.06062664), (0.006876644, -0.0295, 0.06299617), (0.004996175, -0.0295, 0.06487664), (0.002626644, -0.0295, 0.06608398), (5.204749e-19, -0.0295, 0.0665), (-0.002626644, -0.0295, 0.06608398), (-0.004996175, -0.0295, 0.06487664), (-0.006876644, -0.0295, 0.06299617), (-0.00808398, -0.0295, 0.06062664), (-0.0085, -0.0295, 0.058), (-0.00808398, -0.0295, 0.05537336), (-0.006876644, -0.0295, 0.05300383), (-0.004996175, -0.0295, 0.05112336), (-0.002626644, -0.0295, 0.04991602), (-1.561425e-18, -0.0295, 0.0495), (0.002626644, -0.0295, 0.04991602), (0.004996175, -0.0295, 0.05112336), (0.006876644, -0.0295, 0.05300383), (0.00808398, -0.0295, 0.05537336), (0.0085, -0.0255, 0.058), (0.00808398, -0.0255, 0.06062664), (0.006876644, -0.0255, 0.06299617), (0.004996175, -0.0255, 0.06487664), (0.002626644, -0.0255, 0.06608398), (5.204749e-19, -0.0255, 0.0665), (-0.002626644, -0.0255, 0.06608398), (-0.004996175, -0.0255, 0.06487664), (-0.006876644, -0.0255, 0.06299617), (-0.00808398, -0.0255, 0.06062664), (-0.0085, -0.0255, 0.058), (-0.00808398, -0.0255, 0.05537336), (-0.006876644, -0.0255, 0.05300383), (-0.004996175, -0.0255, 0.05112336), (-0.002626644, -0.0255, 0.04991602), (-1.561425e-18, -0.0255, 0.0495), (0.002626644, -0.0255, 0.04991602), (0.004996175, -0.0255, 0.05112336), (0.006876644, -0.0255, 0.05300383), (0.00808398, -0.0255, 0.05537336), (0, -0.0295, 0.058), (0, -0.0255, 0.058)]
+            uniform token subdivisionScheme = "none"
+        }
+        def Mesh "TBarEndCap_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/steel>
+            float3[] extent = [(-0.0085, 0.0255, 0.0495), (0.0085, 0.0295, 0.0665)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+            int[] faceVertexIndices = [0, 1, 21, 20, 1, 2, 22, 21, 2, 3, 23, 22, 3, 4, 24, 23, 4, 5, 25, 24, 5, 6, 26, 25, 6, 7, 27, 26, 7, 8, 28, 27, 8, 9, 29, 28, 9, 10, 30, 29, 10, 11, 31, 30, 11, 12, 32, 31, 12, 13, 33, 32, 13, 14, 34, 33, 14, 15, 35, 34, 15, 16, 36, 35, 16, 17, 37, 36, 17, 18, 38, 37, 18, 19, 39, 38, 19, 0, 20, 39, 40, 1, 0, 40, 2, 1, 40, 3, 2, 40, 4, 3, 40, 5, 4, 40, 6, 5, 40, 7, 6, 40, 8, 7, 40, 9, 8, 40, 10, 9, 40, 11, 10, 40, 12, 11, 40, 13, 12, 40, 14, 13, 40, 15, 14, 40, 16, 15, 40, 17, 16, 40, 18, 17, 40, 19, 18, 40, 0, 19, 41, 20, 21, 41, 21, 22, 41, 22, 23, 41, 23, 24, 41, 24, 25, 41, 25, 26, 41, 26, 27, 41, 27, 28, 41, 28, 29, 41, 29, 30, 41, 30, 31, 41, 31, 32, 41, 32, 33, 41, 33, 34, 41, 34, 35, 41, 35, 36, 41, 36, 37, 41, 37, 38, 41, 38, 39, 41, 39, 20]
+            point3f[] points = [(0.0085, 0.0255, 0.058), (0.00808398, 0.0255, 0.06062664), (0.006876644, 0.0255, 0.06299617), (0.004996175, 0.0255, 0.06487664), (0.002626644, 0.0255, 0.06608398), (5.204749e-19, 0.0255, 0.0665), (-0.002626644, 0.0255, 0.06608398), (-0.004996175, 0.0255, 0.06487664), (-0.006876644, 0.0255, 0.06299617), (-0.00808398, 0.0255, 0.06062664), (-0.0085, 0.0255, 0.058), (-0.00808398, 0.0255, 0.05537336), (-0.006876644, 0.0255, 0.05300383), (-0.004996175, 0.0255, 0.05112336), (-0.002626644, 0.0255, 0.04991602), (-1.561425e-18, 0.0255, 0.0495), (0.002626644, 0.0255, 0.04991602), (0.004996175, 0.0255, 0.05112336), (0.006876644, 0.0255, 0.05300383), (0.00808398, 0.0255, 0.05537336), (0.0085, 0.0295, 0.058), (0.00808398, 0.0295, 0.06062664), (0.006876644, 0.0295, 0.06299617), (0.004996175, 0.0295, 0.06487664), (0.002626644, 0.0295, 0.06608398), (5.204749e-19, 0.0295, 0.0665), (-0.002626644, 0.0295, 0.06608398), (-0.004996175, 0.0295, 0.06487664), (-0.006876644, 0.0295, 0.06299617), (-0.00808398, 0.0295, 0.06062664), (-0.0085, 0.0295, 0.058), (-0.00808398, 0.0295, 0.05537336), (-0.006876644, 0.0295, 0.05300383), (-0.004996175, 0.0295, 0.05112336), (-0.002626644, 0.0295, 0.04991602), (-1.561425e-18, 0.0295, 0.0495), (0.002626644, 0.0295, 0.04991602), (0.004996175, 0.0295, 0.05112336), (0.006876644, 0.0295, 0.05300383), (0.00808398, 0.0295, 0.05537336), (0, 0.0255, 0.058), (0, 0.0295, 0.058)]
+            uniform token subdivisionScheme = "none"
+        }
+        def Mesh "TBarTopMark" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/white_tick>
+            float3[] extent = [(-0.003, -0.012, 0.0659), (0.003, 0.012, 0.0671)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+            point3f[] points = [(-0.003, -0.012, 0.0659), (0.003, -0.012, 0.0659), (0.003, 0.012, 0.0659), (-0.003, 0.012, 0.0659), (-0.003, -0.012, 0.0671), (0.003, -0.012, 0.0671), (0.003, 0.012, 0.0671), (-0.003, 0.012, 0.0671)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+    def PhysicsPrismaticJoint "slide" (
+        prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+    )
+    {
+        uniform token physics:axis = "X"
+        rel physics:body1 = </Model/moving>
+        point3f physics:localPos0 = (0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (0.70710678, 0, -0.70710678, 0)
+        quatf physics:localRot1 = (0.70710678, 0, -0.70710678, 0)
+        float physics:lowerLimit = 0
+        float physics:upperLimit = 0.046
+        float drive:linear:physics:stiffness = 0
+        float drive:linear:physics:damping = 2.5
+        float drive:linear:physics:maxForce = 25
+        float drive:linear:physics:targetPosition = 0
+        float drive:linear:physics:targetVelocity = 0
+        uniform token drive:linear:physics:type = "force"
+    }
+}

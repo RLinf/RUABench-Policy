@@ -1,0 +1,4812 @@
+task_id: B-LEGO-PYRAMID-CONVEYOR-01
+defaults:
+  realtime_rendering: rendering/realtime_bimanual.yaml
+  robot: robots/panda/dual.yaml
+parameters:
+  required_dwell_s: 0.5
+entities:
+- entity_id: table
+  role: static
+  asset_id: match_lamp/table
+  position:
+  - 0
+  - 0
+  - 0.775
+  parameters:
+    reuse_prim: true
+    half_size:
+    - 0.4
+    - 1.75
+    - 0.025
+    support_height_m: 0.025
+- entity_id: assembly_locators
+  role: static
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/locators.yaml
+  position:
+  - -0.145
+  - 0.0
+  - 0.8
+  parameters:
+    contact_target: true
+- entity_id: screen
+  role: static
+  position:
+  - -0.34
+  - 0
+  - 0.8
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/screen.yaml
+  parameters:
+    simplify_convex_collider: true
+- entity_id: feed
+  role: conveyor
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/through_belt_preload.yaml
+  position:
+  - 0.234
+  - -0.044
+  - 0.817
+  parameters:
+    reuse_prim: false
+    contact_target: true
+    visible: false
+    speed_m_s: 0.01
+    direction:
+    - 0
+    - 1
+    - 0
+    mixed_stock: true
+    retry_lost_placement: true
+    compliant_carry: true
+    carry_transport_only: true
+    wide_stock: false
+    fixed_preload: true
+    stock_spacing_m: 0.095
+    stock_x_range_m:
+    - 0.154
+    - 0.176
+    first_pass_only: true
+    single_set_only: true
+    restrict_belt_neighbors: true
+    infeed_y_m: -1.43
+    parallel_assembly_layers:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    # Place red1 before its neighbor red2, as in the successful assembly.
+    - 1
+    - 2
+    - 3
+    - 3
+    - 4
+    - 4
+    - 5
+    moving_pick_windows_m:
+      left:
+      - -0.55
+      - 0.025
+      right:
+      - -0.025
+      - 0.55
+    damped_carry_kinds:
+    - black
+# Measure both grippers and every named support for assembly pieces. The
+# additional whole-arm force channels are unused by LEGO's predicates.
+- entity_id: yellow2
+  role: movable
+  position:
+  - 0.17487676363325313
+  - -0.75
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/yellow.yaml
+  parameters:
+    support_contacts: [table, feed, red2, red4, red3]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999999199839891
+    - 0.0
+    - 0.0
+    - 0.00040004001721433705
+    robot_contact: false
+    grasp_arm_id: right
+    conveyor_stock: true
+    stock_x: 0.17487676363325313
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.13
+    - -1.47
+    - 0.8048000000000001
+    pyramid_kind: yellow
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: black1
+  role: movable
+  position:
+  - 0.15418394441402708
+  # Start 140 mm upstream (between red1 -0.94 and red3 -1.08) to give right arm full interception lead after yellow2.
+  - -1.01
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/black.yaml
+  parameters:
+    support_contacts: [table, feed, yellow1, yellow2, assembly_locators]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999613478857591
+    - 0.0
+    - 0.0
+    - -0.008792197364474707
+    robot_contact: false
+    grasp_arm_id: right
+    conveyor_stock: true
+    stock_x: 0.15418394441402708
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.092
+    - -1.47
+    - 0.8048000000000001
+    pyramid_kind: black
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: red2
+  role: movable
+  position:
+  - 0.162
+  - -0.3500000000000001
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/red.yaml
+  parameters:
+    support_contacts: [table, feed, blue4, blue2, assembly_locators]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    robot_contact: false
+    grasp_arm_id: right
+    conveyor_stock: true
+    stock_x: 0.162
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.054000000000000006
+    - -1.47
+    - 0.8048000000000001
+    pyramid_kind: red
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: blue1
+  role: movable
+  position:
+  - 0.15460897262451131
+  - -0.46
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/blue.yaml
+  parameters:
+    support_contacts: [table, assembly_locators, feed, yellow1, black1]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999655778096032
+    - 0.0
+    - 0.0
+    - -0.008297179997232656
+    robot_contact: false
+    grasp_arm_id: left
+    conveyor_stock: true
+    stock_x: 0.15460897262451131
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.016000000000000014
+    - -1.47
+    - 0.8048000000000001
+    pyramid_kind: blue
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: red1
+  role: movable
+  position:
+  - 0.16499724036821092
+  - -0.94
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/red.yaml
+  parameters:
+    support_contacts: [table, feed, blue4, blue1, blue3]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999492535748483
+    - 0.0
+    - 0.0
+    - -0.010074238189743675
+    robot_contact: false
+    grasp_arm_id: left
+    conveyor_stock: true
+    stock_x: 0.16499724036821092
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.021999999999999992
+    - -1.47
+    - 0.8048000000000001
+    pyramid_kind: red
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: blue3
+  role: movable
+  position:
+  - 0.115
+  - -0.5900000000000001
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/blue.yaml
+  parameters:
+    support_contacts: [table, assembly_locators, feed, yellow1, black1]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999592062878131
+    - 0.0
+    - 0.0
+    - -0.009032483614532738
+    robot_contact: false
+    grasp_arm_id: left
+    conveyor_stock: true
+    stock_x: 0.115
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.06
+    - -1.47
+    - 0.8048000000000001
+    pyramid_kind: blue
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: blue6
+  role: movable
+  position:
+  - 0.15474110597558177
+  - -0.01999999999999999
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/blue.yaml
+  parameters:
+    support_contacts: [table, assembly_locators, feed, yellow1, black1]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999706996897207
+    - 0.0
+    - 0.0
+    - 0.007655048141601293
+    robot_contact: false
+    grasp_arm_id: right
+    conveyor_stock: true
+    stock_x: 0.15474110597558177
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.13
+    - -1.512
+    - 0.8048000000000001
+    pyramid_kind: blue
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: blue5
+  role: movable
+  position:
+  - 0.115
+  - -0.73
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/blue.yaml
+  parameters:
+    support_contacts: [table, assembly_locators, feed, yellow1, black1]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    robot_contact: false
+    grasp_arm_id: left
+    conveyor_stock: true
+    stock_x: 0.115
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.092
+    - -1.512
+    - 0.8048000000000001
+    pyramid_kind: blue
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: blue4
+  role: movable
+  position:
+  - 0.156
+  - -0.16999999999999998
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/blue.yaml
+  parameters:
+    support_contacts: [table, assembly_locators, feed, yellow1, black1]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    robot_contact: false
+    grasp_arm_id: right
+    conveyor_stock: true
+    stock_x: 0.156
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.054000000000000006
+    - -1.512
+    - 0.8048000000000001
+    pyramid_kind: blue
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: red3
+  role: movable
+  position:
+  - 0.165
+  - -1.08
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/red.yaml
+  parameters:
+    support_contacts: [table, feed, blue3, blue5, assembly_locators]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    robot_contact: false
+    grasp_arm_id: left
+    conveyor_stock: true
+    stock_x: 0.165
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.016000000000000014
+    - -1.512
+    - 0.8048000000000001
+    pyramid_kind: red
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: yellow1
+  role: movable
+  position:
+  - 0.17339109870890781
+  - -1.27
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/yellow.yaml
+  parameters:
+    support_contacts: [table, feed, red2, red1, red3]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999749990426542
+    - 0.0
+    - 0.0
+    - 0.007071159002855856
+    robot_contact: false
+    grasp_arm_id: left
+    conveyor_stock: true
+    stock_x: 0.17339109870890781
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.021999999999999992
+    - -1.512
+    - 0.8048000000000001
+    pyramid_kind: yellow
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: red4
+  role: movable
+  position:
+  - 0.181
+  - -0.5700000000000001
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/red.yaml
+  parameters:
+    support_contacts: [table, feed, blue2, blue6, blue5]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999685137143695
+    - 0.0
+    - 0.0
+    - 0.007935463431637636
+    robot_contact: false
+    grasp_arm_id: right
+    conveyor_stock: true
+    stock_x: 0.181
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.06
+    - -1.512
+    - 0.8048000000000001
+    pyramid_kind: red
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: blue2
+  role: movable
+  position:
+  - 0.16660584446454163
+  - 0.12000000000000001
+  - 0.82583
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/bricks/blue.yaml
+  parameters:
+    support_contacts: [table, assembly_locators, feed, yellow1, black1]
+    rigid_properties:
+      angular_damping: 2.0
+      linear_damping: 0.4
+      enable_ccd: false
+    initial_orientation_wxyz:
+    - 0.9999875049541408
+    - 0.0
+    - 0.0
+    - -0.004998993457921702
+    robot_contact: false
+    grasp_arm_id: right
+    conveyor_stock: true
+    stock_x: 0.16660584446454163
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.13
+    - -1.554
+    - 0.8048000000000001
+    pyramid_kind: blue
+    solver_position_iteration_count: 16
+    solver_velocity_iteration_count: 4
+    collider_contacts: false
+- entity_id: mixed_25
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/elbow_connector.yaml
+  position:
+  - 0.174
+  - 0.6300000000000001
+  - 0.8250299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.174
+    stock_half_z: 0.004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.092
+    - -1.554
+    - 0.804
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0.0
+    - 0.0
+    - -0.7071067811865476
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: mixed_09
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/wheel.yaml
+  position:
+  - 0.137
+  - 0.405
+  - 0.8260299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.116
+    stock_half_z: 0.005
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.054000000000000006
+    - -1.554
+    - 0.805
+    initial_orientation_wxyz:
+    - 0.9999472426086032
+    - 0.0
+    - 0.0
+    - -0.010271903399625967
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: mixed_30
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/blue2x2.yaml
+  position:
+  - 0.174
+  - 1.0899999999999999
+  - 0.82583
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.174
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.016000000000000014
+    - -1.554
+    - 0.8048000000000001
+    initial_orientation_wxyz:
+    - 0.9999858488595101
+    - 0.0
+    - 0.0
+    - 0.0053199699928535805
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: mixed_24
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/perforated_plate.yaml
+  position:
+  - 0.181
+  - 0.94
+  - 0.82583
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.181
+    stock_half_z: 0.0048000000000000004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.021999999999999992
+    - -1.554
+    - 0.8048000000000001
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0.0
+    - 0.0
+    - 0.7071067811865476
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: mixed_34
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/telescope.yaml
+  position:
+  - 0.15
+  - 0.255
+  - 0.8242299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.174
+    stock_half_z: 0.0032
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.06
+    - -1.554
+    - 0.8032
+    initial_orientation_wxyz:
+    - 0.9999168568588312
+    - 0.0
+    - 0.0
+    - 0.012894935810445705
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: mixed_33
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/curved_slope.yaml
+  position:
+  - 0.116
+  - 0.81
+  - 0.8242300121959999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.116
+    stock_half_z: 0.0032000121960000004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - -0.13
+    - -1.596
+    - 0.803200012196
+    initial_orientation_wxyz:
+    - 0.9999450700810252
+    - 0.0
+    - 0.0
+    - -0.01048126045157006
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: mixed_31
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/frog.yaml
+  position: &id001
+  - -0.092
+  - -1.596
+  - 0.8045180000000001
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.116
+    stock_half_z: 0.004518
+    stock_first_s: 135.0
+    stock_on_belt: false
+    stock_park: *id001
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0.0
+    - 0.0
+    - -0.7071067811865476
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    allow_sleep: true
+    simplify_convex_collider: true
+- entity_id: mixed_08
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/spindle.yaml
+  position: &id002
+  - -0.054000000000000006
+  - -1.596
+  - 0.8027984252
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.174
+    stock_half_z: 0.0027984252
+    stock_first_s: 147.0
+    stock_on_belt: false
+    stock_park: *id002
+    initial_orientation_wxyz:
+    - 0.9999668795931502
+    - 0.0
+    - 0.0
+    - -0.008138778577784608
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    allow_sleep: true
+    simplify_convex_collider: true
+- entity_id: mixed_06
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/grille.yaml
+  position: &id003
+  - -0.016000000000000014
+  - -1.596
+  - 0.8016000000000001
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.116
+    stock_half_z: 0.0016
+    stock_first_s: 159.0
+    stock_on_belt: false
+    stock_park: *id003
+    initial_orientation_wxyz:
+    - 0.9999829991134186
+    - 0.0
+    - 0.0
+    - -0.0058310791567872415
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    allow_sleep: true
+    simplify_convex_collider: true
+- entity_id: mixed_27
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/gear_16.yaml
+  position: &id004
+  - 0.021999999999999992
+  - -1.596
+  - 0.804
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.174
+    stock_half_z: 0.004
+    stock_first_s: 171.0
+    stock_on_belt: false
+    stock_park: *id004
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0.0
+    - 0.0
+    - 0.7071067811865476
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    allow_sleep: true
+    simplify_convex_collider: true
+- entity_id: mixed_32
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/gem.yaml
+  position: &id005
+  - 0.06
+  - -1.596
+  - 0.804
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.116
+    stock_half_z: 0.004
+    stock_first_s: 183.0
+    stock_on_belt: false
+    stock_park: *id005
+    initial_orientation_wxyz:
+    - 0.9999993861759474
+    - 0.0
+    - 0.0
+    - 0.001107992657211064
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    allow_sleep: true
+    simplify_convex_collider: true
+- entity_id: mixed_21
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/black4.yaml
+  position: &id006
+  - -0.13
+  - -1.638
+  - 0.8048000000000001
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.174
+    stock_half_z: 0.0048
+    stock_first_s: 195.0
+    stock_on_belt: false
+    stock_park: *id006
+    initial_orientation_wxyz:
+    - 0.9999979304667532
+    - 0.0
+    - 0.0
+    - -0.0020344685327089895
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    allow_sleep: true
+    simplify_convex_collider: true
+- entity_id: outer_01
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/vent_dish.yaml
+  position:
+  - 0.2750631403874025
+  - -1.1127581025401885
+  - 0.8250299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.2750631403874025
+    stock_half_z: 0.004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.078
+    - 1.54
+    - 0.804
+    initial_orientation_wxyz:
+    - 0.8647164893189877
+    - 0.0
+    - 0.0
+    - -0.5022602842151119
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_31
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/gear_16.yaml
+  position:
+  - 0.3094668784365513
+  - -1.0794004836622089
+  - 0.8250299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.3094668784365513
+    stock_half_z: 0.004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.36
+    - 1.6840000000000002
+    - 0.804
+    initial_orientation_wxyz:
+    - 0.9846351848155492
+    - 0.0
+    - 0.0
+    - 0.1746240327768467
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_03
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/treasure_chest.yaml
+  position:
+  - 0.25974433843236855
+  - -0.9337087541658069
+  - 0.82783
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.25974433843236855
+    stock_half_z: 0.0068000000000000005
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.17200000000000001
+    - 1.54
+    - 0.8068000000000001
+    initial_orientation_wxyz:
+    - 0.9874883372233748
+    - 0.0
+    - 0.0
+    - -0.15769205385121482
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_11
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/shovel.yaml
+  position:
+  - 0.30633757859342187
+  - -0.8750832721137243
+  - 0.8239747999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.30633757859342187
+    stock_half_z: 0.0029448
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.17200000000000001
+    - 1.588
+    - 0.8029448
+    initial_orientation_wxyz:
+    - 0.31273602637991044
+    - 0.0
+    - 0.0
+    - 0.9498400801209139
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_22
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/parrot.yaml
+  position:
+  - 0.26795381907323146
+  - -0.7342317189561057
+  - 0.82573
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.26795381907323146
+    stock_half_z: 0.0047
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.31300000000000006
+    - 1.6360000000000001
+    - 0.8047000000000001
+    initial_orientation_wxyz:
+    - 0.6809287189327703
+    - 0.0
+    - 0.0
+    - -0.7323496977077115
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_07
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/tyre.yaml
+  position:
+  - 0.31377477615753246
+  - -0.7059862251645316
+  - 0.8270299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.31377477615753246
+    stock_half_z: 0.006
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.36
+    - 1.54
+    - 0.806
+    initial_orientation_wxyz:
+    - 0.9655641615770375
+    - 0.0
+    - 0.0
+    - -0.2601650435358919
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_05
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/beam.yaml
+  position:
+  - 0.2590524574253252
+  - -0.5802754636943822
+  - 0.82463
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.2590524574253252
+    stock_half_z: 0.0036000000000000003
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.266
+    - 1.54
+    - 0.8036000000000001
+    initial_orientation_wxyz:
+    - 0.6573758684114421
+    - 0.0
+    - 0.0
+    - 0.7535628491574556
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_15
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/violet4.yaml
+  position:
+  - 0.3234010859290709
+  - -0.5320118561885783
+  - 0.82583
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.3234010859290709
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.36
+    - 1.588
+    - 0.8048000000000001
+    initial_orientation_wxyz:
+    - 0.41590502506056604
+    - 0.0
+    - 0.0
+    - 0.9094080547968387
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_57
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/gear_12.yaml
+  position:
+  - 0.226
+  - -0.419
+  - 0.8250299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.26115732141363385
+    stock_half_z: 0.004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.078
+    - 1.8760000000000001
+    - 0.804
+    initial_orientation_wxyz:
+    - 0.9264747604720259
+    - 0.0
+    - 0.0
+    - -0.37635690269782807
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_44
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/yellow2x2.yaml
+  position:
+  - 0.3079383059118292
+  - -0.39322995454029264
+  - 0.82583
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.3079383059118292
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.219
+    - 1.78
+    - 0.8048000000000001
+    initial_orientation_wxyz:
+    - 0.831983057452592
+    - 0.0
+    - 0.0
+    - 0.5548010383117871
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_45
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/blue2x2.yaml
+  position:
+  - 0.2769875906070937
+  - -0.23084662634180728
+  - 0.82583
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.2769875906070937
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.266
+    - 1.78
+    - 0.8048000000000001
+    initial_orientation_wxyz:
+    - 0.8553091080234089
+    - 0.0
+    - 0.0
+    - 0.5181180654370204
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_24
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/parrot.yaml
+  position:
+  - 0.227
+  - -0.18
+  - 0.82573
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.3163148474287912
+    stock_half_z: 0.0047
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.031
+    - 1.6840000000000002
+    - 0.8047000000000001
+    initial_orientation_wxyz:
+    - 0.6809287189327703
+    - 0.0
+    - 0.0
+    - -0.7323496977077115
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_02
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/treasure_chest.yaml
+  position:
+  - 0.228
+  - -0.053
+  - 0.82783
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.2689269183201364
+    stock_half_z: 0.0068000000000000005
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.125
+    - 1.54
+    - 0.8068000000000001
+    initial_orientation_wxyz:
+    - 0.9874883372233748
+    - 0.0
+    - 0.0
+    - -0.15769205385121482
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_49
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/yellow2x2.yaml
+  position:
+  - 0.3319201692975743
+  - -0.025573485321987922
+  - 0.82583
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.3319201692975743
+    stock_half_z: 0.0048
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.078
+    - 1.828
+    - 0.8048000000000001
+    initial_orientation_wxyz:
+    - 0.831983057452592
+    - 0.0
+    - 0.0
+    - 0.5548010383117871
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_27
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/window_frame.yaml
+  position:
+  - 0.26278875090754866
+  - 0.0972293033229688
+  - 0.8250299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.26278875090754866
+    stock_half_z: 0.004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.17200000000000001
+    - 1.6840000000000002
+    - 0.804
+    initial_orientation_wxyz:
+    - 0.8217045585718018
+    - 0.0
+    - 0.0
+    - 0.5699136938364618
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_28
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/window_frame.yaml
+  position:
+  - 0.3147489236385468
+  - 0.16830266165086288
+  - 0.8250299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.3147489236385468
+    stock_half_z: 0.004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.219
+    - 1.6840000000000002
+    - 0.804
+    initial_orientation_wxyz:
+    - 0.8217045585718018
+    - 0.0
+    - 0.0
+    - 0.5699136938364618
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_12
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/shovel.yaml
+  position:
+  - 0.264281206860851
+  - 0.29256236990264906
+  - 0.8239747999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.264281206860851
+    stock_half_z: 0.0029448
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.219
+    - 1.588
+    - 0.8029448
+    initial_orientation_wxyz:
+    - 0.31273602637991044
+    - 0.0
+    - 0.0
+    - 0.9498400801209139
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_18
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/perforated_plate.yaml
+  position:
+  - 0.3333098070918219
+  - 0.3208518949994275
+  - 0.82583
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.3333098070918219
+    stock_half_z: 0.0048000000000000004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.125
+    - 1.6360000000000001
+    - 0.8048000000000001
+    initial_orientation_wxyz:
+    - 0.4046551576160472
+    - 0.0
+    - 0.0
+    - 0.914469356192285
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_00
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/vent_dish.yaml
+  position:
+  - 0.2670796868188986
+  - 0.47869584158394485
+  - 0.8250299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.2670796868188986
+    stock_half_z: 0.004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.031
+    - 1.54
+    - 0.804
+    initial_orientation_wxyz:
+    - 0.8647164893189877
+    - 0.0
+    - 0.0
+    - -0.5022602842151119
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_38
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/ring_tile.yaml
+  position:
+  - 0.31413612529377005
+  - 0.5166289669017124
+  - 0.82263
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.31413612529377005
+    stock_half_z: 0.0016
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.31300000000000006
+    - 1.732
+    - 0.8016000000000001
+    initial_orientation_wxyz:
+    - 0.15502297872697318
+    - 0.0
+    - 0.0
+    - 0.9879108644339408
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_40
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/curved_slope.yaml
+  position:
+  - 0.26201864586699586
+  - 0.6218924905154344
+  - 0.8242300121959999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.26201864586699586
+    stock_half_z: 0.0032000121960000004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.031
+    - 1.78
+    - 0.803200012196
+    initial_orientation_wxyz:
+    - 0.2762359563828984
+    - 0.0
+    - 0.0
+    - -0.9610898482458471
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_29
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/handlebar.yaml
+  position:
+  - 0.33856318317255946
+  - 0.6596335883211129
+  - 0.8246298954
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.33856318317255946
+    stock_half_z: 0.0035998954000000002
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.266
+    - 1.6840000000000002
+    - 0.8035998954000001
+    initial_orientation_wxyz:
+    - 0.7034358022723132
+    - 0.0
+    - 0.0
+    - -0.710758800213903
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_56
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/gear_12.yaml
+  position:
+  - 0.27358723055932704
+  - 0.7870202075637724
+  - 0.8250299999999999
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.27358723055932704
+    stock_half_z: 0.004
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.031
+    - 1.8760000000000001
+    - 0.804
+    initial_orientation_wxyz:
+    - 0.9264747604720259
+    - 0.0
+    - 0.0
+    - -0.37635690269782807
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_34
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/barrel.yaml
+  position:
+  - 0.3257971796227332
+  - 0.8499210834981796
+  - 0.82903020218048
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.3257971796227332
+    stock_half_z: 0.008000202180480002
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.125
+    - 1.732
+    - 0.8080002021804801
+    initial_orientation_wxyz:
+    - 0.25250913333533676
+    - 0.0
+    - 0.0
+    - 0.9675945109301919
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+- entity_id: outer_35
+  role: movable
+  asset: ../../resources/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/barrel.yaml
+  position:
+  - 0.27353474470896844
+  - 0.975417619175305
+  - 0.82903020218048
+  parameters:
+    support_contacts: []
+    conveyor_stock: true
+    stock_x: 0.27353474470896844
+    stock_half_z: 0.008000202180480002
+    stock_first_s: 0.0
+    stock_on_belt: true
+    stock_park:
+    - 0.17200000000000001
+    - 1.732
+    - 0.8080002021804801
+    initial_orientation_wxyz:
+    - 0.25250913333533676
+    - 0.0
+    - 0.0
+    - 0.9675945109301919
+    outer_stock: true
+    solver_position_iteration_count: 1
+    solver_velocity_iteration_count: 1
+    rigid_properties:
+      enable_ccd: false
+      sleep_threshold: 0.02
+    collider_contacts: false
+    robot_contact: false
+    passive_contacts: true
+    simplify_convex_collider: true
+expert:
+  steps:
+  - timeout_s: 270
+    arms:
+      left:
+        steps:
+        - robot_id: left
+          skill: wait
+          timeout_s: 2
+          condition:
+            name: start_pyramid_pipeline
+        - skill: wait
+          robot_id: left
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: blue1
+            range_m:
+            - -1.249
+            - -0.002999999999999999
+        - robot_id: left
+          skill: grasp
+          object_id: blue1
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.14
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0030
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - blue1
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: left
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 1
+            page: 1
+        - robot_id: left
+          skill: place
+          object_id: blue1
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: blue1
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.16
+            transport_height_m: 1.06
+            lifted_height_m: 1.06
+            retreat_height_m: 1.14
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.044
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0
+            placement_root_height_m: 0.0
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            placement_support_ids:
+            - table
+            - assembly_locators
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            release_on_support: true
+            stop_on_support: true
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - blue1
+            - - link6
+              - link7
+              - link8
+          - - assembly_locators
+            - - held_object
+              - link7
+              - link8
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+          release_when:
+            name: base_fit_before_release
+            object_id: blue1
+            xy_m: 0.0011
+            angle_rad: 0.045
+        - skill: slow_press
+          robot_id: left
+          target_id: blue1
+          timeout_s: 23
+          settings:
+            approach_height_m: 0.019
+            retreat_height_m: 0.023
+            stroke_m: 0.0025714285714285713
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: base_at_locator
+            object_id: blue1
+        - robot_id: left
+          skill: move
+          position_m:
+          - -0.025
+          - -0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: left
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 1
+        - skill: wait
+          robot_id: left
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: blue3
+            range_m:
+            - -1.249
+            - -0.002999999999999999
+        - robot_id: left
+          skill: grasp
+          object_id: blue3
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.14
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0030
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - blue3
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: left
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 3
+            page: 1
+        - robot_id: left
+          skill: place
+          object_id: blue3
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: blue3
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.16
+            transport_height_m: 1.16
+            lifted_height_m: 1.06
+            retreat_height_m: 1.14
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.044
+            release_duration_s: 0.45
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0035
+            placement_root_height_m: 0.0
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.12
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            grasp_clearance_m: 0.0065
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            placement_support_ids:
+            - table
+            - assembly_locators
+            release_on_support: false
+            stop_on_support: false
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - blue3
+            - - link6
+              - link7
+              - link8
+          - - assembly_locators
+            - - held_object
+              - link7
+              - link8
+          - - blue1
+            - - held_object
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+          release_when:
+            name: base_aligned_at_release_height
+            object_id: blue3
+            height_m: 0.0035
+        - skill: slow_press
+          robot_id: left
+          target_id: blue3
+          timeout_s: 23
+          settings:
+            approach_height_m: 0.019
+            retreat_height_m: 0.023
+            stroke_m: 0.0025714285714285713
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: base_at_locator
+            object_id: blue3
+        - robot_id: left
+          skill: move
+          position_m:
+          - -0.025
+          - -0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: left
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 3
+        - skill: wait
+          robot_id: left
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: blue5
+            range_m:
+            - -1.249
+            - -0.002999999999999999
+        - robot_id: left
+          skill: grasp
+          object_id: blue5
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.0
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0030
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - blue5
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: left
+          skill: move_object
+          object_id: blue5
+          orientation_wxyz:
+          - 0.9238795325112867
+          - 0.0
+          - 0.0
+          - 0.3826834323650898
+          orientation_path_tolerance_rad: 0.95
+          gripper_closing_effort_n: 8.0
+          tolerance_m: 0.012
+          orientation_tolerance_rad: 0.07
+          contacts:
+          - - table
+            - - held_object
+              - link7
+              - link8
+          timeout_s: 12
+          target_query: pyramid_side_turn
+        - robot_id: left
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 5
+            page: 1
+        - robot_id: left
+          skill: move_object
+          object_id: blue5
+          orientation_wxyz:
+          - 0.7071067811865476
+          - 0.0
+          - 0.0
+          - 0.7071067811865475
+          orientation_path_tolerance_rad: 0.95
+          gripper_closing_effort_n: 8.0
+          tolerance_m: 0.012
+          orientation_tolerance_rad: 0.07
+          contacts:
+          - - table
+            - - held_object
+              - link7
+              - link8
+          timeout_s: 12
+          target_query: pyramid_side_turn
+        - robot_id: left
+          skill: place
+          object_id: blue5
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: blue5
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 1.28
+            approach_clearance_m: 0.09
+            transport_height_m: 1.06
+            lifted_height_m: 0.92
+            retreat_height_m: 1.0
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.024
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0035
+            placement_root_height_m: 0.0
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 1.5707963267948968
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            placement_support_ids:
+            - table
+            - assembly_locators
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            release_on_support: false
+            stop_on_support: false
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            fallback_release_clearance_m: 0.009
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - blue5
+            - - link6
+              - link7
+              - link8
+          - - assembly_locators
+            - - held_object
+              - link7
+              - link8
+          - - blue6
+            - - held_object
+              - link7
+              - link8
+          - - blue3
+            - - held_object
+              - link7
+              - link8
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - blue1
+            - - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+          release_when:
+            name: base_aligned_at_release_height
+            object_id: blue5
+            height_m: 0.0035
+        - skill: slow_press
+          robot_id: left
+          target_id: blue5
+          timeout_s: 23
+          settings:
+            approach_height_m: 0.019
+            retreat_height_m: 0.023
+            stroke_m: 0.0025714285714285713
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: base_at_locator
+            object_id: blue5
+        - robot_id: left
+          skill: move
+          position_m:
+          - -0.025
+          - -0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: left
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 5
+        - skill: wait
+          robot_id: left
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: red1
+            range_m:
+            - -1.249
+            - -0.002999999999999999
+        - robot_id: left
+          skill: grasp
+          object_id: red1
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.14
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0025
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - red1
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: left
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 6
+            page: 2
+        - robot_id: left
+          skill: place
+          object_id: red1
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: red1
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.16
+            transport_height_m: 1.06
+            lifted_height_m: 1.06
+            retreat_height_m: 1.14
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.044
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0020
+            placement_root_height_m: 0.00042857142857142855
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            held_time_scale: 1.15
+            placement_descent_orientation_path_tolerance_rad: 0.12
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            placement_support_ids:
+            - blue4
+            - blue1
+            - blue3
+            release_on_support: false
+            stop_on_support: false
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - red1
+            - - link6
+              - link7
+              - link8
+          - - blue4
+            - - held_object
+          - - blue1
+            - - held_object
+          - - blue3
+            - - held_object
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+        - skill: slow_press
+          robot_id: left
+          target_id: red1
+          timeout_s: 22
+          settings:
+            approach_height_m: 0.021
+            retreat_height_m: 0.025
+            stroke_m: 0.002857142857142857
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: studs_engaged
+            object_id: red1
+        - robot_id: left
+          skill: move
+          position_m:
+          - -0.025
+          - -0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: left
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 6
+        - skill: wait
+          robot_id: left
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: red3
+            range_m:
+            - -1.249
+            - -0.002999999999999999
+        - robot_id: left
+          skill: grasp
+          object_id: red3
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.0
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0030
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            descent_linear_axis: z
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - red3
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: left
+          skill: move_object
+          object_id: red3
+          orientation_wxyz:
+          - 0.9238795325112867
+          - 0.0
+          - 0.0
+          - 0.3826834323650898
+          orientation_path_tolerance_rad: 0.95
+          gripper_closing_effort_n: 8.0
+          tolerance_m: 0.012
+          orientation_tolerance_rad: 0.07
+          contacts:
+          - - table
+            - - held_object
+              - link7
+              - link8
+          timeout_s: 12
+          target_query: pyramid_side_turn
+        - robot_id: left
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 9
+            page: 2
+        - robot_id: left
+          skill: move_object
+          object_id: red3
+          orientation_wxyz:
+          - 0.7071067811865476
+          - 0.0
+          - 0.0
+          - 0.7071067811865475
+          orientation_path_tolerance_rad: 0.95
+          gripper_closing_effort_n: 8.0
+          tolerance_m: 0.012
+          orientation_tolerance_rad: 0.07
+          contacts:
+          - - table
+            - - held_object
+              - link7
+              - link8
+          timeout_s: 12
+          target_query: pyramid_side_turn
+        - robot_id: left
+          skill: place
+          object_id: red3
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: red3
+            dwell_s: 0.15
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 1.28
+            approach_clearance_m: 0.09
+            transport_height_m: 1.06
+            lifted_height_m: 0.92
+            retreat_height_m: 1.0
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.024
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0055
+            placement_root_height_m: 0.00042857142857142855
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 1.5707963267948968
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            held_time_scale: 1.4
+            placement_descent_orientation_path_tolerance_rad: 0.12
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            placement_support_ids:
+            - blue3
+            - blue5
+            release_on_support: false
+            stop_on_support: false
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            fallback_release_clearance_m: 0.013
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - red3
+            - - link6
+              - link7
+              - link8
+          - - blue3
+            - - held_object
+          - - blue5
+            - - held_object
+          - - red1
+            - - held_object
+          - - red4
+            - - held_object
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+        - skill: slow_press
+          robot_id: left
+          target_id: red3
+          timeout_s: 22
+          settings:
+            approach_height_m: 0.021
+            retreat_height_m: 0.028
+            stroke_m: 0.002857142857142857
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: studs_engaged
+            object_id: red3
+        - robot_id: left
+          skill: move
+          position_m:
+          - -0.025
+          - -0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: left
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 9
+        - skill: wait
+          robot_id: left
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: yellow1
+            range_m:
+            - -1.249
+            - -0.002999999999999999
+        - robot_id: left
+          skill: grasp
+          object_id: yellow1
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.09
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0025
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.6
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 3.0
+            intercept_settle_s: 0.65
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - yellow1
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: left
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 11
+            page: 3
+        - robot_id: left
+          skill: place
+          object_id: yellow1
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: yellow1
+            dwell_s: 0.15
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.1
+            transport_height_m: 1.06
+            lifted_height_m: 0.965
+            retreat_height_m: 1.09
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.044
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0020
+            placement_root_height_m: 0.00042857142857142855
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            held_time_scale: 1.15
+            placement_descent_orientation_path_tolerance_rad: 0.12
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            placement_support_ids:
+            - red2
+            - red1
+            - red3
+            release_on_support: false
+            stop_on_support: false
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            fallback_release_clearance_m: 0.012
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - yellow1
+            - - link6
+              - link7
+              - link8
+          - - red2
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - red1
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - red3
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - yellow2
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+        - skill: slow_press
+          robot_id: left
+          target_id: yellow1
+          timeout_s: 22
+          settings:
+            approach_height_m: 0.021
+            retreat_height_m: 0.028
+            stroke_m: 0.002857142857142857
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: studs_engaged
+            object_id: yellow1
+        - robot_id: left
+          skill: move
+          position_m:
+          - -0.025
+          - -0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: left
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 11
+      right:
+        steps:
+        - robot_id: right
+          skill: wait
+          timeout_s: 2
+          condition:
+            name: start_pyramid_pipeline
+        - skill: wait
+          robot_id: right
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: blue2
+            range_m:
+            - -1.249
+            - 0.522
+        - robot_id: right
+          skill: grasp
+          object_id: blue2
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.14
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0025
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+            conveyor_capture_height_tolerance_m: 0.0022
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - blue2
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: right
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 0
+            page: 1
+        - robot_id: right
+          skill: place
+          object_id: blue2
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: blue2
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.16
+            transport_height_m: 1.06
+            lifted_height_m: 1.06
+            retreat_height_m: 1.14
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.044
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0
+            placement_root_height_m: 0.0
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            placement_support_ids:
+            - table
+            - assembly_locators
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            release_on_support: true
+            stop_on_support: true
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - blue2
+            - - link6
+              - link7
+              - link8
+          - - assembly_locators
+            - - held_object
+              - link7
+              - link8
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+          release_when:
+            name: base_fit_before_release
+            object_id: blue2
+            xy_m: 0.0011
+            angle_rad: 0.045
+        - skill: slow_press
+          robot_id: right
+          target_id: blue2
+          timeout_s: 23
+          settings:
+            approach_height_m: 0.019
+            retreat_height_m: 0.023
+            stroke_m: 0.0025714285714285713
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: base_at_locator
+            object_id: blue2
+        - robot_id: right
+          skill: move
+          position_m:
+          - -0.025
+          - 0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: right
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 0
+        - skill: wait
+          robot_id: right
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: blue6
+            range_m:
+            - -1.249
+            - 0.522
+        - robot_id: right
+          skill: grasp
+          object_id: blue6
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.14
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0030
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - blue6
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: right
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 2
+            page: 1
+        - robot_id: right
+          skill: place
+          object_id: blue6
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: blue6
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.16
+            transport_height_m: 1.06
+            lifted_height_m: 1.06
+            retreat_height_m: 1.14
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.044
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0
+            placement_root_height_m: 0.0
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            placement_support_ids:
+            - table
+            - assembly_locators
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            release_on_support: true
+            stop_on_support: true
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - blue6
+            - - link6
+              - link7
+              - link8
+          - - assembly_locators
+            - - held_object
+              - link7
+              - link8
+          - - blue2
+            - - held_object
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+          release_when:
+            name: base_fit_before_release
+            object_id: blue6
+            xy_m: 0.0011
+            angle_rad: 0.045
+        - skill: slow_press
+          robot_id: right
+          target_id: blue6
+          timeout_s: 23
+          settings:
+            approach_height_m: 0.019
+            retreat_height_m: 0.023
+            stroke_m: 0.0025714285714285713
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: base_at_locator
+            object_id: blue6
+        - robot_id: right
+          skill: move
+          position_m:
+          - -0.025
+          - 0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: right
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 2
+        - skill: wait
+          robot_id: right
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: blue4
+            range_m:
+            - -1.249
+            - 0.522
+        - robot_id: right
+          skill: grasp
+          object_id: blue4
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.0
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0030
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - blue4
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: right
+          skill: move_object
+          object_id: blue4
+          orientation_wxyz:
+          - 0.9238795325112867
+          - 0.0
+          - 0.0
+          - -0.3826834323650898
+          orientation_path_tolerance_rad: 0.95
+          gripper_closing_effort_n: 8.0
+          tolerance_m: 0.012
+          orientation_tolerance_rad: 0.07
+          contacts:
+          - - table
+            - - held_object
+              - link7
+              - link8
+          timeout_s: 12
+          target_query: pyramid_side_turn
+        - robot_id: right
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 4
+            page: 1
+        - robot_id: right
+          skill: move_object
+          object_id: blue4
+          orientation_wxyz:
+          - 0.7071067811865476
+          - 0.0
+          - 0.0
+          - -0.7071067811865475
+          orientation_path_tolerance_rad: 0.95
+          gripper_closing_effort_n: 8.0
+          tolerance_m: 0.012
+          orientation_tolerance_rad: 0.07
+          contacts:
+          - - table
+            - - held_object
+              - link7
+              - link8
+          timeout_s: 12
+          target_query: pyramid_side_turn
+        - robot_id: right
+          skill: place
+          object_id: blue4
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: blue4
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 1.28
+            approach_clearance_m: 0.09
+            transport_height_m: 1.06
+            lifted_height_m: 0.92
+            retreat_height_m: 1.0
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.024
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0035
+            placement_root_height_m: 0.0
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: -1.5707963267948968
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            held_time_scale: 1.35
+            placement_entry_clearance_m: 0.025
+            placement_prelower_linear_z: true
+            placement_descent_orientation_path_tolerance_rad: 0.12
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            placement_support_ids:
+            - table
+            - assembly_locators
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            release_on_support: false
+            stop_on_support: false
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - blue4
+            - - link6
+              - link7
+              - link8
+          - - assembly_locators
+            - - held_object
+              - link7
+              - link8
+          - - blue2
+            - - held_object
+              - link7
+              - link8
+          - - blue1
+            - - held_object
+              - link7
+              - link8
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+          - - blue6
+            - - link7
+              - link8
+          - - blue3
+            - - link7
+              - link8
+          release_when:
+            name: base_aligned_at_release_height
+            object_id: blue4
+            height_m: 0.0035
+        - skill: slow_press
+          robot_id: right
+          target_id: blue4
+          timeout_s: 23
+          settings:
+            approach_height_m: 0.019
+            retreat_height_m: 0.023
+            stroke_m: 0.0025714285714285713
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: base_at_locator
+            object_id: blue4
+        - robot_id: right
+          skill: move
+          position_m:
+          - -0.025
+          - 0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: right
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 4
+        - skill: wait
+          robot_id: right
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: red2
+            range_m:
+            - -1.249
+            - 0.522
+        - robot_id: right
+          skill: grasp
+          object_id: red2
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.0
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0025
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            descent_linear_axis: z
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - red2
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: right
+          skill: move_object
+          object_id: red2
+          orientation_wxyz:
+          - 0.9238795325112867
+          - 0.0
+          - 0.0
+          - -0.3826834323650898
+          orientation_path_tolerance_rad: 0.95
+          gripper_closing_effort_n: 8.0
+          tolerance_m: 0.012
+          orientation_tolerance_rad: 0.07
+          contacts:
+          - - table
+            - - held_object
+              - link7
+              - link8
+          timeout_s: 12
+          target_query: pyramid_side_turn
+        - robot_id: right
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 7
+            page: 2
+        - robot_id: right
+          skill: move_object
+          object_id: red2
+          orientation_wxyz:
+          - 0.7071067811865476
+          - 0.0
+          - 0.0
+          - -0.7071067811865475
+          orientation_path_tolerance_rad: 0.95
+          gripper_closing_effort_n: 8.0
+          tolerance_m: 0.012
+          orientation_tolerance_rad: 0.07
+          contacts:
+          - - table
+            - - held_object
+              - link7
+              - link8
+          timeout_s: 12
+          target_query: pyramid_side_turn
+        - robot_id: right
+          skill: place
+          object_id: red2
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: red2
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 1.28
+            approach_clearance_m: 0.09
+            transport_height_m: 1.06
+            lifted_height_m: 0.92
+            retreat_height_m: 1.0
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.022
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0020
+            placement_root_height_m: 0.00042857142857142855
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: -1.5707963267948968
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            held_time_scale: 1.15
+            placement_descent_orientation_path_tolerance_rad: 0.12
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            placement_support_ids:
+            - blue4
+            - blue2
+            release_on_support: false
+            stop_on_support: false
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            fallback_release_clearance_m: 0.009
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - red2
+            - - link6
+              - link7
+              - link8
+          - - blue4
+            - - held_object
+          - - blue2
+            - - held_object
+          - - red1
+            - - held_object
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+        - skill: slow_press
+          robot_id: right
+          target_id: red2
+          timeout_s: 22
+          settings:
+            approach_height_m: 0.021
+            retreat_height_m: 0.025
+            stroke_m: 0.002857142857142857
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: studs_engaged
+            object_id: red2
+        - robot_id: right
+          skill: move
+          position_m:
+          - -0.025
+          - 0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: right
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 7
+        - skill: wait
+          robot_id: right
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: red4
+            range_m:
+            - -1.249
+            - 0.522
+        - robot_id: right
+          skill: grasp
+          object_id: red4
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.09
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0030
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.0
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.55
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - red4
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: right
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 8
+            page: 2
+        - robot_id: right
+          skill: place
+          object_id: red4
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: red4
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.1
+            transport_height_m: 1.06
+            lifted_height_m: 0.985
+            retreat_height_m: 1.09
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.024
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0055
+            placement_root_height_m: 0.00042857142857142855
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            held_time_scale: 1.15
+            placement_descent_orientation_path_tolerance_rad: 0.12
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            placement_support_ids:
+            - blue2
+            - blue6
+            - blue5
+            release_on_support: false
+            stop_on_support: false
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            withdraw_on_support: true
+            withdraw_support_force_n: 0.0025
+            fallback_release_clearance_m: 0.012
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - red4
+            - - link6
+              - link7
+              - link8
+          - - blue2
+            - - held_object
+          - - blue6
+            - - held_object
+          - - blue5
+            - - held_object
+          - - red2
+            - - held_object
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+          - - red3
+            - - held_object
+              - link7
+              - link8
+        - skill: slow_press
+          robot_id: right
+          target_id: red4
+          timeout_s: 22
+          settings:
+            approach_height_m: 0.021
+            retreat_height_m: 0.025
+            stroke_m: 0.002857142857142857
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: studs_engaged
+            object_id: red4
+        - robot_id: right
+          skill: move
+          position_m:
+          - -0.025
+          - 0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: right
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 8
+        - skill: wait
+          robot_id: right
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: yellow2
+            range_m:
+            - -1.249
+            - 0.522
+        - robot_id: right
+          skill: grasp
+          object_id: yellow2
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0065
+            transport_height_m: 1.07
+            retreat_height_m: 1.09
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.18
+            grasp_tolerance_m: 0.0030
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.12
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 1.8
+            lift_linear_axis: z
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.2
+            intercept_settle_s: 0.35
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0022
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - yellow2
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: right
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 10
+            page: 3
+        - robot_id: right
+          skill: place
+          object_id: yellow2
+          target_id: table
+          target_query: brick_site
+          timeout_s: 60
+          until:
+            name: brick_ready_for_press
+            object_id: yellow2
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.1
+            transport_height_m: 1.06
+            lifted_height_m: 0.965
+            retreat_height_m: 1.09
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.024
+            release_duration_s: 0.24
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.012
+            placement_root_height_m: 0.00042857142857142855
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.14
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            held_time_scale: 1.15
+            placement_descent_orientation_path_tolerance_rad: 0.12
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            placement_support_ids:
+            - red2
+            - red4
+            - red3
+            release_on_support: false
+            stop_on_support: false
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            withdraw_on_support: false
+            withdraw_support_force_n: 0.0025
+            fallback_release_clearance_m: 0.014
+            finish_on_withdrawal: true
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - yellow2
+            - - link6
+              - link7
+              - link8
+          - - red2
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - red4
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - red3
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+          - - yellow1
+            - - held_object
+              - link7
+              - link8
+        - skill: slow_press
+          robot_id: right
+          target_id: yellow2
+          timeout_s: 22
+          settings:
+            approach_height_m: 0.012
+            retreat_height_m: 0.025
+            stroke_m: 0.002857142857142857
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.010
+            contact_force_n: 0.035
+          until:
+            name: studs_engaged
+            object_id: yellow2
+        - robot_id: right
+          skill: move
+          position_m:
+          - -0.025
+          - 0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: right
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 10
+        - skill: wait
+          robot_id: right
+          timeout_s: 340
+          condition:
+            name: select_pyramid_brick
+            object_id: black1
+            range_m:
+            - -1.249
+            - 0.522
+        - robot_id: right
+          skill: grasp
+          object_id: black1
+          support_id: feed
+          timeout_s: 340
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            approach_clearance_m: 0.052
+            grasp_clearance_m: 0.0060
+            transport_height_m: 1.07
+            retreat_height_m: 1.09
+            lifted_height_m: 0.95
+            pre_grasp_width_m: 0.039
+            release_width_m: 0.044
+            close_duration_s: 0.35
+            grasp_tolerance_m: 0.0045
+            keep_object_upright: true
+            align_held_object: true
+            hold_grasp_orientation: true
+            grasp_stable_dwell_s: 0.20
+            minimum_grasp_force_n: 0.1
+            close_timeout_s: 1.15
+            descent_linear_axis: z
+            route_intercept: true
+            route_approach_pose_completion: true
+            route_contact_free_descent: false
+            prediction_s: 2.2
+            lift_linear_axis: z
+            held_time_scale: 1.8
+            gripper_closing_effort_n: 12.0
+            closed_grasp_width_m: 0.004
+            pickup_prediction_limit_s: 2.6
+            intercept_settle_s: 0.90
+            recovery_rotation_budget_rad: 0.95
+            conveyor_close_lead_s: 0.2
+            conveyor_capture_height_tolerance_m: 0.0035
+            conveyor_lift_after_pinch: true
+            monitor_held_object: true
+            contact_loss_grace_s: 0.6
+            held_rotation_limit_rad: 1.35
+            held_translation_limit_m: 0.055
+            allow_compliant_retention: true
+          contacts:
+          - - table
+            - - link6
+              - link7
+              - link8
+              - held_object
+          - - black1
+            - - link6
+              - link7
+              - link8
+          - - feed
+            - - link7
+              - link8
+              - held_object
+        - robot_id: right
+          skill: wait
+          timeout_s: 500
+          condition:
+            name: acquire_pyramid_center
+            order: 12
+            page: 4
+        - robot_id: right
+          skill: place
+          object_id: black1
+          target_id: table
+          target_query: brick_site
+          timeout_s: 38
+          until:
+            name: brick_ready_for_press
+            object_id: black1
+            dwell_s: 0.12
+          settings:
+            grasp_orientation_wxyz:
+            - 0.9396926207859084
+            - 0.0
+            - 0.3420201433256687
+            - 0.0
+            grasp_tool_offset_m:
+            - -0.07
+            - 0.0
+            - 0.0
+            follow_object_yaw: true
+            hold_grasp_orientation: true
+            keep_object_upright: true
+            align_held_object: true
+            held_offset_follows_rotation: true
+            held_orientation_path_tolerance_rad: 0.5
+            approach_clearance_m: 0.1
+            transport_height_m: 1.06
+            lifted_height_m: 0.985
+            retreat_height_m: 1.09
+            pre_grasp_width_m: 0.042
+            release_width_m: 0.044
+            release_duration_s: 0.08
+            placement_tolerance_m: 0.0012
+            placement_clearance_m: 0.0040
+            placement_root_height_m: 0.00042857142857142855
+            placement_orientation_tolerance_rad: 0.045
+            placement_settle_s: 0.10
+            descent_linear_axis: z
+            require_precise_placement: true
+            placement_yaw_rad: 0.0
+            require_upright_placement: true
+            support_tilt_tolerance_rad: 0.08
+            held_time_scale: 1.15
+            placement_descent_orientation_path_tolerance_rad: 0.12
+            grasp_clearance_m: 0.0065
+            monitor_held_object: true
+            allow_compliant_retention: true
+            gripper_closing_effort_n: 8.0
+            closed_grasp_width_m: 0.004
+            contact_loss_grace_s: 0.65
+            placement_contact_tolerance_m: 0.0018
+            placement_contact_overshoot_m: 0.0009
+            placement_support_ids:
+            - yellow2
+            - yellow1
+            release_on_support: false
+            stop_on_support: false
+            release_retract_world_z: true
+            release_retract_linear_axis: z
+            world_release_retract_offset_m:
+            - 0.0
+            - 0.0
+            - 0.075
+            retreat_with_release_orientation: true
+            withdraw_on_support: false
+            withdraw_support_force_n: 0.0025
+            finish_on_withdrawal: true
+            fallback_release_clearance_m: 0.014
+          contacts:
+          - - table
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - black1
+            - - link6
+              - link7
+              - link8
+          - - yellow2
+            - - held_object
+              - link7
+              - link8
+          - - yellow1
+            - - held_object
+              - link7
+              - link8
+          - - feed
+            - - held_object
+              - link6
+              - link7
+              - link8
+          - - fixture:table_slab
+            - - held_object
+              - link7
+              - link8
+        - skill: slow_press
+          robot_id: right
+          target_id: black1
+          timeout_s: 22
+          settings:
+            approach_height_m: 0.021
+            retreat_height_m: 0.025
+            stroke_m: 0.002857142857142857
+            fingertip_offset_m: 0.1624
+            speed_m_s: 0.005
+            contact_force_n: 0.035
+          until:
+            name: studs_engaged
+            object_id: black1
+        - robot_id: right
+          skill: move
+          position_m:
+          - -0.025
+          - 0.245
+          - 1.02
+          orientation_wxyz:
+          - 0.9396926207859084
+          - 0.0
+          - 0.3420201433256687
+          - 0.0
+          tolerance_m: 0.02
+          timeout_s: 20
+        - robot_id: right
+          skill: wait
+          timeout_s: 3
+          condition:
+            name: release_pyramid_center
+            order: 12
+overrides:
+  robot:
+    robots:
+    - arm_id: left
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        tool_frame: link6
+        finger_joint_names:
+        - joint7
+        - joint8
+        finger_links:
+        - link7
+        - link8
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo_compact.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 800.0
+        arm_damping: 80.0
+        arm_effort_limit: 30.0
+        gripper_stiffness: 1000.0
+        gripper_damping: 50.0
+        gripper_effort_limit: 20.0
+        collision_exclusions:
+        - - link7
+          - link8
+        fixed_base_link: base_link
+        mount_contact_entities:
+        - table
+        - fixture:table_slab
+      default_root_pos: [-0.30, -0.24, 0.852]
+      default_root_rot:
+      - 1
+      - 0
+      - 0
+      - 0
+    - arm_id: right
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        tool_frame: link6
+        finger_joint_names:
+        - joint7
+        - joint8
+        finger_links:
+        - link7
+        - link8
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo_compact.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 800.0
+        arm_damping: 80.0
+        arm_effort_limit: 30.0
+        gripper_stiffness: 1000.0
+        gripper_damping: 50.0
+        gripper_effort_limit: 20.0
+        collision_exclusions:
+        - - link7
+          - link8
+        fixed_base_link: base_link
+        mount_contact_entities:
+        - table
+        - fixture:table_slab
+      default_root_pos: [-0.30, 0.24, 0.852]
+      default_root_rot:
+      - 1
+      - 0
+      - 0
+      - 0
+    motion:
+      startup_timeout_s: 600
+      goal_timeout_s: 180
+      trajectory_iterations: 50
+      nearby_ik: true
+      trajectory_seeds: 4
+      ik_seeds: 16
+      settle_error_rad: 0.02
+      pose_position_tolerance_m: 0.0012
+      expert_velocity_feedforward: false
+  simulation:
+    contact_sensor: true
+    physics_hz: 200
+    initial_settle_s: 0.23
+    physx:
+      enable_ccd: false
+  rendering:
+    settings:
+      enable_translucency: false
+  runtime:
+    expert_on_control_clock: true
+    expert_position_only: true
+    finish_expert_after_success: true
+    max_sim_time_s: 275
+  scene:
+    kind: laboratory
+    disable_workcell_decor_colliders: true
+    workcell_path: ../../../../assets/scenes/rust_pickling/configs/dual_arx5_workcell.yaml
+    bindings:
+      table: table_support
+    imports:
+    - asset_path: ../../../../assets/scenes/warehouse/closed/asset.usd
+      source_prim: /World/Workcell
+      disabled_graphs:
+      - table_frame
+      - table_slab
+      - robot_pedestal
+      - TableSupport
+      - Lighting
+      prim_path: /World/WarehouseRoom
+      room_shell: true
+      visual_only: true
+      deactivate_prims:
+      - /World/Workcell/Room
+      - /World/Workcell/robot_pedestal
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/LeftArmPedestal
+      position: [-0.30, -0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RightArmPedestal
+      position: [-0.30, 0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+    - asset_path: ../../../../assets/models/conveyors/wc_modular_conveyor_low_graphite/v5/asset.usd
+      prim_path: /World/StandardConveyor
+      position: [0.234, 0.0, 0.781]
+      visual_only: true
+distractors:
+  enabled: false
+variants:
+  random: {}

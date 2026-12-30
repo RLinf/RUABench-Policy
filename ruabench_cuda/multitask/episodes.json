@@ -1,0 +1,3458 @@
+[
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000001_seed_000068",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000002_seed_000071",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000003_seed_000077",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000004_seed_000078",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000005_seed_000079",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000006_seed_000080",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000007_seed_000083",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000008_seed_000085",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000009_seed_000088",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000010_seed_000089",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000011_seed_000090",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000012_seed_000093",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000013_seed_000095",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000014_seed_000096",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000015_seed_000099",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000016_seed_000101",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000017_seed_000107",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000018_seed_000118",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000019_seed_000119",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000020_seed_000120",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000021_seed_000123",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000022_seed_000124",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000023_seed_000126",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000024_seed_000129",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000025_seed_000136",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000026_seed_000138",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000027_seed_000142",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000028_seed_000143",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000029_seed_000147",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000030_seed_000150",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000031_seed_000151",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000032_seed_000152",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000033_seed_000154",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000034_seed_000155",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000035_seed_000156",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000036_seed_000158",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000037_seed_000159",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000038_seed_000160",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000039_seed_000161",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/laboratory/episode_000040_seed_000164",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000001_seed_000165",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000002_seed_000166",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000003_seed_000167",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000004_seed_000168",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000005_seed_000169",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000006_seed_000170",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000007_seed_000171",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000008_seed_000172",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000009_seed_000173",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000010_seed_000174",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000011_seed_000175",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000013_seed_000178",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000014_seed_000179",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000015_seed_000180",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000017_seed_000184",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000018_seed_000185",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000019_seed_000187",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000020_seed_000188",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000021_seed_000190",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000022_seed_000191",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000023_seed_000193",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000024_seed_000194",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000025_seed_000195",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000026_seed_000196",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000027_seed_000198",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000028_seed_000199",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000029_seed_000200",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000030_seed_000201",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000031_seed_000202",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000032_seed_000203",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000033_seed_000204",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000034_seed_000205",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000035_seed_000206",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000036_seed_000207",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000037_seed_000208",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000039_seed_000210",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/living_room/episode_000040_seed_000211",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000001_seed_000000",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000002_seed_000001",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000003_seed_000002",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000004_seed_000003",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000005_seed_000004",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000006_seed_000005",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000007_seed_000006",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000008_seed_000007",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000009_seed_000008",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000010_seed_000009",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000011_seed_000011",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000012_seed_000012",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000013_seed_000013",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000015_seed_000016",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000016_seed_000020",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000017_seed_000021",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000018_seed_000022",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000019_seed_000023",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000020_seed_000025",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000021_seed_000028",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000022_seed_000029",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000023_seed_000030",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000024_seed_000031",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000025_seed_000032",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000026_seed_000034",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000027_seed_000039",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000028_seed_000041",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000029_seed_000042",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000030_seed_000045",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000031_seed_000047",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000032_seed_000048",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000033_seed_000049",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000034_seed_000053",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000035_seed_000054",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000036_seed_000056",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000037_seed_000060",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000038_seed_000062",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000039_seed_000066",
+    "split": "train"
+  },
+  {
+    "path": "BOOK-EXTRACT-01/warehouse/episode_000040_seed_000067",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000001_seed_000044",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000002_seed_000045",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000003_seed_000047",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000004_seed_000048",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000005_seed_000049",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000006_seed_000050",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000007_seed_000052",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000008_seed_000054",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000009_seed_000055",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000010_seed_000056",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000011_seed_000057",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000012_seed_000058",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000014_seed_000060",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000015_seed_000061",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000016_seed_000062",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000017_seed_000063",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000018_seed_000064",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000019_seed_000065",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000021_seed_000068",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000023_seed_000070",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000024_seed_000071",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000025_seed_000072",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000026_seed_000073",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000027_seed_000074",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000028_seed_000075",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000029_seed_000076",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000031_seed_000079",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000032_seed_000080",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000033_seed_000081",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000034_seed_000082",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000035_seed_000083",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000036_seed_000084",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000037_seed_000085",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/laboratory/episode_000039_seed_000087",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000002_seed_000090",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000003_seed_000091",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000004_seed_000092",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000005_seed_000094",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000006_seed_000095",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000007_seed_000096",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000008_seed_000097",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000009_seed_000098",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000010_seed_000099",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000012_seed_000101",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000013_seed_000102",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000014_seed_000103",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000015_seed_000104",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000016_seed_000105",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000017_seed_000106",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000018_seed_000107",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000019_seed_000108",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000020_seed_000109",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000021_seed_000110",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000022_seed_000111",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000023_seed_000112",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000024_seed_000114",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000025_seed_000115",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000026_seed_000116",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000027_seed_000117",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000028_seed_000118",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000029_seed_000119",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000030_seed_000120",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000031_seed_000121",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000032_seed_000122",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000033_seed_000124",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000035_seed_000126",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000036_seed_000127",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000037_seed_000128",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000038_seed_000129",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000039_seed_000130",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/living_room/episode_000040_seed_000131",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000001_seed_000000",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000002_seed_000001",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000003_seed_000002",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000004_seed_000003",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000005_seed_000004",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000006_seed_000005",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000007_seed_000006",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000008_seed_000007",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000009_seed_000008",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000010_seed_000009",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000011_seed_000010",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000012_seed_000011",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000013_seed_000012",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000014_seed_000013",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000015_seed_000014",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000016_seed_000015",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000017_seed_000016",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000018_seed_000017",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000019_seed_000018",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000020_seed_000019",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000021_seed_000020",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000022_seed_000021",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000023_seed_000022",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000024_seed_000023",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000025_seed_000024",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000026_seed_000025",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000027_seed_000026",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000028_seed_000028",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000029_seed_000029",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000030_seed_000031",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000031_seed_000032",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000032_seed_000034",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000033_seed_000035",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000035_seed_000037",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000036_seed_000038",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000037_seed_000039",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000038_seed_000041",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000039_seed_000042",
+    "split": "train"
+  },
+  {
+    "path": "COLD-RETRIEVE-01/warehouse/episode_000040_seed_000043",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000001_seed_000042",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000002_seed_000044",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000003_seed_000045",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000004_seed_000046",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000006_seed_000048",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000007_seed_000049",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000008_seed_000051",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000009_seed_000052",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000011_seed_000054",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000012_seed_000055",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000013_seed_000057",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000014_seed_000058",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000015_seed_000059",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000016_seed_000060",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000017_seed_000061",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000018_seed_000062",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000019_seed_000063",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000020_seed_000064",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000021_seed_000065",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000022_seed_000067",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000023_seed_000069",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000024_seed_000070",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000025_seed_000071",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000026_seed_000072",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000027_seed_000073",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000028_seed_000074",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000029_seed_000075",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000030_seed_000076",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000031_seed_000077",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000032_seed_000079",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000033_seed_000080",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000034_seed_000081",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000035_seed_000082",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000036_seed_000084",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000037_seed_000086",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000038_seed_000087",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000039_seed_000088",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/laboratory/episode_000040_seed_000089",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000001_seed_000090",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000002_seed_000091",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000004_seed_000094",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000005_seed_000095",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000006_seed_000096",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000007_seed_000097",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000009_seed_000099",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000010_seed_000101",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000011_seed_000102",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000012_seed_000103",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000013_seed_000104",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000014_seed_000105",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000015_seed_000106",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000016_seed_000108",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000017_seed_000109",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000018_seed_000111",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000019_seed_000112",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000020_seed_000113",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000021_seed_000114",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000022_seed_000115",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000023_seed_000116",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000024_seed_000117",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000025_seed_000118",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000026_seed_000119",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000027_seed_000120",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000028_seed_000121",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000029_seed_000122",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000030_seed_000123",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000032_seed_000125",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000033_seed_000126",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000034_seed_000127",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000036_seed_000130",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000037_seed_000131",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000038_seed_000134",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000039_seed_000135",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/living_room/episode_000040_seed_000136",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000001_seed_000000",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000002_seed_000001",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000003_seed_000002",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000004_seed_000003",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000005_seed_000004",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000006_seed_000005",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000008_seed_000007",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000009_seed_000008",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000010_seed_000009",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000011_seed_000010",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000012_seed_000011",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000013_seed_000012",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000014_seed_000013",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000015_seed_000014",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000016_seed_000015",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000017_seed_000016",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000018_seed_000017",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000019_seed_000019",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000022_seed_000022",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000024_seed_000025",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000025_seed_000026",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000026_seed_000027",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000027_seed_000028",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000028_seed_000029",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000029_seed_000030",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000030_seed_000031",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000031_seed_000032",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000032_seed_000033",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000033_seed_000034",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000034_seed_000035",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000035_seed_000036",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000036_seed_000037",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000037_seed_000038",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000038_seed_000039",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000039_seed_000040",
+    "split": "train"
+  },
+  {
+    "path": "CUP-SEARCH-01/warehouse/episode_000040_seed_000041",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000002_seed_000050",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000003_seed_000051",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000005_seed_000053",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000006_seed_000054",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000007_seed_000056",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000008_seed_000057",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000009_seed_000058",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000010_seed_000059",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000011_seed_000060",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000012_seed_000061",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000013_seed_000062",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000014_seed_000063",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000015_seed_000064",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000016_seed_000065",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000017_seed_000066",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000018_seed_000067",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000020_seed_000071",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000021_seed_000072",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000022_seed_000073",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000024_seed_000076",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000025_seed_000077",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000026_seed_000078",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000027_seed_000079",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000028_seed_000080",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000029_seed_000081",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000030_seed_000082",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000031_seed_000084",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000032_seed_000085",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000033_seed_000086",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000035_seed_000088",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000036_seed_000090",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000039_seed_000093",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/laboratory/episode_000040_seed_000095",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000001_seed_000096",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000002_seed_000097",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000003_seed_000098",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000004_seed_000100",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000005_seed_000101",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000006_seed_000105",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000008_seed_000108",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000009_seed_000109",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000010_seed_000110",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000011_seed_000111",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000014_seed_000116",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000015_seed_000117",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000016_seed_000120",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000017_seed_000121",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000018_seed_000123",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000019_seed_000124",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000020_seed_000125",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000021_seed_000126",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000022_seed_000127",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000023_seed_000128",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000024_seed_000129",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000026_seed_000131",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000027_seed_000132",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000028_seed_000133",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000029_seed_000136",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000030_seed_000137",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000031_seed_000138",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000032_seed_000139",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000033_seed_000140",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000034_seed_000141",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000035_seed_000142",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000036_seed_000144",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000037_seed_000146",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000038_seed_000149",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000039_seed_000150",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/living_room/episode_000040_seed_000151",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000001_seed_000000",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000002_seed_000001",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000003_seed_000002",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000004_seed_000003",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000005_seed_000004",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000006_seed_000005",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000008_seed_000007",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000009_seed_000008",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000010_seed_000011",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000011_seed_000012",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000012_seed_000013",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000013_seed_000014",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000014_seed_000016",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000015_seed_000018",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000017_seed_000020",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000018_seed_000023",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000019_seed_000024",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000020_seed_000025",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000021_seed_000027",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000022_seed_000028",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000023_seed_000029",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000025_seed_000031",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000026_seed_000032",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000027_seed_000033",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000028_seed_000034",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000029_seed_000036",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000030_seed_000037",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000031_seed_000038",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000032_seed_000039",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000035_seed_000042",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000036_seed_000044",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000037_seed_000045",
+    "split": "train"
+  },
+  {
+    "path": "D-LEAK-02/warehouse/episode_000039_seed_000047",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000001_seed_000041",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000002_seed_000042",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000003_seed_000043",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000004_seed_000044",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000005_seed_000045",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000007_seed_000047",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000008_seed_000048",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000010_seed_000050",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000011_seed_000051",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000012_seed_000052",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000013_seed_000053",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000014_seed_000054",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000015_seed_000055",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000016_seed_000056",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000017_seed_000057",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000019_seed_000060",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000020_seed_000061",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000022_seed_000063",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000023_seed_000064",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000024_seed_000065",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000025_seed_000066",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000026_seed_000067",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000028_seed_000069",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000029_seed_000070",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000031_seed_000072",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000032_seed_000073",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000033_seed_000074",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000035_seed_000076",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000037_seed_000078",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000038_seed_000079",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000039_seed_000080",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/laboratory/episode_000040_seed_000081",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000001_seed_000082",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000002_seed_000083",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000003_seed_000084",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000005_seed_000086",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000007_seed_000089",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000008_seed_000090",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000009_seed_000091",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000010_seed_000092",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000011_seed_000093",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000012_seed_000094",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000013_seed_000095",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000014_seed_000096",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000016_seed_000098",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000017_seed_000099",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000018_seed_000100",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000019_seed_000101",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000020_seed_000102",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000021_seed_000103",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000022_seed_000104",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000023_seed_000105",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000024_seed_000106",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000025_seed_000107",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000026_seed_000108",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000027_seed_000109",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000028_seed_000110",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000029_seed_000111",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000030_seed_000112",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000031_seed_000113",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000034_seed_000116",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000035_seed_000117",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000036_seed_000118",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000037_seed_000119",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000038_seed_000120",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000039_seed_000121",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/living_room/episode_000040_seed_000122",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000001_seed_000000",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000002_seed_000001",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000003_seed_000002",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000004_seed_000003",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000005_seed_000004",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000007_seed_000006",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000008_seed_000007",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000010_seed_000009",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000011_seed_000010",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000012_seed_000011",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000013_seed_000012",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000015_seed_000014",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000016_seed_000015",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000017_seed_000016",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000018_seed_000017",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000019_seed_000018",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000020_seed_000019",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000021_seed_000020",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000022_seed_000021",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000023_seed_000022",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000024_seed_000023",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000025_seed_000024",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000026_seed_000025",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000027_seed_000026",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000028_seed_000027",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000029_seed_000028",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000030_seed_000029",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000031_seed_000030",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000032_seed_000031",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000033_seed_000032",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000036_seed_000035",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000037_seed_000036",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000038_seed_000037",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000039_seed_000038",
+    "split": "train"
+  },
+  {
+    "path": "W-U02/warehouse/episode_000040_seed_000040",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000001_seed_000042",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000002_seed_000043",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000003_seed_000044",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000004_seed_000045",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000005_seed_000046",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000006_seed_000047",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000007_seed_000048",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000008_seed_000049",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000009_seed_000050",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000010_seed_000051",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000011_seed_000052",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000012_seed_000053",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000013_seed_000054",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000014_seed_000055",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000015_seed_000056",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000016_seed_000057",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000017_seed_000058",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000018_seed_000059",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000019_seed_000060",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000020_seed_000061",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000021_seed_000062",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000022_seed_000063",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000023_seed_000064",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000024_seed_000065",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000025_seed_000066",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000026_seed_000067",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000027_seed_000068",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000028_seed_000069",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000029_seed_000070",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000030_seed_000071",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000031_seed_000072",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000032_seed_000073",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000033_seed_000074",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000034_seed_000075",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000035_seed_000076",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000036_seed_000077",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000037_seed_000078",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000038_seed_000079",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000039_seed_000080",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/laboratory/episode_000040_seed_000081",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000001_seed_000082",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000002_seed_000083",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000003_seed_000084",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000004_seed_000085",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000005_seed_000086",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000006_seed_000087",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000007_seed_000088",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000008_seed_000089",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000009_seed_000090",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000010_seed_000091",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000011_seed_000092",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000012_seed_000093",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000013_seed_000094",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000014_seed_000095",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000015_seed_000096",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000016_seed_000097",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000017_seed_000098",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000018_seed_000099",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000019_seed_000100",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000020_seed_000101",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000021_seed_000102",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000022_seed_000103",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000023_seed_000104",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000024_seed_000106",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000025_seed_000107",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000026_seed_000108",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000027_seed_000109",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000028_seed_000110",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000029_seed_000111",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000030_seed_000112",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000031_seed_000113",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000032_seed_000114",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000033_seed_000115",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000034_seed_000116",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000035_seed_000117",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000036_seed_000118",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000037_seed_000119",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000038_seed_000120",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000039_seed_000121",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/living_room/episode_000040_seed_000122",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000001_seed_000000",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000002_seed_000001",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000003_seed_000002",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000004_seed_000003",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000005_seed_000004",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000006_seed_000005",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000007_seed_000006",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000008_seed_000007",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000009_seed_000008",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000010_seed_000010",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000011_seed_000011",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000012_seed_000012",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000013_seed_000013",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000014_seed_000014",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000015_seed_000015",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000016_seed_000016",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000017_seed_000017",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000018_seed_000018",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000019_seed_000019",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000020_seed_000020",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000021_seed_000021",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000022_seed_000022",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000023_seed_000023",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000024_seed_000024",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000025_seed_000025",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000026_seed_000026",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000027_seed_000027",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000028_seed_000029",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000029_seed_000030",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000030_seed_000031",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000031_seed_000032",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000032_seed_000033",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000033_seed_000034",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000034_seed_000035",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000035_seed_000036",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000036_seed_000037",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000037_seed_000038",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000038_seed_000039",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000039_seed_000040",
+    "split": "train"
+  },
+  {
+    "path": "W-U08/warehouse/episode_000040_seed_000041",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000001_seed_000106",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000002_seed_000107",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000003_seed_000109",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000005_seed_000113",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000006_seed_000118",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000007_seed_000121",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000008_seed_000122",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000009_seed_000125",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000010_seed_000126",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000011_seed_000127",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000012_seed_000128",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000013_seed_000129",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000014_seed_000131",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000015_seed_000133",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000016_seed_000134",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000017_seed_000135",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000018_seed_000136",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000020_seed_000138",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000021_seed_000139",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000022_seed_000140",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000023_seed_000142",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000024_seed_000143",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000025_seed_000144",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000026_seed_000146",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000028_seed_000149",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000029_seed_000150",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000030_seed_000151",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000031_seed_000152",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000032_seed_000153",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000033_seed_000154",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000034_seed_000155",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000035_seed_000156",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000036_seed_000157",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000037_seed_000159",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000038_seed_000160",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000039_seed_000161",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/laboratory/episode_000040_seed_000163",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000003_seed_000167",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000004_seed_000168",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000005_seed_000169",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000006_seed_000171",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000008_seed_000174",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000009_seed_000175",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000010_seed_000176",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000011_seed_000177",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000012_seed_000178",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000013_seed_000179",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000014_seed_000180",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000015_seed_000182",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000016_seed_000183",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000017_seed_000185",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000018_seed_000187",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000020_seed_000190",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000021_seed_000192",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000022_seed_000193",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000023_seed_000194",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000024_seed_000196",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000025_seed_000197",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000026_seed_000198",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000027_seed_000199",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000028_seed_000200",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000029_seed_000201",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000030_seed_000202",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000031_seed_000205",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000032_seed_000206",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000033_seed_000207",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000034_seed_000208",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000035_seed_000209",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000036_seed_000210",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000037_seed_000211",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000038_seed_000212",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000039_seed_000213",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/living_room/episode_000040_seed_000214",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000001_seed_000000",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000002_seed_000001",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000003_seed_000002",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000004_seed_000003",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000005_seed_000004",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000006_seed_000005",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000008_seed_000007",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000011_seed_000023",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000012_seed_000028",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000013_seed_000032",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000014_seed_000039",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000015_seed_000042",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000017_seed_000049",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000018_seed_000050",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000020_seed_000052",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000021_seed_000057",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000022_seed_000061",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000024_seed_000066",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000026_seed_000069",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000027_seed_000075",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000029_seed_000079",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000030_seed_000086",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000031_seed_000092",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000032_seed_000094",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000033_seed_000095",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000035_seed_000097",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000036_seed_000098",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000038_seed_000102",
+    "split": "train"
+  },
+  {
+    "path": "W-U15/warehouse/episode_000040_seed_000104",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000002_seed_000082",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000003_seed_000083",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000004_seed_000086",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000005_seed_000087",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000007_seed_000089",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000008_seed_000092",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000009_seed_000093",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000010_seed_000094",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000011_seed_000099",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000013_seed_000103",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000015_seed_000107",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000016_seed_000108",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000018_seed_000111",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000019_seed_000113",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000020_seed_000114",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000021_seed_000116",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000023_seed_000118",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000024_seed_000119",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000025_seed_000121",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000026_seed_000122",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000027_seed_000123",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000028_seed_000126",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000029_seed_000127",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000031_seed_000129",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000032_seed_000130",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000033_seed_000131",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000034_seed_000132",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000035_seed_000133",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000036_seed_000134",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000037_seed_000135",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000038_seed_000137",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000039_seed_000138",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/laboratory/episode_000040_seed_000139",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000001_seed_000140",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000002_seed_000141",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000004_seed_000143",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000005_seed_000144",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000006_seed_000146",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000007_seed_000147",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000008_seed_000149",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000009_seed_000150",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000010_seed_000151",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000011_seed_000152",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000012_seed_000153",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000013_seed_000154",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000014_seed_000155",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000015_seed_000156",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000016_seed_000157",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000017_seed_000158",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000018_seed_000159",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000019_seed_000160",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000021_seed_000162",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000022_seed_000165",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000023_seed_000166",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000024_seed_000167",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000025_seed_000168",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000026_seed_000169",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000027_seed_000170",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000028_seed_000171",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000029_seed_000172",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000030_seed_000173",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000031_seed_000174",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000032_seed_000175",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000033_seed_000176",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000034_seed_000177",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000036_seed_000179",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000037_seed_000180",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000038_seed_000181",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000039_seed_000182",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/living_room/episode_000040_seed_000183",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000002_seed_000001",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000003_seed_000002",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000007_seed_000006",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000008_seed_000007",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000009_seed_000009",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000010_seed_000011",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000011_seed_000012",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000013_seed_000016",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000014_seed_000017",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000015_seed_000019",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000016_seed_000020",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000017_seed_000022",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000018_seed_000025",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000019_seed_000027",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000020_seed_000028",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000021_seed_000030",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000022_seed_000031",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000023_seed_000032",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000025_seed_000036",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000026_seed_000037",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000027_seed_000039",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000028_seed_000040",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000029_seed_000049",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000031_seed_000054",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000032_seed_000055",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000033_seed_000062",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000034_seed_000065",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000035_seed_000068",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000036_seed_000069",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000037_seed_000073",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000038_seed_000076",
+    "split": "train"
+  },
+  {
+    "path": "WORD-ASSEMBLY-01/warehouse/episode_000039_seed_000077",
+    "split": "train"
+  }
+]

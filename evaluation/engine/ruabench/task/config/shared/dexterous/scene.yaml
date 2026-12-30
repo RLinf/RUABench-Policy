@@ -1,0 +1,16 @@
+# Dual-ARX5 tabletop shared by the DX dexterous-hand tasks; arm placement follows B-COFFEE-01.
+# kind home selects the living-room background used by the B-COFFEE-01 recordings.
+kind: home
+workcell_path: ../../../../../assets/scenes/warehouse/configs/warehouse_workcell.yaml
+imports:
+- asset_path: ../../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+  prim_path: /World/LeftArmPedestal
+  position: [-0.30, 0.24, 0.0]
+  scale: [0.72, 0.72, 1.0]
+  deactivate_prims:
+  - /World/Workcell/robot_pedestal
+- asset_path: ../../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+  prim_path: /World/RightArmPedestal
+  position: [-0.30, -0.24, 0.0]
+  scale: [0.72, 0.72, 1.0]
+entities: []

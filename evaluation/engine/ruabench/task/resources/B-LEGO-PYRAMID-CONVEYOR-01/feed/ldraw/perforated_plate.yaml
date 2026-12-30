@@ -1,0 +1,9 @@
+asset_id: template/compound
+parameters:
+  usd_path:
+    ../../../../../../assets/dual_arm_v1/tasks/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/perforated_plate.usda
+  mass_kg: 0.00172032
+  half_size:
+  - 0.008
+  - 0.016
+  - 0.0048000000000000004

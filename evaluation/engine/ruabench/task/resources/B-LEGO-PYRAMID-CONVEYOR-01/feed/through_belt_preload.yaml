@@ -1,0 +1,7 @@
+asset_id: template/compound
+parameters:
+  usd_path: ../../../../../assets/dual_arm_v1/tasks/B-LEGO-PYRAMID-CONVEYOR-01/feed/through_belt_preload.usda
+  half_size:
+  - 0.156
+  - 1.9
+  - 0.004

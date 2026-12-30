@@ -1,0 +1,18 @@
+kind: warehouse
+workcell_path: ../../../../assets/scenes/warehouse/configs/warehouse_workcell.yaml
+bindings:
+  table_support: table_support
+entities:
+- entity_id: conveyor
+  role: conveyor
+  asset_id: template/cuboid
+  position:
+  - 0.1
+  - 0.0
+  - 0.82
+  parameters:
+    half_size:
+    - 0.14
+    - 2.05
+    - 0.02
+    reuse_prim: true

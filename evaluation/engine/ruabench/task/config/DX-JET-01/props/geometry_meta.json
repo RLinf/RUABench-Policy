@@ -1,0 +1,29 @@
+{
+  "tank_pos_world": [
+    -0.04,
+    0.305,
+    0.8
+  ],
+  "tank_inner_radius_m": 0.03257,
+  "tank_area_m2": 0.0033326168807320555,
+  "tank_floor_local_z": 0.252,
+  "tank_orifice_local_z": 0.27,
+  "nozzle_tip_local_y": -0.14,
+  "plug_local_y": -0.122,
+  "beaker_inner_radius_m": 0.032,
+  "beaker_outer_radius_m": 0.035,
+  "beaker_height_m": 0.105,
+  "beaker_200ml_height_m": 0.06616989964527163,
+  "jet_ring_sides": 16,
+  "jet_segments": 24,
+  "jet_vertex_count": 402,
+  "files": {
+    "water_tank": "ruabench/task/config/DX-JET-01/props/water_tank.usda",
+    "orifice_plug": "ruabench/task/config/DX-JET-01/props/orifice_plug.usda",
+    "lab_beaker": "ruabench/task/config/DX-JET-01/props/lab_beaker.usda",
+    "coaster_pad": "ruabench/task/config/DX-JET-01/props/coaster_pad.usda",
+    "catch_tray": "ruabench/task/config/DX-JET-01/props/catch_tray.usda",
+    "dual_mount": "ruabench/task/config/DX-JET-01/props/dual_mount.usda",
+    "volume_display": "ruabench/task/config/DX-JET-01/props/volume_display.usda"
+  }
+}

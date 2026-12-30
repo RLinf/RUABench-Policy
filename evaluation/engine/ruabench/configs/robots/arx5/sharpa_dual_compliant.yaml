@@ -1,0 +1,12 @@
+# Dual-arm ARX5 (X5A) + Sharpa Wave01 hands mounted as in robots/arx5/sharpa_dual.yaml, with the
+# compliant-pad hand variants (soft fingertip elastomer contacts) that the DX dexterous tasks use.
+profile: arx5_sharpa
+robots:
+  - arm_id: right
+    robot_name: arx5_sharpa_right_compliant
+    default_root_pos: [-0.30, -0.24, 0.852]
+    default_root_rot: [1.0, 0.0, 0.0, 0.0]
+  - arm_id: left
+    robot_name: arx5_sharpa_left_compliant
+    default_root_pos: [-0.30, 0.24, 0.852]
+    default_root_rot: [1.0, 0.0, 0.0, 0.0]

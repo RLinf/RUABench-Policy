@@ -1,0 +1,9 @@
+schema: ruabench.workcell.v1
+# Resolve the task-local wrapper; its references reuse the shared workcell.
+asset_library: ../../../..
+usd_scene: assets/dual_arm_v1/local-assets/tray_ball/workcell
+robot_position_m: [-0.40, 0, 0.812]
+agent_camera:
+  position_m: [1.35, 0, 1.68]
+  target_m: [-0.10, 0, 1.0]
+  fov_deg: 52

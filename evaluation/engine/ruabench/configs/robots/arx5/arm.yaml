@@ -1,0 +1,24 @@
+name: arx5
+usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+arm_joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+tool_frame: link6
+finger_joint_names: [joint7, joint8]
+finger_links: [link7, link8]
+gripper_max_width_m: 0.088
+planner_file: ../../../../assets/models/robots/arx5/v1/curobo.yml
+default_joint_positions:
+  joint1: 0.0
+  joint2: 1.08
+  joint3: 0.59
+  joint4: 0.49
+  joint5: 0.0
+  joint6: 0.0
+  joint7: 0.0225
+  joint8: 0.0225
+arm_stiffness: 10000.0
+arm_damping: 1000.0
+arm_effort_limit: 100.0
+gripper_stiffness: 1000.0
+gripper_damping: 100.0
+gripper_effort_limit: 40.0
+collision_exclusions: [[link7, link8]]

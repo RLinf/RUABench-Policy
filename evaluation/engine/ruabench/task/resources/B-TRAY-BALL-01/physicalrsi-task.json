@@ -1,0 +1,12 @@
+{
+  "schema": "physicalrsi.task/v1",
+  "name": "ruabench-tray-ball-interface",
+  "entrypoint": "scripts.run.tray_ball_interface:create",
+  "configuration": {
+    "output": "outputs/tray-ball-physicalrsi-interface",
+    "gpu_id": 6,
+    "state_id": "train_nominal-000",
+    "steps": 8,
+    "horizon": 2
+  }
+}

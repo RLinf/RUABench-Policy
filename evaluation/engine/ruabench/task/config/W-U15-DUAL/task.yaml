@@ -1,0 +1,343 @@
+task_id: W-U15-DUAL
+defaults:
+  robot: robots/panda/dual.yaml
+  realtime_rendering: rendering/realtime_bimanual.yaml
+parameters:
+  required_dwell_s: 0.5
+  inspection_dwell_s: 0.25
+  inspection_outward_y_offset_m: 0.25
+  expert_slot_offset_x_m: -0.03
+  rule_kind: number
+  carrier_speed_m_s: 0.004
+  departure_y_m: 0.65
+  start_after_s: 0
+  layout: {object_x_m: -0.19, alternate_x_offset_m: 0.0, object_y_spacing_m: 0.14, object_z_m: 0.825, slot_x_m: 0.1, slot_first_y_m: -0.36,
+    slot_spacing_y_m: 0.19, slot_z_m: 0.8376117590336712, row_first_y_m: -0.3, row_spacing_y_m: 0.19, grid_x_m: 0.24, grid_y_m: -0.12,
+    grid_spacing_m: 0.13}
+  minimum_pickup_spacing_m: 0.1
+  upright_tolerance_deg: 15
+  inspection_tilt_tolerance_deg: 80
+asset_pool:
+  part0:
+    number_tile_robodojo_1_v2:
+      status: configuration_validated
+      entities:
+        part0:
+          asset: ../../../../assets/models/objects/number_tile/variants/robodojo_1/v2/parameters.yaml
+          asset_choices: [../../../../assets/models/objects/number_tile/variants/robodojo_1/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_2/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_3/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_4/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_5/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_6/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_7/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_8/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_9/v2/parameters.yaml]
+  part1:
+    number_tile_robodojo_1_v2:
+      status: configuration_validated
+      entities:
+        part1:
+          asset: ../../../../assets/models/objects/number_tile/variants/robodojo_1/v2/parameters.yaml
+          asset_choices: [../../../../assets/models/objects/number_tile/variants/robodojo_1/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_2/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_3/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_4/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_5/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_6/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_7/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_8/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_9/v2/parameters.yaml]
+  part2:
+    number_tile_robodojo_1_v2:
+      status: configuration_validated
+      entities:
+        part2:
+          asset: ../../../../assets/models/objects/number_tile/variants/robodojo_1/v2/parameters.yaml
+          asset_choices: [../../../../assets/models/objects/number_tile/variants/robodojo_1/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_2/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_3/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_4/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_5/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_6/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_7/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_8/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_9/v2/parameters.yaml]
+  part3:
+    number_tile_robodojo_1_v2:
+      status: configuration_validated
+      entities:
+        part3:
+          asset: ../../../../assets/models/objects/number_tile/variants/robodojo_1/v2/parameters.yaml
+          asset_choices: [../../../../assets/models/objects/number_tile/variants/robodojo_1/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_2/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_3/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_4/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_5/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_6/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_7/v2/parameters.yaml, ../../../../assets/models/objects/number_tile/variants/robodojo_8/v2/parameters.yaml,
+            ../../../../assets/models/objects/number_tile/variants/robodojo_9/v2/parameters.yaml]
+  carrier0:
+    number_carrier_three_places_v2:
+      status: configuration_validated
+      entities:
+        carrier0:
+          asset: ../../../../assets/models/mechanisms/number_carrier/variants/three_places/v2/parameters.yaml
+          asset_choices: [../../../../assets/models/mechanisms/number_carrier/variants/three_places/v2/parameters.yaml, ../../../../assets/models/mechanisms/number_carrier/variants/three_places_blue/v2/parameters.yaml]
+      parameters:
+        tray_styles: [white, blue]
+    letter_tray:
+      status: configuration_validated
+      parameters:
+        tray_styles: [letter_tray]
+      entities:
+        carrier0:
+          asset: ../../../../assets/models/mechanisms/number_carrier/variants/letter_tray/v1/parameters.yaml
+          asset_choices: [../../../../assets/models/mechanisms/number_carrier/variants/letter_tray/v1/parameters.yaml]
+          position: [0.1, -0.55, 0.832693479552865]
+    storage_tray:
+      status: configuration_validated
+      parameters:
+        tray_styles: [storage_tray]
+      entities:
+        carrier0:
+          asset: ../../../../assets/models/mechanisms/number_carrier/variants/storage_tray/v1/parameters.yaml
+          asset_choices: [../../../../assets/models/mechanisms/number_carrier/variants/storage_tray/v1/parameters.yaml]
+          position: [0.1, -0.55, 0.8339512194488775]
+asset_aliases:
+  current: {part0: number_tile_robodojo_1_v2, part1: number_tile_robodojo_1_v2, part2: number_tile_robodojo_1_v2, part3: number_tile_robodojo_1_v2,
+    carrier0: number_carrier_three_places_v2}
+entities:
+- entity_id: table_support
+  role: static
+  asset_id: template/cuboid
+  position: [0, 0, 0.775]
+  prim_path: /World/Workcell/TableSupport
+  parameters:
+    reuse_prim: true
+    contact_target: true
+    half_size: [0.4, 0.6, 0.025]
+    support_height_m: 0.025
+- entity_id: table_slab_support
+  role: static
+  asset_id: template/cuboid
+  position: [0, 0, 0.775]
+  prim_path: /World/Workcell/table_slab/root/slab_collision
+  parameters:
+    reuse_prim: true
+    contact_target: false
+    half_size: [0.4, 0.6, 0.025]
+    support_height_m: 0.025
+- entity_id: part0
+  role: movable
+  position: [-0.19, -0.21000000000000002, 0.825]
+- entity_id: part1
+  role: movable
+  position: [-0.19, -0.07, 0.825]
+- entity_id: part2
+  role: movable
+  position: [-0.19, 0.07, 0.825]
+- entity_id: part3
+  role: movable
+  position: [-0.19, 0.21000000000000002, 0.825]
+- entity_id: carrier0
+  kind: slider
+  role: mechanism
+  position: [0.1, -0.55, 0.8376117590336712]
+layout:
+  pickup:
+    offset_m:
+      x: [-0.015, 0.015]
+      y: [-0.04, 0.04]
+appearance: {enabled: false}
+lighting: {enabled: false}
+distractors: {enabled: false, reason: Use existing distractors because additional placement regions are unavailable.}
+expert:
+  steps:
+  - repeat:
+      selector: inspect_tiles
+      steps:
+      - {skill: move, goal: $neutral_joint_goal}
+      - skill: grasp
+        object_id: $object_id
+        support_id: table_support
+        settings:
+          transport_height_m: 1.1
+          retreat_height_m: 1.1
+          approach_clearance_m: 0.18
+          approach_tolerance_m: 0.004
+          grasp_tolerance_m: 0.004
+          grasp_position_bias_limit_m: 0.005
+          descent_linear_axis: z
+          keep_object_upright: false
+          grasp_orientation_wxyz: [0, 1, 0, 0]
+          grasp_tool_offset_m: [0.025, 0, 0]
+        settings_by_object:
+          part2:
+            grasp_orientation_wxyz: [0, 0, 1, 0]
+            grasp_tool_offset_m: [-0.025, 0, 0]
+          part3:
+            grasp_orientation_wxyz: [0, 0, 1, 0]
+            grasp_tool_offset_m: [-0.025, 0, 0]
+      - skill: place
+        object_id: $object_id
+        target_id: table_support
+        target_query: tile_edge_parking
+        contacts:
+        - - table_slab_support
+          - [held_object]
+        until: {name: tile_edge_parked, object_id: $object_id}
+        settings:
+          transport_height_m: 1.1
+          retreat_height_m: 1.1
+          align_held_object: true
+          held_offset_follows_rotation: true
+          held_orientation_path_tolerance_rad: 0.3
+          placement_yaw_rad: 0.0
+          placement_root_height_m: 0.024
+          placement_clearance_m: 0.0
+          placement_entry_clearance_m: 0.03
+          descent_linear_axis: z
+          placement_prelower_linear_z: true
+          placement_descent_orientation_path_tolerance_rad: 0.12
+          placement_orientation_wxyz: [0.7071067811865476, 0, 0.7071067811865476, 0]
+          release_on_support: true
+          stop_on_support: true
+          placement_support_ids: [table_support, table_slab_support]
+          placement_contact_tolerance_m: 0.004
+          placement_contact_overshoot_m: 0.002
+          require_precise_placement: false
+          retreat_with_release_orientation: true
+        settings_by_object:
+          part0: {held_orientation_path_tolerance_rad: 0.6}
+          part3: {held_orientation_path_tolerance_rad: 0.6}
+      - skill: grasp
+        object_id: $object_id
+        support_id: table_support
+        settings:
+          transport_height_m: 1.1
+          retreat_height_m: 1.1
+          approach_clearance_m: 0.18
+          approach_tolerance_m: 0.004
+          grasp_tolerance_m: 0.004
+          grasp_position_bias_limit_m: 0.005
+          descent_linear_axis: z
+          keep_object_upright: false
+          grasp_orientation_wxyz: [0, 1, 0, 0]
+          grasp_tool_offset_m: [0.015, 0, 0]
+        settings_by_object:
+          part2:
+            grasp_orientation_wxyz: [0, 0, 1, 0]
+            grasp_tool_offset_m: [-0.015, 0, 0]
+          part3:
+            grasp_orientation_wxyz: [0, 0, 1, 0]
+            grasp_tool_offset_m: [-0.015, 0, 0]
+      - skill: place
+        object_id: $object_id
+        target_id: table_support
+        target_query: tile_parking
+        contacts:
+        - - table_slab_support
+          - [held_object]
+        until: {name: tile_parked, object_id: $object_id}
+        settings: {transport_height_m: 1.1, retreat_height_m: 1.1, align_held_object: true, held_offset_follows_rotation: true,
+          held_orientation_path_tolerance_rad: 0.3, placement_yaw_rad: 0.0, placement_root_height_m: 0.02, placement_clearance_m: 0.015,
+          placement_entry_clearance_m: 0.03, descent_linear_axis: z, placement_prelower_linear_z: true, placement_descent_orientation_path_tolerance_rad: 0.12,
+          retreat_with_release_orientation: true}
+        settings_by_object:
+          part0: {held_orientation_path_tolerance_rad: 0.6}
+          part3: {held_orientation_path_tolerance_rad: 0.6}
+      - skill: wait
+        condition: {name: digit_revealed, object_id: $object_id}
+  - repeat:
+      selector: rules
+      steps:
+      - skill: grasp
+        object_id: $object_id
+        settings: {transport_height_m: 1.1, retreat_height_m: 1.1, approach_clearance_m: 0.18}
+      - skill: place
+        object_id: $object_id
+        target_id: $target_id
+        settings: {transport_height_m: 1.1, retreat_height_m: 1.1, approach_clearance_m: 0.18, align_held_object: true, held_offset_follows_rotation: true,
+          placement_yaw_rad: 0.0, placement_root_height_m: 0.02, placement_clearance_m: 0.008, placement_entry_clearance_m: 0.03,
+          descent_linear_axis: z, placement_prelower_linear_z: true, placement_descent_orientation_path_tolerance_rad: 0.12,
+          release_on_support: false, stop_on_support: false, require_precise_placement: false, placement_tolerance_m: 0.009}
+        until: {name: rule_seated, object_id: $object_id, j: $j}
+        placement_goal: $placement_goal
+overrides:
+  scene:
+    entities:
+    - entity_id: conveyor
+      role: conveyor
+      asset_id: template/cuboid
+      position: [0.1, 0, 0.82]
+      parameters:
+        half_size: [0.14, 2.05, 0.02]
+        reuse_prim: true
+        speed_m_s: 0.009
+    kind: warehouse
+    workcell_path: ../../resources/W-U15-DUAL/workcell.yaml
+    imports:
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RobotAPedestal
+      position: [-0.3, -0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+      deactivate_prims: [/World/Workcell/robot_pedestal]
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RobotBPedestal
+      position: [-0.3, 0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+  robot:
+    robots:
+    - arm_id: panda
+      robot_name: arx5_compact
+      default_root_pos: [-0.3, -0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    - arm_id: panda_b
+      robot_name: arx5_compact
+      default_root_pos: [-0.3, 0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    motion:
+      startup_timeout_s: 600
+      goal_timeout_s: 120
+      settle_error_rad: 0.015
+      ik_seeds: 32
+      trajectory_seeds: 4
+      trajectory_iterations: 50
+      nearby_ik: true
+      attachment_spheres: 256
+      compact_attachment_cover: true
+      full_payload_collision_cache: true
+      guarded_pose_local_ik: false
+  runtime: {max_env_steps: 48000, expert_on_control_clock: true, finish_expert_after_success: true}
+  simulation:
+    contact_sensor: true
+    profile_timing: false
+    physx:
+      enable_ccd: false
+      enable_external_forces_every_iteration: false
+  rendering:
+    settings:
+      enable_translucency: false
+randomization: {}
+variants:
+  dual_panda:
+    parameters:
+      layout: {object_x_m: -0.24, alternate_x_offset_m: 0.02}
+    layout:
+      pickup:
+        offset_m:
+          x: [-0.025, 0.025]
+    overrides:
+      scene:
+        imports:
+        - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+          prim_path: /World/RobotAPedestal
+          position: [-0.56, -0.5, 0]
+          scale: [1, 1, 1]
+          visual_only: false
+          deactivate_prims: [/World/Workcell/robot_pedestal]
+        - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+          prim_path: /World/RobotBPedestal
+          position: [-0.56, 0.5, 0]
+          scale: [1, 1, 1]
+          visual_only: false
+      robot:
+        motion: {guarded_pose_local_ik: true, guarded_pose_max_joint_delta_rad: 1.2}
+        robots:
+        - arm_id: panda
+          robot_name: panda
+          default_root_pos: [-0.56, -0.5, 0.852]
+          default_root_rot: [1, 0, 0, 0]
+        - arm_id: panda_b
+          robot_name: panda
+          default_root_pos: [-0.56, 0.5, 0.852]
+          default_root_rot: [1, 0, 0, 0]
+  random: {}

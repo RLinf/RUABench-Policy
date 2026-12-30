@@ -1,0 +1,8 @@
+asset_id: template/compound
+parameters:
+  usd_path: ../../../../../../assets/dual_arm_v1/tasks/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/grille.usda
+  mass_kg: 0.0002
+  half_size:
+  - 0.008
+  - 0.004
+  - 0.0016

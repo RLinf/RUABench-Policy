@@ -1,0 +1,21 @@
+#usda 1.0
+(
+    defaultPrim = "X5A"
+    doc = """Hand model of sharpa_left_compliant.yaml: the compact ARX5 + Sharpa left-hand asset with
+    compliant fingertip elastomer contacts (see sharpa_right_compliant.usda)."""
+    subLayers = [
+        @../../../../assets/models/robots/arx5_sharpa/v1/arx5_sharpa_left_compact.usd@
+    ]
+)
+
+over "X5A"
+{
+    over "Looks_sharpa"
+    {
+        over "ElastomerPhysicsMaterial"
+        {
+            float physxMaterial:compliantContactDamping = 20
+            float physxMaterial:compliantContactStiffness = 4000
+        }
+    }
+}

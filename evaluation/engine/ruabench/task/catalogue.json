@@ -1,0 +1,404 @@
+[
+  {
+    "number": 1,
+    "task_id": "C-TR-01",
+    "name": "传送带包裹入篮",
+    "class": "ruabench.task.tasks.c_tr_01:ConveyorPickTask"
+  },
+  {
+    "number": 2,
+    "task_id": "C-TR-02",
+    "name": "传送带分类分拣",
+    "class": "ruabench.task.tasks.c_tr_02:SortTask"
+  },
+  {
+    "number": 3,
+    "task_id": "W-U15",
+    "name": "组成最大三位数",
+    "class": "ruabench.task.tasks.w_u15:Task"
+  },
+  {
+    "number": 4,
+    "task_id": "W-U17",
+    "name": "杆长与槽道匹配",
+    "class": "ruabench.task.tasks.w_u17:Task"
+  },
+  {
+    "number": 5,
+    "task_id": "W-U12",
+    "name": "未知按钮映射探查与分流",
+    "class": "ruabench.task.tasks.w_u12:Task"
+  },
+  {
+    "number": 6,
+    "task_id": "F-DEV-01",
+    "name": "持续接液与整杯交付",
+    "class": "ruabench.task.tasks.f_dev_01:Task"
+  },
+  {
+    "number": 7,
+    "task_id": "D-LEAK-02",
+    "name": "多目标泄漏处置",
+    "class": "ruabench.task.tasks.d_leak_02:Task"
+  },
+  {
+    "number": 8,
+    "task_id": "L-DISTILL-01",
+    "name": "固定接液，提前盖灭酒精灯",
+    "class": "ruabench.task.tasks.l_distill_01:Task"
+  },
+  {
+    "number": 9,
+    "task_id": "W-U01",
+    "name": "移动杯抓取与转移",
+    "class": "ruabench.task.tasks.w_u01:Task"
+  },
+  {
+    "number": 10,
+    "task_id": "W-U02",
+    "name": "多碗收集与嵌套",
+    "class": "ruabench.task.tasks.w_u02:Task"
+  },
+  {
+    "number": 11,
+    "task_id": "W-U03",
+    "name": "工具归位与入槽",
+    "class": "ruabench.task.tasks.w_u03:Task"
+  },
+  {
+    "number": 12,
+    "task_id": "W-U07",
+    "name": "移动挂钩挂杯",
+    "class": "ruabench.task.tasks.w_u07:Task"
+  },
+  {
+    "number": 13,
+    "task_id": "W-U08",
+    "name": "移动卡片压印",
+    "class": "ruabench.task.tasks.w_u08:Task"
+  },
+  {
+    "number": 14,
+    "task_id": "W-U14",
+    "name": "订单变更装载",
+    "class": "ruabench.task.tasks.w_u14:Task"
+  },
+  {
+    "number": 15,
+    "task_id": "L-TITRATE-01",
+    "name": "分次滴加，等待混匀后停滴",
+    "class": "ruabench.task.tasks.l_titrate_01:Task"
+  },
+  {
+    "number": 16,
+    "task_id": "L-EXTRACT-01",
+    "name": "混合、分层并提前关阀收集",
+    "class": "ruabench.task.tasks.l_extract_01:Task"
+  },
+  {
+    "number": 17,
+    "task_id": "BOOK-EXTRACT-01",
+    "name": "取出黄色书并平放桌面",
+    "class": "ruabench.task.tasks.book_extract:BookExtractTask"
+  },
+  {
+    "number": 18,
+    "task_id": "BASKET-RECOVER-01",
+    "name": "拦住滚动小球并扶正回收篮",
+    "class": "ruabench.task.tasks.basket_recovery:BasketRecoveryTask"
+  },
+  {
+    "number": 19,
+    "task_id": "COLD-RETRIEVE-01",
+    "name": "取出瓶装饮料并关闭小冰箱",
+    "class": "ruabench.task.tasks.storage:ColdRetrieveTask"
+  },
+  {
+    "number": 20,
+    "task_id": "CARTON-SHIP-01",
+    "name": "合上纸箱并装上移动载盘",
+    "class": "ruabench.task.tasks.carton_ship:ScoredCartonShipTask"
+  },
+  {
+    "number": 21,
+    "task_id": "LID-PROP-01",
+    "name": "取出扳手并放到指定位置",
+    "class": "ruabench.task.tasks.lid_prop:ScoredLidPropTask"
+  },
+  {
+    "number": 22,
+    "task_id": "WORD-ASSEMBLY-01",
+    "name": "拼出大写 RONDO",
+    "class": "ruabench.task.tasks.feed:WordAssemblyTask"
+  },
+  {
+    "number": 23,
+    "task_id": "WIND-SHIELD-01",
+    "name": "放稳挡风板保护两颗小球",
+    "class": "ruabench.task.tasks.wind_shield:WindShieldTask"
+  },
+  {
+    "number": 24,
+    "task_id": "BALL-REFLECT-01",
+    "name": "摆放反弹板使小球入篮",
+    "class": "ruabench.task.tasks.ball_reflect:BallReflectTask"
+  },
+  {
+    "number": 25,
+    "task_id": "TRACK-CLEAR-01",
+    "name": "清理环轨并让机车完成一圈",
+    "class": "ruabench.task.tasks.track_clear:Task"
+  },
+  {
+    "number": 26,
+    "task_id": "CUP-SEARCH-01",
+    "name": "旋转转盘揭杯找球送入碗",
+    "class": "ruabench.task.tasks.cup_search:Task"
+  },
+  {
+    "number": 27,
+    "task_id": "PANCAKE-FLIP-01",
+    "name": "单面煎牛排、装盘并归还锅铲",
+    "class": "ruabench.task.tasks.pancake_flip:PancakeFlipTask"
+  },
+  {
+    "number": 28,
+    "task_id": "R-FOAM-01",
+    "name": "培养过程消泡剂按需滴加",
+    "class": "ruabench.task.tasks.r_foam_01:Task"
+  },
+  {
+    "number": 29,
+    "task_id": "R-PICKLE-01",
+    "name": "酸洗除锈与及时取出",
+    "class": "ruabench.task.tasks.rust_pickling:RustPicklingTask"
+  },
+  {
+    "number": 30,
+    "task_id": "R-ELECTRORECOVERY-01",
+    "name": "选择性电解回收铜",
+    "class": "ruabench.task.tasks.electrorecovery:Task"
+  },
+  {
+    "number": 31,
+    "task_id": "R-IRON-OXYGEN-01",
+    "name": "氧气中的铁丝燃烧",
+    "class": "ruabench.task.tasks.iron_oxygen_standalone:StandaloneIronOxygenTask"
+  },
+  {
+    "number": 32,
+    "task_id": "L-CARBONATE-01",
+    "name": "石灰水碳酸化终点控制",
+    "class": "ruabench.task.tasks.limewater_clean_endpoint:Task"
+  },
+  {
+    "number": 36,
+    "task_id": "TRACK-PACK-01",
+    "name": "清理轨道并装箱回收",
+    "class": "ruabench.task.tasks.track_pack:TrackPackTask"
+  },
+  {
+    "number": 37,
+    "task_id": "CUP-BOUNCE-01",
+    "name": "揭杯找球并反弹入篮",
+    "class": "ruabench.task.tasks.cup_bounce:CupBounceTask"
+  },
+  {
+    "number": 40,
+    "task_id": "C-ORDER-CARTON-LAPTOP",
+    "name": "随机订单装箱与移动载盘出货",
+    "class": "ruabench.task.tasks.order_carton_laptop:OrderCartonLaptopTask"
+  },
+  {
+    "number": 41,
+    "task_id": "C-BOWL-SETS",
+    "name": "餐具分类套叠与移动托盘交付",
+    "class": "ruabench.task.tasks.bowl_sets:BowlSetsTask"
+  },
+  {
+    "number": 43,
+    "task_id": "C-EXTRACT-TITRATE",
+    "name": "分液收集后滴定质检",
+    "class": "ruabench.task.tasks.extraction_titration:Task"
+  },
+  {
+    "number": 44,
+    "task_id": "C-PICKLE-IRON-OXYGEN",
+    "name": "同一铁丝除锈、加热与富氧燃烧",
+    "class": "ruabench.task.tasks.pickle_iron_oxygen:Task"
+  },
+  {
+    "number": 45,
+    "task_id": "DRAWER-DISPATCH-01",
+    "name": "抽屉找件与托盘发货",
+    "class": "ruabench.task.tasks.drawer_dispatch:DrawerDispatchTask"
+  },
+  {
+    "number": 46,
+    "task_id": "W-CUP-RESCUE-01",
+    "name": "两杯避水与固定挂架收纳",
+    "class": "ruabench.task.tasks.water_cup_rescue:Task"
+  },
+  {
+    "number": 48,
+    "task_id": "C-STEAK-SERVICE",
+    "name": "冷柜备料与牛排装盘（演示）",
+    "class": "ruabench.task.tasks.steak_service:SteakServiceTask"
+  },
+  {
+    "number": 49,
+    "task_id": "B-TOOLBOX-01",
+    "name": "Dual-Arm Retrieval from a Moving Toolbox",
+    "class": "ruabench.task.tasks.conveyor_toolbox:ConveyorToolboxTask"
+  },
+  {
+    "number": 50,
+    "task_id": "B-LABEL-UP-03",
+    "name": "Label Up",
+    "class": "ruabench.task.tasks.b_parcel_sort:ParcelSortTask"
+  },
+  {
+    "number": 51,
+    "task_id": "B-COFFEE-01",
+    "name": "Dual-Arm Pour-Over Coffee and Tool Return",
+    "class": "ruabench.task.tasks.b_coffee:CoffeeTask"
+  },
+  {
+    "number": 52,
+    "task_id": "B-MATCH-LAMP-01",
+    "name": "Dual ARX5 Alcohol Lamp Lighting and Match Disposal",
+    "class": "ruabench.task.tasks.b_match_lamp:MatchLampTask"
+  },
+  {
+    "number": 53,
+    "task_id": "C-PROP-TOOL-SORT-01",
+    "name": "撑箱备料与移动盒匹配收纳",
+    "class": "ruabench.task.tasks.prop_tool_sort:PropToolSortTask"
+  },
+  {
+    "number": 54,
+    "task_id": "B-KIT-COMPLETE-01",
+    "name": "Dual-Arm Kit Inspection and Completion",
+    "class": "ruabench.task.tasks.b_kit_complete:KitCompleteTask"
+  },
+  {
+    "number": 55,
+    "task_id": "B-ORDER-KIT-01",
+    "name": "Dual-Arm Two-Part Kit Assembly from a Work Order",
+    "class": "ruabench.task.tasks.b_order_kit:OrderKitTask"
+  },
+  {
+    "number": 56,
+    "task_id": "B-ROT-INSERT-01",
+    "name": "Dual-Arm Dynamic Two-Pin Insertion",
+    "class": "ruabench.task.tasks.b_rot_insert:RotatingInsertTask"
+  },
+  {
+    "number": 58,
+    "task_id": "B-LEGO-PYRAMID-CONVEYOR-01",
+    "name": "Dual-Arm Conveyor-Fed LEGO Pyramid Assembly",
+    "class": "ruabench.task.tasks.lego_conveyor_pyramid:LegoConveyorPyramidTask"
+  },
+  {
+    "number": 59,
+    "task_id": "COLD-RETRIEVE-DUAL-01",
+    "name": "Dual-Arm Cold Retrieval and Cabinet Closing",
+    "class": "ruabench.task.tasks.cold_retrieve_dual:ColdRetrieveDualTask"
+  },
+  {
+    "number": 60,
+    "task_id": "D-LEAK-02-DUAL",
+    "name": "Dual-Arm Faucet Shutdown and Dry Parcel Rescue",
+    "class": "ruabench.task.tasks.d_leak_02_dual:DualFaucetLeakTask"
+  },
+  {
+    "number": 61,
+    "task_id": "W-U02-DUAL",
+    "name": "Dual-Arm Conveyor Bowl Nesting",
+    "class": "ruabench.task.tasks.w_u02_dual:DualBowlTask"
+  },
+  {
+    "number": 62,
+    "task_id": "W-U15-DUAL",
+    "name": "Dual-Arm Assembly of the Largest Three-Digit Number",
+    "class": "ruabench.task.tasks.w_u15_dual:Task"
+  },
+  {
+    "number": 63,
+    "task_id": "BOOK-EXTRACT-DUAL-01",
+    "name": "Dual-Arm Supported Book Extraction",
+    "class": "ruabench.task.tasks.book_extract_dual:BookExtractDualTask"
+  },
+  {
+    "number": 64,
+    "task_id": "B-WORD-ASSEMBLY-01",
+    "name": "Dual-Arm RONDO Word Assembly",
+    "class": "ruabench.task.tasks.word_assembly_dual:DualWordAssemblyTask"
+  },
+  {
+    "number": 65,
+    "task_id": "B-CUP-SEARCH-01",
+    "name": "Dual-Arm Turntable Cup Search and Ball Delivery",
+    "class": "ruabench.task.tasks.cup_search_dual:DualCupSearchTask"
+  },
+  {
+    "number": 67,
+    "task_id": "DX-EGG-01",
+    "name": "Dexterous Moving-Tray Egg Loading and Reject Sorting",
+    "class": "ruabench.task.tasks.dx_egg:Task"
+  },
+  {
+    "number": 68,
+    "task_id": "DX-JET-01",
+    "name": "Small-Orifice Jet Collection",
+    "class": "ruabench.task.tasks.dx_jet:DexterousJetTask"
+  },
+  {
+    "number": 69,
+    "task_id": "DX-PETRI-01",
+    "name": "Aseptic Hot Agar Dispensing into Petri Dishes and Flask Return",
+    "class": "ruabench.task.tasks.dx_petri:DexterousPetriTask"
+  },
+  {
+    "number": 70,
+    "task_id": "DX-TITRATE-01",
+    "name": "Dual-Hand Titration",
+    "class": "ruabench.task.tasks.dx_titrate:Task"
+  },
+  {
+    "number": 71,
+    "task_id": "DX-TEA-01",
+    "name": "Even Tea Pouring with a Secured Lid",
+    "class": "ruabench.task.tasks.dex_tea:TeaTask"
+  },
+  {
+    "number": 72,
+    "task_id": "TRACK-CLEAR-DUAL-01",
+    "name": "Dual-Arm Circular Track Clearing and Train Patrol",
+    "class": "ruabench.task.tasks.track_clear_dual:TrackClearDualTask"
+  },
+  {
+    "number": 73,
+    "task_id": "BASKET-RECOVER-DUAL-01",
+    "name": "Dual-Arm Rolling Ball Interception and Basket Recovery",
+    "class": "ruabench.task.tasks.basket_recovery_dual:BasketRecoveryDualTask"
+  },
+  {
+    "number": 74,
+    "task_id": "B-TOMATO-CONVEYOR-01",
+    "name": "Dual-Arm Leafless Conveyor Tomato Harvesting",
+    "class": "ruabench.task.tasks.b_tomato_conveyor:TomatoConveyorBareTask"
+  },
+  {
+    "number": 75,
+    "task_id": "W-U08-DUAL",
+    "name": "Dual-Arm Simultaneous Conveyor Stamping",
+    "class": "ruabench.task.tasks.w_u08:DualStampTask"
+  },
+  {
+    "number": 76,
+    "task_id": "B-TRAY-BALL-01",
+    "name": "Dual-Arm Ball Targeting with a Tilting Tray",
+    "class": "ruabench.task.tasks.tray_ball:TrayBallTask"
+  }
+]

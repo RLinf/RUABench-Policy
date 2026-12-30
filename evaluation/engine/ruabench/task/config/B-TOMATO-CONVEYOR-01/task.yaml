@@ -1,0 +1,267 @@
+task_id: B-TOMATO-CONVEYOR-01
+defaults:
+  realtime_rendering: rendering/realtime_bimanual.yaml
+  robot: robots/panda/dual.yaml
+  scene: ../../../../assets/scenes/warehouse/configs/warehouse_process.yaml
+parameters:
+  required_dwell_s: 0.35
+  conveyor_start_y_m: 0.34
+  conveyor_speed_m_s: 0.036
+  shears_withdraw_clearance_m: 0.075
+entities:
+- entity_id: tomato0
+  role: movable
+  position: [0.18719700, 0.02299700, 1.07002000]
+  asset_id: ruabench/tomato_tomato0
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-PICK-01/tomato0.usda
+    mass_kg: 0.018
+    half_size: [0.018, 0.018, 0.018]
+    parts:
+    - {name: Skin/fruit, collision: false}
+    - {name: FruitStemSurface, collision: false}
+    - {name: CutRim, collision: true}
+    mutable_collision_parts: [CutRim]
+    robot_contact: true
+    support_contacts: [basket]
+    physics_material:
+      static_friction: 1.0
+      dynamic_friction: 0.85
+    releasable_connections:
+    - id: pedicel
+      other_entity: stem0
+      anchor_local_m: [0, 0, 0.023]
+- entity_id: stem0
+  role: movable
+  position: [0.18719700, 0.02299700, 1.09302000]
+  asset_id: ruabench/tomato_stem0
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-PICK-01/stem0.usda
+    half_size: [0.0016, 0.0016, 0.006]
+    rigid_properties:
+      linear_damping: 0.02
+      angular_damping: 0.15
+- entity_id: tomato1
+  role: movable
+  position: [0.02248400, -0.01421100, 1.06001700]
+  asset_id: ruabench/tomato_tomato1
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-PICK-01/tomato1.usda
+    mass_kg: 0.018
+    half_size: [0.018, 0.018, 0.018]
+    parts:
+    - {name: Skin/fruit, collision: false}
+    - {name: FruitStemSurface, collision: false}
+    - {name: CutRim, collision: true}
+    mutable_collision_parts: [CutRim]
+    robot_contact: true
+    support_contacts: [basket]
+    physics_material:
+      static_friction: 1.0
+      dynamic_friction: 0.85
+    releasable_connections:
+    - id: pedicel
+      other_entity: stem1
+      anchor_local_m: [0, 0, 0.023]
+- entity_id: stem1
+  role: movable
+  position: [0.02248400, -0.01421100, 1.08301700]
+  asset_id: ruabench/tomato_stem1
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-PICK-01/stem1.usda
+    half_size: [0.0016, 0.0016, 0.006]
+    rigid_properties:
+      linear_damping: 0.02
+      angular_damping: 0.15
+- entity_id: tomato2
+  role: movable
+  position: [0.171142845, -0.034855652, 1.106500604]
+  asset_id: ruabench/tomato_tomato2
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-PICK-01/tomato2.usda
+    mass_kg: 0.018
+    half_size: [0.018, 0.018, 0.018]
+    parts:
+    - {name: Skin/fruit, collision: false}
+    - {name: FruitStemSurface, collision: false}
+    - {name: CutRim, collision: true}
+    mutable_collision_parts: [CutRim]
+    robot_contact: true
+    support_contacts: [basket]
+    physics_material:
+      static_friction: 1.0
+      dynamic_friction: 0.85
+    releasable_connections:
+    - id: pedicel
+      other_entity: stem2
+      anchor_local_m: [0, 0, 0.023]
+- entity_id: stem2
+  role: movable
+  position: [0.171142845, -0.034855652, 1.129500604]
+  asset_id: ruabench/tomato_stem2
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-PICK-01/stem2.usda
+    half_size: [0.0016, 0.0016, 0.006]
+    rigid_properties:
+      linear_damping: 0.02
+      angular_damping: 0.15
+- entity_id: planter
+  role: static
+  position: [0.10, 0.0, 0.821]
+  asset_id: ruabench/artvip_tomato_planter_conveyor
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-CONVEYOR-01/planter_conveyor.usda
+    half_size: [0.081, 0.081, 0.053]
+    parts:
+    - {name: Body, collision: false}
+- entity_id: shoot
+  role: static
+  position: [0.10, 0.0, 0.821]
+  asset_id: ruabench/tomato_shoot_bare
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-CONVEYOR-01/shoot_bare.usda
+    half_size: [0.17, 0.14, 0.39]
+    parts:
+    - {name: Body, collision: false}
+    - {name: Body/Twig0, collision: false}
+    - {name: Body/Twig1, collision: false}
+    - {name: Body/Twig2, collision: false}
+- entity_id: basket
+  role: static
+  position: [-0.145, -0.36, 0.80]
+  asset: ../../../../assets/models/containers/recovery_basket/variants/launcher_yellow_open/v1/parameters.yaml
+  parameters:
+    collider_contacts: true
+    contact_target: true
+    initial_orientation_wxyz: [0.7071067811865476, 0, 0, 0.7071067811865475]
+expert:
+  strategy: conveyor_bare_harvest
+overrides:
+  scene:
+    kind: laboratory
+    workcell_path: ../../../../assets/scenes/rust_pickling/configs/dual_arx5_workcell.yaml
+    imports:
+    - asset_path: ../../../../assets/scenes/warehouse/closed/asset.usd
+      source_prim: /World/Workcell
+      disabled_graphs:
+      - table_frame
+      - table_slab
+      - robot_pedestal
+      - TableSupport
+      - Lighting
+      prim_path: /World/WarehouseRoom
+      room_shell: true
+      deactivate_prims:
+      - /World/Workcell/Room
+      - /World/Workcell/robot_pedestal
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/LeftArmPedestal
+      position: [-0.30, -0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RightArmPedestal
+      position: [-0.30, 0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+    - asset_path: ../../../../assets/models/conveyors/wc_modular_conveyor_low_graphite/v5/asset.usd
+      prim_path: /World/StandardConveyor
+      position: [0.125, 0.0, 0.781]
+      visual_only: true
+  simulation:
+    contact_sensor: true
+    physics_hz: 200
+    initial_settle_s: 0.0
+    physx:
+      enable_ccd: false
+  rendering:
+    settings:
+      enable_translucency: false
+  runtime:
+    expert_on_control_clock: true
+    expert_position_only: true
+    finish_expert_after_success: true
+    max_sim_time_s: 20.0
+    parallel_physics_threads: 4
+  robot:
+    robots:
+    - arm_id: left
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+        tool_frame: link6
+        finger_joint_names: [joint7, joint8]
+        finger_links: [link7, link8]
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo_compact.yml
+        default_joint_positions:
+          joint1: -0.28
+          joint2: 0.72
+          joint3: 1.12
+          joint4: -0.40
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 2500.0
+        arm_damping: 250.0
+        arm_effort_limit: 100.0
+        gripper_stiffness: 1000.0
+        gripper_damping: 120.0
+        gripper_effort_limit: 40.0
+        collision_exclusions:
+        - [base_link, link2]
+        - [link3, link5]
+        - [link4, link6]
+        - [link5, link7]
+        - [link5, link8]
+        - [link7, link8]
+      default_root_pos: [-0.30, -0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    - arm_id: right
+      robot_name: arx5_harvest_shears
+      model_config:
+        name: arx5
+        manager: harvest_shears
+        usd_path: ../../../../assets/dual_arm_v1/tasks/B-TOMATO-PICK-01/arx5_harvest_shears.usda
+        planner_file: ../../resources/B-TOMATO-PICK-01/curobo_shears.yml
+        arm_joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+        tool_frame: link6
+        finger_joint_names: [shear_joint_l_1]
+        finger_links: [shear_left_blade, shear_right_blade]
+        gripper_max_width_m: 0.088
+        default_joint_positions:
+          joint1: 0.28
+          joint2: 0.72
+          joint3: 1.12
+          joint4: -0.40
+          joint5: 0.0
+          joint6: 0.0
+          shear_joint_l_1: -0.095
+          shear_joint_l_2: -0.095
+          shear_joint_l_3: 0.095
+          shear_joint_l_4: 0.1481
+          shear_joint_r_1: -0.095
+          shear_joint_r_2: -0.095
+          shear_joint_r_3: 0.095
+          shear_joint_r_4: 0.1481
+          shear_left_blade_joint: 0.1293
+          shear_right_blade_joint: -0.1293
+        arm_stiffness: 10000.0
+        arm_damping: 1000.0
+        arm_effort_limit: 100.0
+        gripper_stiffness: 8.0
+        gripper_damping: 0.12
+        gripper_effort_limit: 0.6
+        collision_exclusions:
+        - [base_link, link2]
+        - [link3, link5]
+        - [link4, link6]
+      default_root_pos: [-0.30, 0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+distractors:
+  enabled: false
+variants:
+  random: {}

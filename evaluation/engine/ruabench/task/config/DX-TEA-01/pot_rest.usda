@@ -1,0 +1,472 @@
+#usda 1.0
+(
+    defaultPrim = "Model"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Model"
+{
+
+    def Scope "Looks"
+    {
+        def Material "SharedMat_0" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            token outputs:surface.connect = </Model/Looks/SharedMat_0/Shader.outputs:surface>
+            float physics:dynamicFriction = 1
+            float physics:restitution = 0
+            float physics:staticFriction = 1
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.52, 0.29, 0.12)
+                float inputs:opacity = 1
+                float inputs:roughness = 0.5
+                token outputs:surface
+            }
+        }
+    }
+    def Xform "Pedestal"
+    {
+        quatf xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:translate = (0, 0, -0.019)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cylinder "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double height = 0.038
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double radius = 0.034
+        }
+    }
+
+    def Xform "Pad"
+    {
+        quatf xformOp:orient = (1, 0, 0, 0)
+        double3 xformOp:translate = (0, 0, 0.002)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cylinder "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            uniform token axis = "Z"
+            double height = 0.004
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double radius = 0.035
+        }
+    }
+
+    def Xform "Guide_0"
+    {
+        quatf xformOp:orient = (0.9969173, 0, 0, 0.0784591)
+        double3 xformOp:translate = (0.028642961877258996, 0.004536599486166695, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_1"
+    {
+        quatf xformOp:orient = (0.9723699, 0, 0, 0.23344536)
+        double3 xformOp:translate = (0.02583918920146267, 0.013165724492446856, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_2"
+    {
+        quatf xformOp:orient = (0.9238795, 0, 0, 0.38268343)
+        double3 xformOp:translate = (0.020506096654409882, 0.02050609665440988, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_3"
+    {
+        quatf xformOp:orient = (0.85264015, 0, 0, 0.52249855)
+        double3 xformOp:translate = (0.013165724492446858, 0.025839189201462668, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_4"
+    {
+        quatf xformOp:orient = (0.76040596, 0, 0, 0.64944804)
+        double3 xformOp:translate = (0.004536599486166697, 0.028642961877258996, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_5"
+    {
+        quatf xformOp:orient = (0.64944804, 0, 0, 0.76040596)
+        double3 xformOp:translate = (-0.004536599486166694, 0.028642961877258996, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_6"
+    {
+        quatf xformOp:orient = (0.52249855, 0, 0, 0.85264015)
+        double3 xformOp:translate = (-0.013165724492446854, 0.02583918920146267, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_7"
+    {
+        quatf xformOp:orient = (0.38268343, 0, 0, 0.9238795)
+        double3 xformOp:translate = (-0.02050609665440988, 0.020506096654409882, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_8"
+    {
+        quatf xformOp:orient = (0.23344536, 0, 0, 0.9723699)
+        double3 xformOp:translate = (-0.025839189201462668, 0.01316572449244686, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_9"
+    {
+        quatf xformOp:orient = (0.0784591, 0, 0, 0.9969173)
+        double3 xformOp:translate = (-0.028642961877258993, 0.004536599486166699, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_10"
+    {
+        quatf xformOp:orient = (-0.0784591, 0, 0, 0.9969173)
+        double3 xformOp:translate = (-0.028642961877258996, -0.004536599486166692, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_11"
+    {
+        quatf xformOp:orient = (-0.23344536, 0, 0, 0.9723699)
+        double3 xformOp:translate = (-0.02583918920146267, -0.013165724492446854, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_12"
+    {
+        quatf xformOp:orient = (-0.38268343, 0, 0, 0.9238795)
+        double3 xformOp:translate = (-0.020506096654409885, -0.02050609665440988, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_13"
+    {
+        quatf xformOp:orient = (-0.52249855, 0, 0, 0.85264015)
+        double3 xformOp:translate = (-0.013165724492446861, -0.025839189201462668, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_14"
+    {
+        quatf xformOp:orient = (-0.64944804, 0, 0, 0.76040596)
+        double3 xformOp:translate = (-0.0045365994861667, -0.028642961877258993, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_15"
+    {
+        quatf xformOp:orient = (-0.76040596, 0, 0, 0.64944804)
+        double3 xformOp:translate = (0.00453659948616669, -0.028642961877258996, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_16"
+    {
+        quatf xformOp:orient = (-0.85264015, 0, 0, 0.52249855)
+        double3 xformOp:translate = (0.013165724492446853, -0.025839189201462675, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_17"
+    {
+        quatf xformOp:orient = (-0.9238795, 0, 0, 0.38268343)
+        double3 xformOp:translate = (0.020506096654409875, -0.020506096654409885, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_18"
+    {
+        quatf xformOp:orient = (-0.9723699, 0, 0, 0.23344536)
+        double3 xformOp:translate = (0.025839189201462668, -0.013165724492446863, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Guide_19"
+    {
+        quatf xformOp:orient = (-0.9969173, 0, 0, 0.0784591)
+        double3 xformOp:translate = (0.028642961877258993, -0.004536599486166703, 0.0095)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "geometry" (
+            prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysxCollisionAPI"]
+        )
+        {
+            rel material:binding = </Model/Looks/SharedMat_0>
+            rel material:binding:physics = </Model/Looks/SharedMat_0>
+            float physxCollision:contactOffset = 0.00035
+            float physxCollision:restOffset = 0
+            double size = 2
+            float3 xformOp:scale = (0.002, 0.004662046, 0.0055)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+}
+

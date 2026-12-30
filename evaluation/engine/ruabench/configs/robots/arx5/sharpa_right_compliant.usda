@@ -1,0 +1,22 @@
+#usda 1.0
+(
+    defaultPrim = "X5A"
+    doc = """Hand model of sharpa_right_compliant.yaml: the compact ARX5 + Sharpa right-hand asset with
+    compliant (spring-damper) contacts on the fingertip elastomer material, so the pads press in about
+    1-2 mm under a few newtons like the real soft pads. Everything else is the sublayered asset."""
+    subLayers = [
+        @../../../../assets/models/robots/arx5_sharpa/v1/arx5_sharpa_right_compact.usd@
+    ]
+)
+
+over "X5A"
+{
+    over "Looks_sharpa"
+    {
+        over "ElastomerPhysicsMaterial"
+        {
+            float physxMaterial:compliantContactDamping = 20
+            float physxMaterial:compliantContactStiffness = 4000
+        }
+    }
+}

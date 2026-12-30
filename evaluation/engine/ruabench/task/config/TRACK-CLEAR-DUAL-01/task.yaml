@@ -1,0 +1,597 @@
+task_id: TRACK-CLEAR-DUAL-01
+defaults:
+  realtime_rendering: rendering/realtime_bimanual.yaml
+  scene: ../../../../assets/scenes/warehouse/configs/warehouse_process.yaml
+  robot: robots/panda/dual.yaml
+parameters:
+  required_dwell_s: 0.5
+  center_xy_m:
+  - 0.05
+  - 0.0
+  track_radius_m: 0.2
+  drive_speed_m_s: 0.032
+  drive_force_limit_n: 0.36
+  required_laps: 1
+  obstacle_placement:
+    min_arc_gap_m: 0.1
+    obstacle_ids:
+    - obstacle0
+    - obstacle1
+    - obstacle2
+    - obstacle3
+    - obstacle4
+    - obstacle5
+    - obstacle6
+    - obstacle7
+    slot_arc_ranges_m:
+    - - 0.30
+      - 0.32
+    - - 0.41
+      - 0.43
+    - - 0.52
+      - 0.54
+    - - 0.63
+      - 0.65
+    - - 0.74
+      - 0.76
+    - - 0.85
+      - 0.87
+    - - 0.96
+      - 0.98
+    - - 1.06
+      - 1.08
+    shuffle: true
+    high_count_range:
+    - 3
+    - 4
+    random_yaw: true
+    side_place_ids:
+    - obstacle0
+    - obstacle1
+    - obstacle2
+    minimum_high_height_m: 0.028
+    manipulation_settings:
+      grasp:
+        obstacle4:
+          close_duration_s: 0.5
+          close_ramp_s: 0.2
+          grasp_stable_dwell_s: 0.0
+          monitor_held_object: true
+      place: {}
+    side_place_variants:
+    - tall_van
+    - tall_bus
+    - robodojo_gift_carton
+    distinct_low_families: true
+    grasp_opening_clearance_m: 0.022
+    minimize_grasp_width: true
+  recovery_gap_m: 0.028
+  recovery_row_gap_m: 0.028
+  pass_under_height_m: 0.01
+  support_contact_grace_s: 0.02
+entities:
+- entity_id: table_support
+  role: static
+  position: [0.0, 0.0, 0.775]
+  asset: ../../../../assets/models/furniture/cuboid/parameters/cuboid_table_support.yaml
+  parameters:
+    reuse_prim: true
+    contact_target: true
+- entity_id: track
+  role: static
+  position: [0.05, 0.0, 0.8]
+  asset: ../../../../assets/models/furniture/patrol_track/variants/oval/v2/parameters.yaml
+  parameters:
+    contact_target: true
+    disable_visual_mesh_colliders: true
+- entity_id: recovery_left
+  role: static
+  position: [-0.02, -0.45, 0.8]
+  asset: ../../../../assets/models/containers/storage_box/variants/wide_white/v1/parameters.yaml
+  parameters:
+    contact_target: true
+    collider_contacts: false
+    replace_sdf_approximation: convexDecomposition
+    simplify_concave_collider: flat_foot
+- entity_id: recovery
+  role: static
+  position: [-0.02, 0.45, 0.8]
+  asset: ../../../../assets/models/containers/storage_box/variants/wide_white/v1/parameters.yaml
+  parameters:
+    contact_target: true
+    collider_contacts: false
+    replace_sdf_approximation: convexDecomposition
+    simplify_concave_collider: flat_foot
+- entity_id: obstacle0
+  role: movable
+  position: [0.044, 0.20, 0.835]
+  asset: ../../../../assets/models/objects/toy_vehicle/variants/tall_bus/v1/parameters.yaml
+  parameters:
+    solver_position_iteration_count: 2
+    solver_velocity_iteration_count: 1
+    simplify_convex_collider: true
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - recovery
+    - recovery_left
+    robot_contact: true
+  asset_choices:
+  - ../../../../assets/models/objects/toy_vehicle/variants/tall_van/v1/parameters.yaml
+  - ../../../../assets/models/objects/toy_vehicle/variants/tall_bus/v1/parameters.yaml
+  - ../../../../assets/models/objects/toy_vehicle/variants/wide_car/v1/parameters.yaml
+- entity_id: obstacle1
+  role: movable
+  position: [0.028, -0.199, 0.835]
+  asset: ../../../../assets/models/objects/track_obstacle/variants/robodojo_juice_carton/v2/parameters.yaml
+  parameters:
+    solver_position_iteration_count: 2
+    solver_velocity_iteration_count: 1
+    simplify_convex_collider: true
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - recovery
+    - recovery_left
+    robot_contact: true
+  asset_choices:
+  - ../../../../assets/models/objects/track_obstacle/variants/robodojo_juice_carton/v2/parameters.yaml
+  - ../../../../assets/models/objects/track_obstacle/variants/robodojo_cereal_carton/v2/parameters.yaml
+  - ../../../../assets/models/objects/track_obstacle/variants/robodojo_gift_carton/v2/parameters.yaml
+- entity_id: cart
+  role: movable
+  position: [0.25, 0.0, 0.883]
+  prim_path: /World/TrackCart/Asset/cart
+  asset: ../../../../assets/models/mechanisms/patrol_train/variants/wheeled/v2/parameters.yaml
+  parameters:
+    refresh_batched_wrench_pose: true
+    simplify_convex_collider: true
+    solver_position_iteration_count: 4
+    solver_velocity_iteration_count: 1
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - obstacle0
+    - obstacle1
+    robot_contact: true
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0
+    - 0
+    - 0.7071067811865476
+- entity_id: wheel0
+  role: movable
+  position: [0.325, -0.035, 0.868]
+  prim_path: /World/TrackCart/Asset/wheel0
+  asset: ../../../../assets/models/mechanisms/patrol_train/variants/wheeled/v2/recipes/wheel0.yaml
+  parameters:
+    solver_position_iteration_count: 4
+    solver_velocity_iteration_count: 1
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - obstacle0
+    - obstacle1
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0
+    - 0
+    - 0.7071067811865476
+- entity_id: wheel1
+  role: movable
+  position: [0.175, -0.035, 0.868]
+  prim_path: /World/TrackCart/Asset/wheel1
+  asset: ../../../../assets/models/mechanisms/patrol_train/variants/wheeled/v2/recipes/wheel1.yaml
+  parameters:
+    solver_position_iteration_count: 4
+    solver_velocity_iteration_count: 1
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - obstacle0
+    - obstacle1
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0
+    - 0
+    - 0.7071067811865476
+- entity_id: wheel2
+  role: movable
+  position: [0.325, 0.035, 0.868]
+  prim_path: /World/TrackCart/Asset/wheel2
+  asset: ../../../../assets/models/mechanisms/patrol_train/variants/wheeled/v2/recipes/wheel2.yaml
+  parameters:
+    solver_position_iteration_count: 4
+    solver_velocity_iteration_count: 1
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - obstacle0
+    - obstacle1
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0
+    - 0
+    - 0.7071067811865476
+- entity_id: wheel3
+  role: movable
+  position: [0.175, 0.035, 0.868]
+  prim_path: /World/TrackCart/Asset/wheel3
+  asset: ../../../../assets/models/mechanisms/patrol_train/variants/wheeled/v2/recipes/wheel3.yaml
+  parameters:
+    solver_position_iteration_count: 4
+    solver_velocity_iteration_count: 1
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - obstacle0
+    - obstacle1
+    initial_orientation_wxyz:
+    - 0.7071067811865476
+    - 0
+    - 0
+    - 0.7071067811865476
+- entity_id: obstacle2
+  role: movable
+  position: [0.028, -0.199, 0.835]
+  asset: ../../../../assets/models/objects/track_obstacle/variants/robodojo_juice_carton/v2/parameters.yaml
+  parameters:
+    solver_position_iteration_count: 2
+    solver_velocity_iteration_count: 1
+    simplify_convex_collider: true
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - recovery
+    - recovery_left
+    robot_contact: true
+  asset_choices:
+  - ../../../../assets/models/objects/track_obstacle/variants/robodojo_juice_carton/v2/parameters.yaml
+  - ../../../../assets/models/objects/track_obstacle/variants/robodojo_cereal_carton/v2/parameters.yaml
+  - ../../../../assets/models/objects/track_obstacle/variants/robodojo_gift_carton/v2/parameters.yaml
+- entity_id: obstacle3
+  role: movable
+  position: [0.028, -0.199, 0.835]
+  asset: ../../../../assets/models/containers/tumbler/variants/compact/v1/parameters.yaml
+  parameters:
+    solver_position_iteration_count: 2
+    solver_velocity_iteration_count: 1
+    simplify_convex_collider: true
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - recovery
+    - recovery_left
+    robot_contact: true
+  asset_choices:
+  - ../../../../assets/models/containers/tumbler/variants/compact/v1/parameters.yaml
+  - ../../../../assets/models/containers/tumbler/variants/faceted_compact/v1/parameters.yaml
+  - ../../../../assets/models/containers/tumbler/variants/tapered_compact/v1/parameters.yaml
+- entity_id: obstacle4
+  role: movable
+  position: [0.028, -0.199, 0.835]
+  asset: ../../../../assets/models/containers/bottle/variants/compact/v1/parameters.yaml
+  parameters:
+    solver_position_iteration_count: 2
+    solver_velocity_iteration_count: 1
+    simplify_convex_collider: true
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+    support_contacts:
+    - track
+    - recovery
+    - recovery_left
+    robot_contact: true
+  asset_choices:
+  - ../../../../assets/models/containers/bottle/variants/compact/v1/parameters.yaml
+  - ../../../../assets/models/containers/bottle/variants/tall_neck_compact/v1/parameters.yaml
+- entity_id: obstacle5
+  role: movable
+  position: [0.05, 0.0, 0.8242]
+  asset: ../../../../assets/models/objects/toy_car/variants/wooden_miniature/v1/parameters.yaml
+  parameters:
+    robot_contact: true
+    support_contacts:
+    - track
+    - recovery
+    - recovery_left
+    solver_position_iteration_count: 2
+    solver_velocity_iteration_count: 1
+    simplify_convex_collider: true
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+  asset_choices:
+  - ../../../../assets/models/objects/toy_car/variants/wooden_miniature/v1/parameters.yaml
+  - ../../../../assets/models/objects/toy_car/variants/miniature_bus/v1/parameters.yaml
+  - ../../../../assets/models/objects/toy_car/variants/miniature_roadster/v1/parameters.yaml
+- entity_id: obstacle6
+  role: movable
+  position: [0.05, 0.0, 0.8242]
+  asset: ../../../../assets/models/objects/eraser/variants/wrapped_low/v1/parameters.yaml
+  parameters:
+    robot_contact: true
+    support_contacts:
+    - track
+    - recovery
+    - recovery_left
+    solver_position_iteration_count: 2
+    solver_velocity_iteration_count: 1
+    simplify_convex_collider: true
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+  asset_choices:
+  - ../../../../assets/models/objects/eraser/variants/wrapped_low/v1/parameters.yaml
+  - ../../../../assets/models/objects/pen/variants/capped_low/v1/parameters.yaml
+  - ../../../../assets/models/objects/pen/variants/clip_low/v1/parameters.yaml
+  - ../../../../assets/models/objects/pen/variants/marker_low/v1/parameters.yaml
+- entity_id: obstacle7
+  role: movable
+  position: [0.05, 0.0, 0.8242]
+  asset: ../../../../assets/models/objects/correction_tape/variants/compact/v1/parameters.yaml
+  parameters:
+    robot_contact: true
+    support_contacts:
+    - track
+    - recovery
+    - recovery_left
+    solver_position_iteration_count: 2
+    solver_velocity_iteration_count: 1
+    simplify_convex_collider: true
+    collider_contacts: false
+    rigid_properties:
+      enable_ccd: false
+  asset_choices:
+  - ../../../../assets/models/objects/correction_tape/variants/compact/v1/parameters.yaml
+  - ../../../../assets/models/objects/pen/variants/capped_low/v1/parameters.yaml
+  - ../../../../assets/models/objects/pen/variants/clip_low/v1/parameters.yaml
+  - ../../../../assets/models/objects/pen/variants/marker_low/v1/parameters.yaml
+appearance:
+  enabled: false
+lighting:
+  enabled: false
+distractors:
+  enabled: false
+  reason: Retain the track obstacles without interfering with the circular rail path or dual recovery boxes.
+expert:
+  steps:
+  - arms:
+      left:
+        steps:
+        - repeat:
+            selector: left_track_obstacles
+            steps:
+            - skill: grasp
+              object_id: $object_id
+              settings:
+                align_held_object: true
+                held_offset_follows_rotation: true
+                keep_object_upright: true
+                hold_grasp_orientation: true
+                pre_grasp_width_m: 0.08
+                release_width_m: 0.08
+                approach_clearance_m: 0.07
+                transport_height_m: 1.08
+                lifted_height_m: 0.92
+                retreat_height_m: 1.08
+                release_duration_s: 0.45
+                placement_tolerance_m: 0.009
+                gripper_closing_effort_n: 20.0
+              timeout_s: 60
+              support_id: track
+            - skill: place
+              object_id: $object_id
+              target_id: recovery_left
+              settings:
+                align_held_object: true
+                held_offset_follows_rotation: true
+                keep_object_upright: true
+                hold_grasp_orientation: true
+                pre_grasp_width_m: 0.08
+                release_width_m: 0.078
+                approach_clearance_m: 0.07
+                transport_height_m: 1.08
+                lifted_height_m: 0.92
+                retreat_height_m: 1.08
+                release_duration_s: 0.45
+                placement_tolerance_m: 0.009
+                placement_root_height_m: 0.04
+                require_precise_placement: true
+                placement_settle_s: 0.25
+                release_on_support: true
+                placement_contact_tolerance_m: 0.004
+                placement_contact_search_step_m: 0.001
+                stop_on_support: true
+                allow_free_contact_placement: true
+                release_retract_m: 0.045
+                release_retract_world_z: true
+                retreat_with_release_orientation: true
+                withdraw_on_support: true
+                gripper_closing_effort_n: 20.0
+              timeout_s: 60
+              target_query: recovery_site
+              until:
+                name: recovered
+                object_id: $object_id
+              contacts:
+              - [fixture:table_slab, [held_object, link7, link8]]
+              - [fixture:table_support, [held_object, link7, link8]]
+              - [table_support, [held_object, link7, link8]]
+              - [recovery_left, [held_object, link7, link8]]
+        - skill: move
+          goal:
+            joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+            positions_rad: [-0.6, 0.95, 0.50, 0.45, 0.0, 0.0]
+          timeout_s: 30
+      right:
+        steps:
+        - repeat:
+            selector: right_track_obstacles
+            steps:
+            - skill: grasp
+              object_id: $object_id
+              settings:
+                align_held_object: true
+                held_offset_follows_rotation: true
+                keep_object_upright: true
+                hold_grasp_orientation: true
+                pre_grasp_width_m: 0.08
+                release_width_m: 0.08
+                approach_clearance_m: 0.07
+                transport_height_m: 1.08
+                lifted_height_m: 0.92
+                retreat_height_m: 1.08
+                release_duration_s: 0.45
+                placement_tolerance_m: 0.009
+                gripper_closing_effort_n: 20.0
+              timeout_s: 60
+              support_id: track
+            - skill: place
+              object_id: $object_id
+              target_id: recovery
+              settings:
+                align_held_object: true
+                held_offset_follows_rotation: true
+                keep_object_upright: true
+                hold_grasp_orientation: true
+                pre_grasp_width_m: 0.08
+                release_width_m: 0.078
+                approach_clearance_m: 0.07
+                transport_height_m: 1.08
+                lifted_height_m: 0.92
+                retreat_height_m: 1.08
+                release_duration_s: 0.45
+                placement_tolerance_m: 0.009
+                placement_root_height_m: 0.04
+                require_precise_placement: true
+                placement_settle_s: 0.25
+                release_on_support: true
+                placement_contact_tolerance_m: 0.004
+                placement_contact_search_step_m: 0.001
+                stop_on_support: true
+                allow_free_contact_placement: true
+                release_retract_m: 0.045
+                release_retract_world_z: true
+                retreat_with_release_orientation: true
+                withdraw_on_support: true
+                gripper_closing_effort_n: 20.0
+              timeout_s: 60
+              target_query: recovery_site
+              until:
+                name: recovered
+                object_id: $object_id
+              contacts:
+              - [fixture:table_slab, [held_object, link7, link8]]
+              - [fixture:table_support, [held_object, link7, link8]]
+              - [table_support, [held_object, link7, link8]]
+              - [recovery, [held_object, link7, link8]]
+        - skill: move
+          goal:
+            joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+            positions_rad: [0.6, 0.95, 0.50, 0.45, 0.0, 0.0]
+          timeout_s: 30
+  - robot_id: right
+    skill: wait
+    condition:
+      name: laps_complete
+    timeout_s: 200
+  - robot_id: right
+    skill: wait
+    condition:
+      elapsed_s: 1.5
+    timeout_s: 10
+overrides:
+  runtime:
+    max_env_steps: 16000
+    max_sim_time_s: 80
+    expert_on_control_clock: true
+    expert_position_only: true
+    finish_expert_after_success: true
+  simulation:
+    contact_sensor: true
+    physics_hz: 200
+    physx:
+      enable_ccd: false
+  rendering:
+    settings:
+      enable_translucency: false
+      carb_settings:
+        /rtx/translucency/reflectAtAllBounce: false
+        /rtx/materialDb/syncLoads: true
+        /rtx/hydra/materialSyncLoads: true
+  robot:
+    solver_position_iteration_count: 12
+    solver_velocity_iteration_count: 1
+    motion:
+      startup_timeout_s: 300
+      goal_timeout_s: 90
+      settle_error_rad: 0.02
+      pose_position_tolerance_m: 0.001
+      trajectory_iterations: 25
+      trajectory_time_scale: 1.0
+      attachment_spheres: 256
+      nearby_ik: true
+      ik_seeds: 8
+      expert_velocity_feedforward: false
+    robots:
+    - arm_id: left
+      robot_name: arx5_compact
+      default_root_pos: [-0.30, -0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    - arm_id: right
+      robot_name: arx5_compact
+      default_root_pos: [-0.30, 0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+  scene:
+    kind: laboratory
+    workcell_path: ../../../../assets/scenes/rust_pickling/configs/dual_arx5_workcell.yaml
+    bindings:
+      table_support: table_support
+    imports:
+    - asset_path: ../../../../assets/scenes/warehouse/closed/asset.usd
+      source_prim: /World/Workcell
+      disabled_graphs:
+      - table_frame
+      - table_slab
+      - robot_pedestal
+      - TableSupport
+      - Lighting
+      prim_path: /World/WarehouseRoom
+      room_shell: true
+      deactivate_prims:
+      - /World/Workcell/Room
+      - /World/Workcell/robot_pedestal
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/LeftArmPedestal
+      position: [-0.30, -0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RightArmPedestal
+      position: [-0.30, 0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+    - asset_path: ../../../../assets/models/mechanisms/patrol_train/variants/wheeled/v2/asset.usd
+      prim_path: /World/TrackCart
+      position: [0.05, 0.0, 0.0]
+variants:
+  random: {}

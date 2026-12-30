@@ -1,0 +1,1112 @@
+#usda 1.0
+(
+    defaultPrim = "Model"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Model"
+{
+    def Scope "Looks"
+    {
+        def Material "dark_anodized"
+        {
+            token outputs:surface.connect = </Model/Looks/dark_anodized/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.16, 0.19)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.7200
+                float inputs:roughness = 0.3600
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+        def Material "lab_white"
+        {
+            token outputs:surface.connect = </Model/Looks/lab_white/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.86, 0.88, 0.9)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.1200
+                float inputs:roughness = 0.3800
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+
+    def Mesh "Foot" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.05, -0.105, 0), (0.05, -0.105, 0), (0.05, 0.105, 0), (-0.05, 0.105, 0), (-0.05, -0.105, 0.012), (0.05, -0.105, 0.012), (0.05, 0.105, 0.012), (-0.05, 0.105, 0.012)]
+        uniform token subdivisionScheme = "none"
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.000800
+        float physxCollision:restOffset = 0.000100
+        rel material:binding = </Model/Looks/dark_anodized>
+    }
+    def Mesh "Stem" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.03, -0.0225, 0.011), (0, -0.0225, 0.011), (0, 0.0225, 0.011), (-0.03, 0.0225, 0.011), (-0.03, -0.0225, 0.045), (0, -0.0225, 0.045), (0, 0.0225, 0.045), (-0.03, 0.0225, 0.045)]
+        uniform token subdivisionScheme = "none"
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.000800
+        float physxCollision:restOffset = 0.000100
+        rel material:binding = </Model/Looks/dark_anodized>
+    }
+    def Mesh "Housing" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.002302232, -0.126, 0.03038841), (0.02921756, -0.126, 0.03810626), (0.02921756, 0.126, 0.03810626), (0.002302232, 0.126, 0.03038841), (-0.05613289, -0.126, 0.2341759), (-0.02921756, -0.126, 0.2418937), (-0.02921756, 0.126, 0.2418937), (-0.05613289, 0.126, 0.2341759)]
+        uniform token subdivisionScheme = "none"
+        uniform token physics:approximation = "convexHull"
+        bool physics:collisionEnabled = 1
+        float physxCollision:contactOffset = 0.000800
+        float physxCollision:restOffset = 0.000100
+        rel material:binding = </Model/Looks/lab_white>
+    }
+    def Mesh "BezelTrim" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.02632684, -0.119, 0.04455945), (0.02921062, -0.119, 0.04538637), (0.02921062, 0.119, 0.04538637), (0.02632684, 0.119, 0.04455945), (-0.02824936, -0.119, 0.2348893), (-0.02536557, -0.119, 0.2357162), (-0.02536557, 0.119, 0.2357162), (-0.02824936, 0.119, 0.2348893)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/Looks/dark_anodized>
+    }
+    def Mesh "Faceplate" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        bool doubleSided = 1
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        point3f[] points = [(0.02873926, -0.115, 0.04993255), (0.02873926, 0.115, 0.04993255), (-0.0233562, 0.115, 0.231611), (-0.0233562, -0.115, 0.231611)]
+        texCoord2f[] primvars:st = [(0, 0), (1, 0), (1, 1), (0, 1)] (interpolation = "vertex")
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/Faceplate/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/Faceplate/Mat/Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Model/Faceplate/Mat/Tex.outputs:rgb>
+                color3f inputs:emissiveColor.connect = </Model/Faceplate/Mat/Tex.outputs:rgb>
+                float inputs:roughness = 0.65
+                float inputs:metallic = 0.0
+                token outputs:surface
+            }
+            def Shader "Tex"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @monitor_face.png@
+                float2 inputs:st.connect = </Model/Faceplate/Mat/UV.outputs:result>
+                float3 outputs:rgb
+            }
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                token inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+    def Mesh "digit0_a" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.005600342, -0.07496289, 0.1718658), (-0.004062323, -0.07496289, 0.1723068), (-0.004062323, -0.05396289, 0.1723068), (-0.005600342, -0.05396289, 0.1718658), (-0.006813147, -0.07496289, 0.1760953), (-0.005275128, -0.07496289, 0.1765363), (-0.005275128, -0.05396289, 0.1765363), (-0.006813147, -0.05396289, 0.1760953)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit0_a/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit0_a/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit0_b" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.001658728, -0.05616289, 0.1581197), (-0.0001207093, -0.05616289, 0.1585607), (-0.0001207093, -0.05176289, 0.1585607), (-0.001658728, -0.05176289, 0.1581197), (-0.005931107, -0.05616289, 0.1730193), (-0.004393088, -0.05616289, 0.1734603), (-0.004393088, -0.05176289, 0.1734603), (-0.005931107, -0.05176289, 0.1730193)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit0_b/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit0_b/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit0_c" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.003164926, -0.05616289, 0.1412976), (0.004702944, -0.05616289, 0.1417387), (0.004702944, -0.05176289, 0.1417387), (0.003164926, -0.05176289, 0.1412976), (-0.001107453, -0.05616289, 0.1561972), (0.0004305655, -0.05616289, 0.1566382), (0.0004305655, -0.05176289, 0.1566382), (-0.001107453, -0.05176289, 0.1561972)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit0_c/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit0_c/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit0_d" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.004046965, -0.07496289, 0.1382216), (0.005584984, -0.07496289, 0.1386626), (0.005584984, -0.05396289, 0.1386626), (0.004046965, -0.05396289, 0.1382216), (0.002834161, -0.07496289, 0.1424512), (0.00437218, -0.07496289, 0.1428922), (0.00437218, -0.05396289, 0.1428922), (0.002834161, -0.05396289, 0.1424512)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit0_d/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit0_d/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit0_e" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.003164926, -0.07716289, 0.1412976), (0.004702944, -0.07716289, 0.1417387), (0.004702944, -0.07276289, 0.1417387), (0.003164926, -0.07276289, 0.1412976), (-0.001107453, -0.07716289, 0.1561972), (0.0004305655, -0.07716289, 0.1566382), (0.0004305655, -0.07276289, 0.1566382), (-0.001107453, -0.07276289, 0.1561972)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit0_e/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit0_e/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit0_f" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.001658728, -0.07716289, 0.1581197), (-0.0001207093, -0.07716289, 0.1585607), (-0.0001207093, -0.07276289, 0.1585607), (-0.001658728, -0.07276289, 0.1581197), (-0.005931107, -0.07716289, 0.1730193), (-0.004393088, -0.07716289, 0.1734603), (-0.004393088, -0.07276289, 0.1734603), (-0.005931107, -0.07276289, 0.1730193)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit0_f/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit0_f/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit0_g" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.0007766884, -0.07496289, 0.1550437), (0.0007613303, -0.07496289, 0.1554847), (0.0007613303, -0.05396289, 0.1554847), (-0.0007766884, -0.05396289, 0.1550437), (-0.001989493, -0.07496289, 0.1592732), (-0.0004514741, -0.07496289, 0.1597143), (-0.0004514741, -0.05396289, 0.1597143), (-0.001989493, -0.05396289, 0.1592732)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit0_g/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit0_g/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit1_a" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.005600342, -0.03228711, 0.1718658), (-0.004062323, -0.03228711, 0.1723068), (-0.004062323, -0.01128711, 0.1723068), (-0.005600342, -0.01128711, 0.1718658), (-0.006813147, -0.03228711, 0.1760953), (-0.005275128, -0.03228711, 0.1765363), (-0.005275128, -0.01128711, 0.1765363), (-0.006813147, -0.01128711, 0.1760953)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit1_a/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit1_a/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit1_b" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.001658728, -0.01348711, 0.1581197), (-0.0001207093, -0.01348711, 0.1585607), (-0.0001207093, -0.009087109, 0.1585607), (-0.001658728, -0.009087109, 0.1581197), (-0.005931107, -0.01348711, 0.1730193), (-0.004393088, -0.01348711, 0.1734603), (-0.004393088, -0.009087109, 0.1734603), (-0.005931107, -0.009087109, 0.1730193)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit1_b/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit1_b/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit1_c" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.003164926, -0.01348711, 0.1412976), (0.004702944, -0.01348711, 0.1417387), (0.004702944, -0.009087109, 0.1417387), (0.003164926, -0.009087109, 0.1412976), (-0.001107453, -0.01348711, 0.1561972), (0.0004305655, -0.01348711, 0.1566382), (0.0004305655, -0.009087109, 0.1566382), (-0.001107453, -0.009087109, 0.1561972)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit1_c/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit1_c/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit1_d" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.004046965, -0.03228711, 0.1382216), (0.005584984, -0.03228711, 0.1386626), (0.005584984, -0.01128711, 0.1386626), (0.004046965, -0.01128711, 0.1382216), (0.002834161, -0.03228711, 0.1424512), (0.00437218, -0.03228711, 0.1428922), (0.00437218, -0.01128711, 0.1428922), (0.002834161, -0.01128711, 0.1424512)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit1_d/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit1_d/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit1_e" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.003164926, -0.03448711, 0.1412976), (0.004702944, -0.03448711, 0.1417387), (0.004702944, -0.03008711, 0.1417387), (0.003164926, -0.03008711, 0.1412976), (-0.001107453, -0.03448711, 0.1561972), (0.0004305655, -0.03448711, 0.1566382), (0.0004305655, -0.03008711, 0.1566382), (-0.001107453, -0.03008711, 0.1561972)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit1_e/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit1_e/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit1_f" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.001658728, -0.03448711, 0.1581197), (-0.0001207093, -0.03448711, 0.1585607), (-0.0001207093, -0.03008711, 0.1585607), (-0.001658728, -0.03008711, 0.1581197), (-0.005931107, -0.03448711, 0.1730193), (-0.004393088, -0.03448711, 0.1734603), (-0.004393088, -0.03008711, 0.1734603), (-0.005931107, -0.03008711, 0.1730193)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit1_f/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit1_f/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit1_g" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.0007766884, -0.03228711, 0.1550437), (0.0007613303, -0.03228711, 0.1554847), (0.0007613303, -0.01128711, 0.1554847), (-0.0007766884, -0.01128711, 0.1550437), (-0.001989493, -0.03228711, 0.1592732), (-0.0004514741, -0.03228711, 0.1597143), (-0.0004514741, -0.01128711, 0.1597143), (-0.001989493, -0.01128711, 0.1592732)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit1_g/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit1_g/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit2_a" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.005600342, 0.01780078, 0.1718658), (-0.004062323, 0.01780078, 0.1723068), (-0.004062323, 0.03880078, 0.1723068), (-0.005600342, 0.03880078, 0.1718658), (-0.006813147, 0.01780078, 0.1760953), (-0.005275128, 0.01780078, 0.1765363), (-0.005275128, 0.03880078, 0.1765363), (-0.006813147, 0.03880078, 0.1760953)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit2_a/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit2_a/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit2_b" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.001658728, 0.03660078, 0.1581197), (-0.0001207093, 0.03660078, 0.1585607), (-0.0001207093, 0.04100078, 0.1585607), (-0.001658728, 0.04100078, 0.1581197), (-0.005931107, 0.03660078, 0.1730193), (-0.004393088, 0.03660078, 0.1734603), (-0.004393088, 0.04100078, 0.1734603), (-0.005931107, 0.04100078, 0.1730193)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit2_b/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit2_b/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit2_c" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.003164926, 0.03660078, 0.1412976), (0.004702944, 0.03660078, 0.1417387), (0.004702944, 0.04100078, 0.1417387), (0.003164926, 0.04100078, 0.1412976), (-0.001107453, 0.03660078, 0.1561972), (0.0004305655, 0.03660078, 0.1566382), (0.0004305655, 0.04100078, 0.1566382), (-0.001107453, 0.04100078, 0.1561972)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit2_c/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit2_c/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit2_d" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.004046965, 0.01780078, 0.1382216), (0.005584984, 0.01780078, 0.1386626), (0.005584984, 0.03880078, 0.1386626), (0.004046965, 0.03880078, 0.1382216), (0.002834161, 0.01780078, 0.1424512), (0.00437218, 0.01780078, 0.1428922), (0.00437218, 0.03880078, 0.1428922), (0.002834161, 0.03880078, 0.1424512)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit2_d/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit2_d/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit2_e" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.003164926, 0.01560078, 0.1412976), (0.004702944, 0.01560078, 0.1417387), (0.004702944, 0.02000078, 0.1417387), (0.003164926, 0.02000078, 0.1412976), (-0.001107453, 0.01560078, 0.1561972), (0.0004305655, 0.01560078, 0.1566382), (0.0004305655, 0.02000078, 0.1566382), (-0.001107453, 0.02000078, 0.1561972)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit2_e/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit2_e/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit2_f" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.001658728, 0.01560078, 0.1581197), (-0.0001207093, 0.01560078, 0.1585607), (-0.0001207093, 0.02000078, 0.1585607), (-0.001658728, 0.02000078, 0.1581197), (-0.005931107, 0.01560078, 0.1730193), (-0.004393088, 0.01560078, 0.1734603), (-0.004393088, 0.02000078, 0.1734603), (-0.005931107, 0.02000078, 0.1730193)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit2_f/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit2_f/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "digit2_g" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.0007766884, 0.01780078, 0.1550437), (0.0007613303, 0.01780078, 0.1554847), (0.0007613303, 0.03880078, 0.1554847), (-0.0007766884, 0.03880078, 0.1550437), (-0.001989493, 0.01780078, 0.1592732), (-0.0004514741, 0.01780078, 0.1597143), (-0.0004514741, 0.03880078, 0.1597143), (-0.001989493, 0.03880078, 0.1592732)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/digit2_g/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/digit2_g/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "decimal_pt" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.004198566, 0.0001699219, 0.1376929), (0.005736585, 0.0001699219, 0.1381339), (0.005736585, 0.005669922, 0.1381339), (0.004198566, 0.005669922, 0.1376929), (0.00268256, 0.0001699219, 0.1429798), (0.004220579, 0.0001699219, 0.1434209), (0.004220579, 0.005669922, 0.1434209), (0.00268256, 0.005669922, 0.1429798)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/decimal_pt/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/decimal_pt/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, -0.09018164, 0.1074132), (0.01441916, -0.09018164, 0.1078542), (0.01441916, -0.07468164, 0.1078542), (0.01288114, -0.07468164, 0.1074132), (0.009160038, -0.09018164, 0.1203902), (0.01069806, -0.09018164, 0.1208312), (0.01069806, -0.07468164, 0.1208312), (0.009160038, -0.07468164, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar0/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar0/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, -0.07187598, 0.1074132), (0.01441916, -0.07187598, 0.1078542), (0.01441916, -0.05637598, 0.1078542), (0.01288114, -0.05637598, 0.1074132), (0.009160038, -0.07187598, 0.1203902), (0.01069806, -0.07187598, 0.1208312), (0.01069806, -0.05637598, 0.1208312), (0.009160038, -0.05637598, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar1/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar1/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, -0.05357031, 0.1074132), (0.01441916, -0.05357031, 0.1078542), (0.01441916, -0.03807031, 0.1078542), (0.01288114, -0.03807031, 0.1074132), (0.009160038, -0.05357031, 0.1203902), (0.01069806, -0.05357031, 0.1208312), (0.01069806, -0.03807031, 0.1208312), (0.009160038, -0.03807031, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar2/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar2/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar3" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, -0.03526465, 0.1074132), (0.01441916, -0.03526465, 0.1078542), (0.01441916, -0.01976465, 0.1078542), (0.01288114, -0.01976465, 0.1074132), (0.009160038, -0.03526465, 0.1203902), (0.01069806, -0.03526465, 0.1208312), (0.01069806, -0.01976465, 0.1208312), (0.009160038, -0.01976465, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar3/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar3/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar4" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, -0.01695898, 0.1074132), (0.01441916, -0.01695898, 0.1078542), (0.01441916, -0.001458984, 0.1078542), (0.01288114, -0.001458984, 0.1074132), (0.009160038, -0.01695898, 0.1203902), (0.01069806, -0.01695898, 0.1208312), (0.01069806, -0.001458984, 0.1208312), (0.009160038, -0.001458984, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar4/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar4/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar5" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, 0.00134668, 0.1074132), (0.01441916, 0.00134668, 0.1078542), (0.01441916, 0.01684668, 0.1078542), (0.01288114, 0.01684668, 0.1074132), (0.009160038, 0.00134668, 0.1203902), (0.01069806, 0.00134668, 0.1208312), (0.01069806, 0.01684668, 0.1208312), (0.009160038, 0.01684668, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar5/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar5/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar6" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, 0.01965234, 0.1074132), (0.01441916, 0.01965234, 0.1078542), (0.01441916, 0.03515234, 0.1078542), (0.01288114, 0.03515234, 0.1074132), (0.009160038, 0.01965234, 0.1203902), (0.01069806, 0.01965234, 0.1208312), (0.01069806, 0.03515234, 0.1208312), (0.009160038, 0.03515234, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar6/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar6/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar7" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, 0.03795801, 0.1074132), (0.01441916, 0.03795801, 0.1078542), (0.01441916, 0.05345801, 0.1078542), (0.01288114, 0.05345801, 0.1074132), (0.009160038, 0.03795801, 0.1203902), (0.01069806, 0.03795801, 0.1208312), (0.01069806, 0.05345801, 0.1208312), (0.009160038, 0.05345801, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar7/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar7/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar8" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, 0.05626367, 0.1074132), (0.01441916, 0.05626367, 0.1078542), (0.01441916, 0.07176367, 0.1078542), (0.01288114, 0.07176367, 0.1074132), (0.009160038, 0.05626367, 0.1203902), (0.01069806, 0.05626367, 0.1208312), (0.01069806, 0.07176367, 0.1208312), (0.009160038, 0.07176367, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar8/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar8/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "bar9" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.01288114, 0.07456934, 0.1074132), (0.01441916, 0.07456934, 0.1078542), (0.01441916, 0.09006934, 0.1078542), (0.01288114, 0.09006934, 0.1074132), (0.009160038, 0.07456934, 0.1203902), (0.01069806, 0.07456934, 0.1208312), (0.01069806, 0.09006934, 0.1208312), (0.009160038, 0.09006934, 0.1203902)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/bar9/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/bar9/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.14, 0.96, 0.52)
+                color3f inputs:emissiveColor = (0.14, 0.96, 0.52)
+                float inputs:metallic = 0.0200
+                float inputs:roughness = 0.2200
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "dish_ind_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.02380327, -0.09495508, 0.06932317), (0.02534129, -0.09495508, 0.06976419), (0.02534129, -0.04295508, 0.06976419), (0.02380327, -0.04295508, 0.06932317), (0.01994435, -0.09495508, 0.08278083), (0.02148237, -0.09495508, 0.08322185), (0.02148237, -0.04295508, 0.08322185), (0.01994435, -0.04295508, 0.08278083)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/dish_ind_0/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/dish_ind_0/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.06, 0.08, 0.09)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.0500
+                float inputs:roughness = 0.4500
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "dish_ind_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.02380327, -0.026, 0.06932317), (0.02534129, -0.026, 0.06976419), (0.02534129, 0.026, 0.06976419), (0.02380327, 0.026, 0.06932317), (0.01994435, -0.026, 0.08278083), (0.02148237, -0.026, 0.08322185), (0.02148237, 0.026, 0.08322185), (0.01994435, 0.026, 0.08278083)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/dish_ind_1/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/dish_ind_1/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.06, 0.08, 0.09)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.0500
+                float inputs:roughness = 0.4500
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "dish_ind_2" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double3 xformOp:translate = (0, 0, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(0.02380327, 0.04295508, 0.06932317), (0.02534129, 0.04295508, 0.06976419), (0.02534129, 0.09495508, 0.06976419), (0.02380327, 0.09495508, 0.06932317), (0.01994435, 0.04295508, 0.08278083), (0.02148237, 0.04295508, 0.08322185), (0.02148237, 0.09495508, 0.08322185), (0.01994435, 0.09495508, 0.08278083)]
+        uniform token subdivisionScheme = "none"
+        rel material:binding = </Model/dish_ind_2/Mat>
+        def Material "Mat"
+        {
+            token outputs:surface.connect = </Model/dish_ind_2/Mat/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.06, 0.08, 0.09)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.0500
+                float inputs:roughness = 0.4500
+                float inputs:opacity = 1.0000
+                token outputs:surface
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+asset_id: template/compound
+parameters:
+  usd_path: ../../../../../assets/dual_arm_v1/tasks/B-LEGO-PYRAMID-CONVEYOR-01/feed/blue2x2.usda
+  half_size:
+  - 0.008
+  - 0.008
+  - 0.0048
+  mass_kg: 0.00058309
+  grasp_local_offset_m:
+  - 0.001
+  - 0.0
+  - 0.0
+  grasp_offset_m: 0.0
+  planning_attachment_envelope: bounds
+  mesh_attachment_radius_m: 0.003

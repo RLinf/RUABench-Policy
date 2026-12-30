@@ -1,0 +1,16 @@
+description: >
+  The workspace contains a circular railway track with a moving patrol train, obstructing items
+  resting on the rails, and recovery boxes outside the track loop. The robot's objective is to
+  remove all obstructing items from the track into the recovery boxes using both arms while
+  avoiding the moving train so it completes unobstructed laps.
+instructions:
+  - Use both arms to clear every obstacle off the circular railway track so the train can run freely.
+  - Remove all blocking objects from the train loop with the dual arms without colliding with the moving train.
+  - Pick up and relocate each obstacle from the circular track so the locomotive can patrol without interruption.
+  - Coordinate the left and right grippers to lift every track obstacle clear of the rails.
+  - Clear the circular rail path of all clutter using both arms while avoiding the moving train.
+  - Grasp each object resting on the circular track and set it safely outside the rail loop.
+  - Free the train track by removing every obstacle with the dual arms so the train keeps circulating cleanly.
+  - Move all blocking items off the railway loop with both arms so the train completes clean laps.
+  - Use the two arms together to extract every obstacle from the track corridor without derailing the train.
+  - Keep the circular railway clear by lifting all obstacles off the rails with both grippers.

@@ -1,0 +1,19 @@
+# Single-arm ARX5 (X5A) base + Sharpa Wave01 right dexterous hand (6 arm + 22 hand = 28 DoF).
+profile: arx5_sharpa
+robot_id: arx5_sharpa_right
+robot_name: arx5_sharpa_right
+position_m:
+  - -0.56
+  - 0.0
+  - 0.852
+orientation_wxyz:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+gripper_mode: binary
+gripper_step_m: 0.004
+joint_control_hz: 200
+arm_stiffness: 10000.0
+arm_damping: 1000.0
+motion: {}

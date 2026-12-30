@@ -1,0 +1,11 @@
+{
+  "python": "3.11.14",
+  "model": "gr00t",
+  "torch": "2.11.0+cu128",
+  "torchvision": "0.26.0+cu128",
+  "transformers": "4.57.3",
+  "numpy": "1.26.4",
+  "flash-attn": "2.8.3+cu12torch2.11cxx11abitrue",
+  "safetensors": "0.8.0",
+  "opencv-python": "4.11.0.86"
+}

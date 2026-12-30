@@ -1,0 +1,65 @@
+diff --git a/ruabench/env/robot/profiles/fr3_sharpa.py b/ruabench/env/robot/profiles/fr3_sharpa.py
+index e7fa85f..ac2d0dc 100644
+--- a/ruabench/env/robot/profiles/fr3_sharpa.py
++++ b/ruabench/env/robot/profiles/fr3_sharpa.py
+@@ -85,6 +85,17 @@ _SHARPA_WAVE01_HAND_ACTUATORS = (
+ )
+ 
+ 
++# Only adjacent rigid/elastomer pairs are filtered; inter-finger contacts remain active.
++ADJACENT_COLLISION_EXCLUSIONS = (
++    ("sharpa_hand/right_hand_wrist", "sharpa_hand/right_hand_C_MC"),
++    ("sharpa_hand/right_index_MP", "sharpa_hand/right_index_elastomer"),
++    ("sharpa_hand/right_middle_MP", "sharpa_hand/right_middle_elastomer"),
++    ("sharpa_hand/right_ring_MP", "sharpa_hand/right_ring_elastomer"),
++    ("sharpa_hand/right_pinky_MP", "sharpa_hand/right_pinky_elastomer"),
++    ("sharpa_hand/right_thumb_PP", "sharpa_hand/right_thumb_elastomer"),
++)
++
++
+ def build_articulation_cfg(usd_path):
+     import isaaclab.sim as sim_utils
+     from isaaclab.actuators import ImplicitActuatorCfg
+@@ -109,8 +120,8 @@ def build_articulation_cfg(usd_path):
+             rigid_props=sim_utils.RigidBodyPropertiesCfg(disable_gravity=True),
+             articulation_props=sim_utils.ArticulationRootPropertiesCfg(
+                 enabled_self_collisions=True,
+-                solver_position_iteration_count=32,
+-                solver_velocity_iteration_count=4,
++                solver_position_iteration_count=16,
++                solver_velocity_iteration_count=1,
+             ),
+         ),
+         init_state=ArticulationCfg.InitialStateCfg(joint_pos=INITIAL_JOINT_POSITIONS.copy()),
+@@ -144,4 +155,5 @@ PROFILE = RobotProfile(
+     gripper_max_width_m=None,
+     hand_joint_units="rad",
+     articulation_factory=build_articulation_cfg,
++    collision_exclusions=ADJACENT_COLLISION_EXCLUSIONS,
+ )
+diff --git a/ruabench/runner/config.py b/ruabench/runner/config.py
+index f2534ce..d8254db 100644
+--- a/ruabench/runner/config.py
++++ b/ruabench/runner/config.py
+@@ -402,6 +402,7 @@ def _resolve_layout(args, *, parallel):
+         "time_scale",
+         "difficulty",
+         "control_hz",
++        "eval_hz",
+         "expert",
+         "policy_factory",
+         "planner_python",
+@@ -484,6 +485,13 @@ def _resolve_layout(args, *, parallel):
+                 ),
+                 run.control_hz,
+             )
++    if "eval_hz" in args:
++        hz = args["eval_hz"]
++        if hz <= 0 or env.simulation.physics_hz % hz or hz % run.control_hz:
++            raise ValueError(
++                "layout eval_hz must divide physics_hz and be a multiple of control_hz"
++            )
++        env.simulation.eval_hz = hz
+     if "expert_position_only" in args:
+         run.expert_position_only = args["expert_position_only"]
+     if "tactile_feedback" in args:

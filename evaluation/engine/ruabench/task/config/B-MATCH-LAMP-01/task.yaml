@@ -1,0 +1,1112 @@
+task_id: B-MATCH-LAMP-01
+defaults:
+  realtime_rendering: rendering/realtime_bimanual.yaml
+  robot: robots/panda/dual.yaml
+parameters:
+  match_arm: left
+  box_arm: right
+  head_local_m:
+  - 0.05147837126255035
+  - -8.705258369625518e-09
+  - 0.0
+  striker_center_m:
+  - 0
+  - 0
+  - 0.04770052243113518
+  striker_half_xy_m:
+  - 0.06139999714851378
+  - 0.01870000057578087
+  strike_tolerance_m: 0.014
+  strike_distance_m: 0.012
+  strike_speed_min_m_s: 0.02
+  strike_speed_max_m_s: 0.8
+  match_burn_s: 18.0
+  flame_contact_dwell_s: 0.45
+  # The flame uses the lamp asset scaled by 0.65 and translated to the match head.
+  match_flame_offset_m: [0, 0, 0.0235]
+  match_flame_half_size_m: [0.00715, 0.00715, 0.01625]
+  wick_local_m:
+  - 0
+  - 0
+  - 0.11
+  wick_radius_m: 0.035
+  wick_dwell_s: 0.25
+  cup_inner_radius_m: 0.0705
+  cup_floor_m: 0.00298671901691705
+  cup_rim_m: 0.17997
+  settled_speed_m_s: 0.04
+  required_dwell_s: 0.5
+  lost_height_m: 0.65
+  box_hold_position_m:
+  - -0.01
+  - -0.12
+  - 0.92
+  release_height_m: 0.27
+  lift_height_m: 1.08
+  strike_press_m: 0.0015
+  strike_cooling_s: 2.0
+  lamp_flame_parts:
+  - Visuals/BlueFlame
+  - Visuals/FlameInner
+  strike_start_xy_m:
+  - -0.057
+  - 0.0155
+  strike_end_xy_m:
+  - -0.021
+  - 0.0155
+  storage_drawer_id: lower
+  drawer_ids:
+  - lower
+  - upper
+  drawer_open_m: 0.2
+  drawer_closed_m: 0.012
+  drawer_storage_bounds_m:
+  - - -0.113
+    - -0.098
+    - 0.05088
+  - - 0.113
+    - 0.098
+    - 0.16048
+  box_return_local_m:
+  - -0.049
+  - 0.0
+  - 0.11758
+  box_return_clearance_m: 0.018
+  box_return_side_offset_m:
+  - -0.21
+  - 0
+  - 0.03
+  strike_waypoints_rad:
+  - - -0.13271302071731003
+    - 1.1626417597322503
+    - 0.7755585935585729
+    - -0.9218779888336247
+    - -0.8521881448530848
+    - 1.1292679911772434
+  - - 0.00724863516289233
+    - 1.2287695801175775
+    - 0.8053177045247492
+    - -0.7408231025373947
+    - -0.8060946794700351
+    - 1.3251536471322602
+entities:
+- entity_id: table
+  role: static
+  asset_id: match_lamp/table
+  position:
+  - 0
+  - 0
+  - 0.775
+  parameters:
+    reuse_prim: true
+    half_size:
+    - 0.4
+    - 1.75
+    - 0.025
+    support_height_m: 0.025
+- entity_id: match
+  role: movable
+  position:
+  - -0.01
+  - 0.48
+  - 0.8708805188941955
+  parameters:
+    grasp_arm_id: left
+    thin_attachment_radius_m: 0.004
+    grasp_offset_m: 0.0
+    support_contacts:
+    - matchbox
+    - lower
+    - table
+    initial_orientation_wxyz: &id001
+    - 0.7071067811865475
+    - 0
+    - 0
+    - 0.7071067811865475
+    grasp_arm_ids:
+    - left
+    - right
+  asset: ../../../../assets/models/objects/match_plaggy/v1/parameters.yaml
+- entity_id: matchbox
+  role: movable
+  position:
+  - 0.07
+  - 0.55
+  - 0.9105800035369396
+  parameters:
+    grasp_arm_id: right
+    grasp_offset_m: 0.0
+    support_contacts:
+    - lower
+    - table
+  asset: ../../../../assets/models/containers/matchbox_plaggy/v1/parameters.yaml
+- entity_id: lamp
+  role: static
+  position:
+  - 0.14
+  - -0.2
+  - 0.8
+  asset:
+    ../../../../assets/models/containers/iron_oxygen_lamp/variants/baseline_plain_ivory/v2/parameters.yaml
+- entity_id: waste_cup
+  role: container
+  position:
+  - -0.02
+  - -0.45
+  - 0.8
+  parameters: {}
+  asset:
+    ../../../../assets/models/containers/laboratory_beaker/variants/waste_receiver_clear_blue/v1/parameters.yaml
+- entity_id: lower
+  role: mechanism
+  asset:
+    ../../../../assets/models/containers/iron_oxygen_drawer/variants/raised_frame_block_smooth_satin_ivory/v1/parameters.yaml
+  position:
+  - 0.06
+  - 0.53
+  - 0.815
+  parameters:
+    initial_orientation_wxyz: *id001
+    grasp_arm_id: right
+    planning_collision_groups:
+      grasp_support:
+      - floor
+      - instrument_deck
+- entity_id: upper
+  role: mechanism
+  asset:
+    ../../../../assets/models/containers/iron_oxygen_drawer/variants/raised_frame_block_smooth_satin_ivory/v1/parameters.yaml
+  position:
+  - 0.06
+  - 0.53
+  - 1.025
+  parameters:
+    initial_orientation_wxyz: *id001
+    grasp_arm_id: right
+expert:
+  steps:
+  - skill: handle
+    robot_id: right
+    target_id: lower
+    operation: open
+    threshold_m: 0.23
+    timeout_s: 90
+    settings:
+      grasp_orientation_wxyz:
+      - 0.7480973490458728
+      - -0.24809734904587277
+      - 0.4765905732660485
+      - 0.38943483051839023
+      grasp_offset_xy_m:
+      - -0.01696827135542729
+      - -0.024233202914112795
+      grasp_height_offset_m: 0.0634415450925655
+      gripper_open_width_m: 0.08
+      world_approach_offset_m:
+      - -0.06
+      - 0
+      - 0
+      world_retract_offset_m:
+      - -0.06
+      - 0
+      - 0
+      retreat_height_m: 1.02
+      descent_tolerance_m: 0.006
+      close_duration_s: 0.5
+      release_duration_s: 0.3
+      stable_duration_s: 0.2
+      linear_axis: y
+      travel_margin_m: 0.004
+    keep_grasp: true
+  - skill: wait
+    robot_id: right
+    condition:
+      elapsed_s: 0.6
+    grip: -1
+    timeout_s: 3
+  - skill: set_gripper
+    robot_id: right
+    width_m: 0.088
+    timeout_s: 3
+  - skill: move
+    robot_id: right
+    offset_m:
+    - -0.10696827135542729
+    - -0.2417332029141128
+    - 0.2185215450925655
+    keep_orientation: true
+    grip: 1
+    contacts:
+    - - lower
+      - - link7
+        - link8
+    timeout_s: 20
+    target_id: lower
+  - skill: move
+    robot_id: right
+    position_m:
+    - -0.16
+    - 0.14
+    - 1.00
+    orientation_wxyz:
+    - 0.7071067811865475
+    - 0
+    - 0.7071067811865475
+    - 0
+    grip: 1
+    timeout_s: 30
+  - skill: grasp
+    robot_id: right
+    object_id: match
+    support_id: lower
+    timeout_s: 35
+    settings:
+      grasp_orientation_wxyz:
+      - 0.521333804473597
+      - -0.5213338044735969
+      - 0.4777144171082609
+      - 0.4777144171082609
+      grasp_tool_offset_m:
+      - -0.05843
+      - -2.4e-06
+      - -0.0002436
+      approach_clearance_m: 0.04
+      lifted_height_m: 0.96
+      transport_height_m: 1.06
+      close_duration_s: 0.6
+      pre_grasp_width_m: 0.022
+      grasp_stable_dwell_s: 0.15
+      grasp_clearance_m: 0.014
+      gripper_closing_effort_n: 5
+      approach_offset_xy_m:
+      - 0
+      - 0
+      world_grasp_offset_m:
+      - 0
+      - 0.015
+      - 0
+      pre_grasp_waypoints_m:
+      - - -0.16
+        - 0.225
+        - 1.04
+      approach_tolerance_m: 0.006
+      grasp_tolerance_m: 0.006
+      descent_linear_axis: z
+      descent_orientation_path_tolerance_rad: 0.08
+      lift_after_grasp: false
+    contacts:
+    - - lower/grasp_support
+      - - held_object
+        - link7
+        - link8
+  - skill: move_object
+    robot_id: right
+    object_id: match
+    position_m:
+    - -0.17
+    - 0.26
+    - 0.97
+    orientation_wxyz:
+    - 0.7071067811865476
+    - 0
+    - 0
+    - 0.7071067811865476
+    tolerance_m: 0.006
+    timeout_s: 40
+    contacts:
+    - - lower/grasp_support
+      - - held_object
+        - link7
+        - link8
+    gripper_closing_effort_n: 5
+  - skill: move_object
+    robot_id: right
+    object_id: match
+    position_m:
+    - -0.02
+    - -0.11
+    - 0.98
+    orientation_wxyz:
+    - 0.8433914458128857
+    - -0.5372996083468239
+    - 0.0
+    - 0.0
+    tolerance_m: 0.006
+    timeout_s: 40
+    gripper_closing_effort_n: 5
+    time_scale: 1.0
+    via:
+    - position_m:
+      - -0.14
+      - 0.13
+      - 0.96
+      orientation_wxyz:
+      - 1
+      - 0
+      - 0
+      - 0
+    - position_m:
+      - -0.11
+      - -0.055
+      - 0.98
+      orientation_wxyz:
+      - 0.9762960071199334
+      - -0.21643961393810288
+      - 0
+      - 0
+  - skill: set_gripper
+    robot_id: left
+    width_m: 0.02
+    timeout_s: 3
+  - skill: move
+    robot_id: left
+    goal:
+      joint_names:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+      positions_rad:
+      - -0.18633564018841042
+      - 1.9018652218571923
+      - 1.3429478650870281
+      - -1.4827145740823775
+      - -1.1769134205261043
+      - -0.5037781262098922
+    timeout_s: 25
+  - skill: grasp
+    robot_id: left
+    object_id: match
+    timeout_s: 30
+    settings:
+      grasp_orientation_wxyz:
+      - 0.5792279653395693
+      - 0.4055797876726389
+      - 0.5792279653395692
+      - 0.40557978767263886
+      grasp_tool_offset_m:
+      - -0.05843
+      - -2.4e-06
+      - -0.0002436
+      world_grasp_offset_m:
+      - 0.054
+      - 0.0
+      - 0.0
+      grasp_clearance_m: 0
+      approach_clearance_m: 0.02
+      approach_offset_xy_m:
+      - 0
+      - -0.025
+      descent_offset_xy_m: [0.0, 0.0]
+      pre_grasp_width_m: 0.02
+      close_duration_s: 0.5
+      gripper_closing_effort_n: 5
+      lift_after_grasp: false
+      grasp_tolerance_m: 0.0035
+      approach_tolerance_m: 0.008
+      descent_orientation_path_tolerance_rad: 0.06
+      pickup_prediction_limit_s: 0
+  - skill: wait
+    robot_id: right
+    condition:
+      field: process.handoff_both_held
+      equals: true
+    timeout_s: 3
+  - skill: set_gripper
+    robot_id: right
+    width_m: 0.066
+    timeout_s: 3
+  - skill: wait
+    robot_id: left
+    condition:
+      field: process.handoff_complete
+      equals: true
+      dwell_s: 0.15
+    timeout_s: 3
+  - skill: move_object
+    robot_id: left
+    object_id: match
+    position_m:
+    - 0.08
+    - -0.26
+    - 0.95
+    orientation_wxyz:
+    - 0.6087614290087207
+    - -0.7933533402912352
+    - 0.0
+    - 0.0
+    tolerance_m: 0.006
+    timeout_s: 40
+    gripper_closing_effort_n: 5
+  - skill: move
+    robot_id: right
+    position_m:
+    - -0.12
+    - -0.01
+    - 1.08
+    keep_orientation: true
+    grip: 0
+    timeout_s: 30
+  - skill: grasp
+    robot_id: right
+    object_id: matchbox
+    support_id: lower
+    timeout_s: 35
+    settings:
+      grasp_orientation_wxyz:
+      - 0.6903455270798549
+      - 0.15304591873303094
+      - 0.6903455270798549
+      - 0.15304591873303094
+      grasp_tool_offset_m:
+      - -0.07
+      - 0
+      - 0
+      approach_clearance_m: 0.02
+      lifted_height_m: 0.93
+      transport_height_m: 1.04
+      close_duration_s: 0.6
+      pre_grasp_width_m: 0.065
+      grasp_stable_dwell_s: 0.12
+      approach_offset_xy_m:
+      - -0.05
+      - 0
+      descent_offset_xy_m: [0.0, 0.0]
+      lift_offset_xy_m:
+      - -0.08
+      - 0
+      pre_grasp_waypoints_m:
+      - - -0.14
+        - 0.293
+        - 1.0
+      grasp_clearance_m: 0.002
+      grasp_stability_requires_upright: false
+    contacts:
+    - - lower/grasp_support
+      - - held_object
+        - link7
+        - link8
+    - - matchbox
+      - - link7
+        - link8
+  - skill: move_object
+    robot_id: right
+    object_id: matchbox
+    position_m:
+    - -0.14
+    - 0.32
+    - 0.95
+    orientation_wxyz:
+    - 1
+    - 0
+    - 0
+    - 0
+    tolerance_m: 0.006
+    timeout_s: 40
+    contacts:
+    - - lower/grasp_support
+      - - held_object
+        - link7
+        - link8
+  - skill: move_object
+    robot_id: right
+    object_id: matchbox
+    target_query: box_hold
+    orientation_wxyz:
+    - 0.9238795325112867
+    - 0.0
+    - 0.0
+    - 0.3826834323650898
+    timeout_s: 20
+    time_scale: 1.0
+    via:
+    - position_m:
+      - -0.14
+      - -0.06
+      - 0.95
+      orientation_wxyz:
+      - 1
+      - 0
+      - 0
+      - 0
+  - skill: move
+    robot_id: left
+    object_id: match
+    goal:
+      joint_names:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+      positions_rad:
+      - -0.12411220076585668
+      - 1.1421822816104625
+      - 0.8759248216244614
+      - -1.033238628073617
+      - -0.8499223133397049
+      - 1.1418547967878268
+    timeout_s: 30
+  - repeat:
+      selector: strike_until_lit
+      steps:
+      - skill: move
+        robot_id: left
+        object_id: match
+        goal:
+          joint_names:
+          - joint1
+          - joint2
+          - joint3
+          - joint4
+          - joint5
+          - joint6
+          positions_rad: $joints
+        timeout_s: 30
+        contacts:
+        - - matchbox
+          - - held_object
+  - skill: wait
+    robot_id: left
+    condition:
+      field: process.match_lit
+      equals: true
+    timeout_s: 2
+  - skill: move
+    robot_id: left
+    object_id: match
+    goal:
+      joint_names:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+      positions_rad:
+      - 0.015888686591658208
+      - 1.2051363587627932
+      - 0.9082170428383493
+      - -0.8591273611490324
+      - -0.8026454191716531
+      - 1.336575486368026
+    timeout_s: 30
+    contacts:
+    - - matchbox
+      - - held_object
+  - arms:
+      left:
+        steps:
+        - skill: move
+          object_id: match
+          goal:
+            joint_names: &id002
+            - joint1
+            - joint2
+            - joint3
+            - joint4
+            - joint5
+            - joint6
+            positions_rad:
+            - -0.29622802033414747
+            - 1.3680202204288838
+            - 1.1358674059832017
+            - -1.2670462657115613
+            - -0.8791106548655928
+            - 0.8790520532304149
+          timeout_s: 35
+        - skill: move
+          object_id: match
+          goal:
+            joint_names: *id002
+            # Hold 5 mm higher to clear the lamp neck and 10 mm back in -X / 4 mm in -Y to clear the lamp flame.
+            positions_rad: [-0.205855, 2.349951, 1.976716, -1.544417, -0.725911, -0.385821]
+          timeout_s: 35
+          contacts:
+          - - lamp
+            - - held_object
+        - skill: wait
+          condition:
+            field: process.lamp_lit
+            equals: true
+          timeout_s: 3
+        - skill: move
+          object_id: match
+          goal:
+            joint_names:
+            - joint1
+            - joint2
+            - joint3
+            - joint4
+            - joint5
+            - joint6
+            positions_rad:
+            - -0.2038636549774711
+            - 2.265909495315505
+            - 1.9135820088093776
+            - -1.563508196529748
+            - -0.7266809303296738
+            - -0.38303158995876463
+          timeout_s: 35
+          contacts:
+          - - lamp
+            - - held_object
+        - skill: move
+          object_id: match
+          goal:
+            joint_names:
+            - joint1
+            - joint2
+            - joint3
+            - joint4
+            - joint5
+            - joint6
+            # Lower match release by 8 cm (just above waste_cup rim) to avoid high-speed floor bounce.
+            positions_rad:
+            - -0.728059
+            - 1.666256
+            - 1.505353
+            - -1.138326
+            - -0.170527
+            - 0.360963
+          timeout_s: 35
+        - skill: set_gripper
+          width_m: 0.06
+          timeout_s: 3
+        - skill: wait
+          condition:
+            field: process.match_disposed
+            equals: true
+          timeout_s: 5
+      right:
+        steps:
+        - skill: move
+          object_id: matchbox
+          goal:
+            joint_names:
+            - joint1
+            - joint2
+            - joint3
+            - joint4
+            - joint5
+            - joint6
+            positions_rad:
+            - -0.6969492396400084
+            - 1.9845409593507495
+            - 1.7630872438116503
+            - -1.3498003047508829
+            - 0.0018332935007140331
+            - -1.4801112912261405
+          timeout_s: 35
+        - skill: move
+          object_id: matchbox
+          goal:
+            joint_names: *id002
+            positions_rad:
+            - -0.4181952547185603
+            - 1.313849290659789
+            - 1.189308837686764
+            - -1.3126549054904595
+            - 0.4199225397119149
+            - -0.4346622985153916
+          timeout_s: 35
+        - skill: move_object
+          object_id: matchbox
+          target_query: box_return_side
+          orientation_wxyz:
+          - 1
+          - 0
+          - 0
+          - 0
+          timeout_s: 35
+        - skill: move_object
+          object_id: matchbox
+          target_query: box_return_above
+          orientation_wxyz:
+          - 1
+          - 0
+          - 0
+          - 0
+          timeout_s: 35
+        - skill: move_object
+          object_id: matchbox
+          target_query: box_return
+          orientation_wxyz:
+          - 1
+          - 0
+          - 0
+          - 0
+          timeout_s: 35
+          contacts:
+          - - lower/grasp_support
+            - - held_object
+              - link7
+              - link8
+        - skill: set_gripper
+          width_m: 0.050
+          timeout_s: 3
+        - skill: move
+          goal:
+            joint_names:
+            - joint1
+            - joint2
+            - joint3
+            - joint4
+            - joint5
+            - joint6
+            positions_rad:
+            - 0.0306
+            - 2.1460
+            - 2.1121
+            - -1.5596
+            - -0.0010
+            - 0.0327
+          timeout_s: 35
+          contacts:
+          - - matchbox
+            - - link7
+              - link8
+        - skill: wait
+          condition:
+            field: process.box_returned
+            equals: true
+          timeout_s: 5
+        - skill: move
+          goal:
+            joint_names:
+            - joint1
+            - joint2
+            - joint3
+            - joint4
+            - joint5
+            - joint6
+            positions_rad:
+            - -0.3545
+            - 1.1980
+            - 1.1062
+            - -1.5005
+            - 0.0076
+            - -0.3523
+          timeout_s: 35
+        - skill: move
+          goal:
+            joint_names:
+            - joint1
+            - joint2
+            - joint3
+            - joint4
+            - joint5
+            - joint6
+            positions_rad:
+            - -0.9005773663520813
+            - 1.96354079246521
+            - 1.7749617099761963
+            - -1.5146887302398682
+            - -0.4169614017009735
+            - -1.888298749923706
+          timeout_s: 35
+        - skill: set_gripper
+          width_m: 0.072
+          timeout_s: 3
+        - skill: handle
+          target_id: lower
+          operation: close
+          threshold_m: 0.16
+          timeout_s: 90
+          settings:
+            grasp_orientation_wxyz:
+            - 0.7480973490458728
+            - -0.24809734904587277
+            - 0.4765905732660485
+            - 0.38943483051839023
+            grasp_offset_xy_m:
+            - -0.01696827135542729
+            - -0.024233202914112795
+            grasp_height_offset_m: 0.0634415450925655
+            gripper_open_width_m: 0.072
+            world_approach_offset_m:
+            - -0.09
+            - 0
+            - 0.015
+            world_retract_offset_m:
+            - -0.06
+            - 0
+            - 0
+            retreat_height_m: 1.02
+            descent_tolerance_m: 0.006
+            close_duration_s: 0.5
+            release_duration_s: 0.3
+            stable_duration_s: 0.2
+            linear_axis: y
+            travel_margin_m: 0.004
+          keep_grasp: true
+        - skill: handle
+          target_id: lower
+          operation: close
+          threshold_m: 0.08
+          timeout_s: 90
+          settings:
+            grasp_orientation_wxyz:
+            - 0.7480973490458728
+            - -0.24809734904587277
+            - 0.4765905732660485
+            - 0.38943483051839023
+            grasp_offset_xy_m:
+            - -0.01696827135542729
+            - -0.024233202914112795
+            grasp_height_offset_m: 0.0634415450925655
+            gripper_open_width_m: 0.072
+            world_approach_offset_m:
+            - -0.09
+            - 0
+            - 0.015
+            world_retract_offset_m:
+            - -0.06
+            - 0
+            - 0
+            retreat_height_m: 1.02
+            descent_tolerance_m: 0.006
+            close_duration_s: 0.5
+            release_duration_s: 0.3
+            stable_duration_s: 0.2
+            linear_axis: y
+            travel_margin_m: 0.004
+          keep_grasp: true
+          continue_grasp: true
+        - skill: handle
+          target_id: lower
+          operation: close
+          threshold_m: 0.008
+          timeout_s: 90
+          settings:
+            grasp_orientation_wxyz:
+            - 0.7480973490458728
+            - -0.24809734904587277
+            - 0.4765905732660485
+            - 0.38943483051839023
+            grasp_offset_xy_m:
+            - -0.01696827135542729
+            - -0.024233202914112795
+            grasp_height_offset_m: 0.0634415450925655
+            gripper_open_width_m: 0.072
+            world_approach_offset_m:
+            - -0.09
+            - 0
+            - 0.015
+            world_retract_offset_m:
+            - -0.06
+            - 0
+            - 0
+            retreat_height_m: 1.02
+            descent_tolerance_m: 0.006
+            close_duration_s: 0.5
+            release_duration_s: 0.3
+            stable_duration_s: 0.2
+            linear_axis: y
+            travel_margin_m: 0.004
+          keep_grasp: true
+          continue_grasp: true
+        - skill: wait
+          condition:
+            elapsed_s: 0.3
+          grip: -1
+          timeout_s: 3
+        - skill: set_gripper
+          width_m: 0.072
+          timeout_s: 3
+        - skill: move
+          offset_m:
+          - -0.10696827135542729
+          - -0.2417332029141128
+          - 0.2185215450925655
+          keep_orientation: true
+          grip: 1
+          contacts:
+          - - lower
+            - - link7
+              - link8
+          timeout_s: 20
+          target_id: lower
+        - skill: wait
+          condition:
+            field: process.cabinet_closed_after_return
+            equals: true
+          timeout_s: 5
+overrides:
+  robot:
+    robots:
+    - arm_id: left
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        tool_frame: link6
+        finger_joint_names:
+        - joint7
+        - joint8
+        finger_links:
+        - link7
+        - link8
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 800.0
+        arm_damping: 80.0
+        arm_effort_limit: 30.0
+        gripper_stiffness: 1000.0
+        gripper_damping: 50.0
+        gripper_effort_limit: 20.0
+        collision_exclusions:
+        - - link7
+          - link8
+        fixed_base_link: base_link
+        mount_contact_entities: []
+      default_root_pos: [-0.30, -0.24, 0.852]
+      default_root_rot:
+      - 1
+      - 0
+      - 0
+      - 0
+    - arm_id: right
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        tool_frame: link6
+        finger_joint_names:
+        - joint7
+        - joint8
+        finger_links:
+        - link7
+        - link8
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 800.0
+        arm_damping: 80.0
+        arm_effort_limit: 30.0
+        gripper_stiffness: 1000.0
+        gripper_damping: 50.0
+        gripper_effort_limit: 20.0
+        collision_exclusions:
+        - - link7
+          - link8
+        fixed_base_link: base_link
+        mount_contact_entities: []
+      default_root_pos: [-0.30, 0.24, 0.852]
+      default_root_rot:
+      - 1
+      - 0
+      - 0
+      - 0
+    motion:
+      goal_timeout_s: 240
+      trajectory_iterations: 25
+      trajectory_seeds: 1
+      ik_seeds: 6
+      settle_error_rad: 0.015
+  simulation:
+    contact_sensor: true
+  runtime:
+    expert_on_control_clock: true
+    expert_position_only: true
+    finish_expert_after_success: true
+    max_sim_time_s: 240
+  scene:
+    kind: laboratory
+    workcell_path: ../../../../assets/scenes/rust_pickling/configs/dual_arx5_workcell.yaml
+    bindings:
+      table: table_support
+    imports:
+    - asset_path: ../../../../assets/scenes/warehouse/closed/asset.usd
+      source_prim: /World/Workcell
+      disabled_graphs:
+      - table_frame
+      - table_slab
+      - robot_pedestal
+      - TableSupport
+      - Lighting
+      prim_path: /World/WarehouseRoom
+      room_shell: true
+      deactivate_prims:
+      - /World/Workcell/Room
+      - /World/Workcell/robot_pedestal
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/LeftArmPedestal
+      position: [-0.30, -0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RightArmPedestal
+      position: [-0.30, 0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+  rendering:
+    settings:
+      carb_settings:
+        /rtx/translucency/worldEps: 0.001
+distractors:
+  enabled: true
+  profile: background_clutter
+  pool:
+  - ../shared/clutter_variety_thermal_20261105.yaml
+  - ../shared/laboratory_clutter_pool.yaml
+  count:
+  - 6
+  - 6
+  minimum_categories: 3
+  regions:
+  - support: table
+    bounds_xy_m:
+    - - -0.3
+      - -1.0
+    - - 0.3
+      - -0.6
+    surface_z_m: 0.8
+  - support: table
+    bounds_xy_m:
+    - - -0.3
+      - 0.7
+    - - 0.3
+      - 1.1
+    surface_z_m: 0.8
+  reserved_xy_m:
+  - - - -0.09
+      - 0
+    - - 0.21
+      - 0.76
+variants:
+  random: {}

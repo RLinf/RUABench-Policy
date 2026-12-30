@@ -1,0 +1,8 @@
+asset_id: template/compound
+parameters:
+  usd_path: ../../../../../../assets/dual_arm_v1/tasks/B-LEGO-PYRAMID-CONVEYOR-01/feed/ldraw/beam.usda
+  mass_kg: 0.0007902720000000001
+  half_size:
+  - 0.0196
+  - 0.004
+  - 0.0036000000000000003

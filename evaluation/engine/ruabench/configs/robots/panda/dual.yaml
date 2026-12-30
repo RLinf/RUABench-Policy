@@ -1,0 +1,9 @@
+robots:
+- arm_id: left
+  robot_name: panda
+  default_root_pos: [-0.56, -0.22, 0.852]
+  default_root_rot: [1.0, 0.0, 0.0, 0.0]
+- arm_id: right
+  robot_name: panda
+  default_root_pos: [-0.56, 0.22, 0.852]
+  default_root_rot: [1.0, 0.0, 0.0, 0.0]

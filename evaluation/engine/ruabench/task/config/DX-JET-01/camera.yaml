@@ -1,0 +1,6 @@
+enabled: true
+view: agent
+position_m: [1.08, 0.0, 1.50]
+target_m: [-0.06, 0.0, 1.02]
+vertical_fov_degrees: 42
+up_vector: [0, 0, 1]

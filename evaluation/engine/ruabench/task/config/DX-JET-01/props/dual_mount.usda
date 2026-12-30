@@ -1,0 +1,289 @@
+#usda 1.0
+(
+    defaultPrim = "Model"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Model"
+{
+    def Scope "Looks"
+    {
+        def Material "glass"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.95, 0.98)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 0.18
+                float inputs:roughness = 0.06
+                token outputs:surface
+            }
+        }
+        def Material "graphite"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.11, 0.13, 0.16)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.12
+                float inputs:opacity = 1
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+        def Material "slate"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.19, 0.24)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.08
+                float inputs:opacity = 1
+                float inputs:roughness = 0.55
+                token outputs:surface
+            }
+        }
+        def Material "steel"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.64, 0.68, 0.72)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.88
+                float inputs:opacity = 1
+                float inputs:roughness = 0.2
+                token outputs:surface
+            }
+        }
+        def Material "dark_steel"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.3, 0.34, 0.38)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0.82
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+        def Material "rubber"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.05, 0.055, 0.06)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.78
+                token outputs:surface
+            }
+        }
+        def Material "crimson"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.88, 0.1, 0.1)
+                color3f inputs:emissiveColor = (0.08, 0.01, 0.01)
+                float inputs:metallic = 0.15
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "red_band"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.94, 0.07, 0.07)
+                color3f inputs:emissiveColor = (0.18, 0.01, 0.01)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.28
+                token outputs:surface
+            }
+        }
+        def Material "white_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.95, 0.97, 0.99)
+                color3f inputs:emissiveColor = (0.06, 0.06, 0.06)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+        def Material "blue_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.12, 0.62, 0.96)
+                color3f inputs:emissiveColor = (0.05, 0.18, 0.3)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "cyan_tick"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.16, 0.82, 0.78)
+                color3f inputs:emissiveColor = (0.04, 0.2, 0.18)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.3
+                token outputs:surface
+            }
+        }
+        def Material "bore_dark"
+        {
+            token outputs:surface.connect = <Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.02, 0.03, 0.04)
+                color3f inputs:emissiveColor = (0, 0, 0)
+                float inputs:metallic = 0
+                float inputs:opacity = 1
+                float inputs:roughness = 0.8
+                token outputs:surface
+            }
+        }
+    }
+    def Mesh "MountBeam" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/graphite>
+        bool physics:collisionEnabled = 1
+        uniform token physics:approximation = "convexHull"
+        float physxCollision:contactOffset = 0.0012
+        float physxCollision:restOffset = 0
+        float3[] extent = [(-0.09, -0.42, 0.808), (0.09, 0.42, 0.852)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.09, -0.42, 0.808), (0.09, -0.42, 0.808), (0.09, 0.42, 0.808), (-0.09, 0.42, 0.808), (-0.09, -0.42, 0.852), (0.09, -0.42, 0.852), (0.09, 0.42, 0.852), (-0.09, 0.42, 0.852)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "ArmFlange_0" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/steel>
+        float3[] extent = [(-0.072, -0.372, 0.848), (0.072, -0.228, 0.852)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        int[] faceVertexIndices = [0, 1, 33, 32, 1, 2, 34, 33, 2, 3, 35, 34, 3, 4, 36, 35, 4, 5, 37, 36, 5, 6, 38, 37, 6, 7, 39, 38, 7, 8, 40, 39, 8, 9, 41, 40, 9, 10, 42, 41, 10, 11, 43, 42, 11, 12, 44, 43, 12, 13, 45, 44, 13, 14, 46, 45, 14, 15, 47, 46, 15, 16, 48, 47, 16, 17, 49, 48, 17, 18, 50, 49, 18, 19, 51, 50, 19, 20, 52, 51, 20, 21, 53, 52, 21, 22, 54, 53, 22, 23, 55, 54, 23, 24, 56, 55, 24, 25, 57, 56, 25, 26, 58, 57, 26, 27, 59, 58, 27, 28, 60, 59, 28, 29, 61, 60, 29, 30, 62, 61, 30, 31, 63, 62, 31, 0, 32, 63, 64, 1, 0, 64, 2, 1, 64, 3, 2, 64, 4, 3, 64, 5, 4, 64, 6, 5, 64, 7, 6, 64, 8, 7, 64, 9, 8, 64, 10, 9, 64, 11, 10, 64, 12, 11, 64, 13, 12, 64, 14, 13, 64, 15, 14, 64, 16, 15, 64, 17, 16, 64, 18, 17, 64, 19, 18, 64, 20, 19, 64, 21, 20, 64, 22, 21, 64, 23, 22, 64, 24, 23, 64, 25, 24, 64, 26, 25, 64, 27, 26, 64, 28, 27, 64, 29, 28, 64, 30, 29, 64, 31, 30, 64, 0, 31, 65, 32, 33, 65, 33, 34, 65, 34, 35, 65, 35, 36, 65, 36, 37, 65, 37, 38, 65, 38, 39, 65, 39, 40, 65, 40, 41, 65, 41, 42, 65, 42, 43, 65, 43, 44, 65, 44, 45, 65, 45, 46, 65, 46, 47, 65, 47, 48, 65, 48, 49, 65, 49, 50, 65, 50, 51, 65, 51, 52, 65, 52, 53, 65, 53, 54, 65, 54, 55, 65, 55, 56, 65, 56, 57, 65, 57, 58, 65, 58, 59, 65, 59, 60, 65, 60, 61, 65, 61, 62, 65, 62, 63, 65, 63, 32]
+        point3f[] points = [(0.072, -0.3, 0.848), (0.07061654, -0.2859535, 0.848), (0.06651933, -0.2724468, 0.848), (0.05986581, -0.2599989, 0.848), (0.05091169, -0.2490883, 0.848), (0.04000106, -0.2401342, 0.848), (0.02755321, -0.2334807, 0.848), (0.0140465, -0.2293835, 0.848), (4.408728e-18, -0.228, 0.848), (-0.0140465, -0.2293835, 0.848), (-0.02755321, -0.2334807, 0.848), (-0.04000106, -0.2401342, 0.848), (-0.05091169, -0.2490883, 0.848), (-0.05986581, -0.2599989, 0.848), (-0.06651933, -0.2724468, 0.848), (-0.07061654, -0.2859535, 0.848), (-0.072, -0.3, 0.848), (-0.07061654, -0.3140465, 0.848), (-0.06651933, -0.3275532, 0.848), (-0.05986581, -0.3400011, 0.848), (-0.05091169, -0.3509117, 0.848), (-0.04000106, -0.3598658, 0.848), (-0.02755321, -0.3665193, 0.848), (-0.0140465, -0.3706165, 0.848), (-1.322619e-17, -0.372, 0.848), (0.0140465, -0.3706165, 0.848), (0.02755321, -0.3665193, 0.848), (0.04000106, -0.3598658, 0.848), (0.05091169, -0.3509117, 0.848), (0.05986581, -0.3400011, 0.848), (0.06651933, -0.3275532, 0.848), (0.07061654, -0.3140465, 0.848), (0.072, -0.3, 0.852), (0.07061654, -0.2859535, 0.852), (0.06651933, -0.2724468, 0.852), (0.05986581, -0.2599989, 0.852), (0.05091169, -0.2490883, 0.852), (0.04000106, -0.2401342, 0.852), (0.02755321, -0.2334807, 0.852), (0.0140465, -0.2293835, 0.852), (4.408728e-18, -0.228, 0.852), (-0.0140465, -0.2293835, 0.852), (-0.02755321, -0.2334807, 0.852), (-0.04000106, -0.2401342, 0.852), (-0.05091169, -0.2490883, 0.852), (-0.05986581, -0.2599989, 0.852), (-0.06651933, -0.2724468, 0.852), (-0.07061654, -0.2859535, 0.852), (-0.072, -0.3, 0.852), (-0.07061654, -0.3140465, 0.852), (-0.06651933, -0.3275532, 0.852), (-0.05986581, -0.3400011, 0.852), (-0.05091169, -0.3509117, 0.852), (-0.04000106, -0.3598658, 0.852), (-0.02755321, -0.3665193, 0.852), (-0.0140465, -0.3706165, 0.852), (-1.322619e-17, -0.372, 0.852), (0.0140465, -0.3706165, 0.852), (0.02755321, -0.3665193, 0.852), (0.04000106, -0.3598658, 0.852), (0.05091169, -0.3509117, 0.852), (0.05986581, -0.3400011, 0.852), (0.06651933, -0.3275532, 0.852), (0.07061654, -0.3140465, 0.852), (0, -0.3, 0.848), (0, -0.3, 0.852)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "PedestalLeg_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/dark_steel>
+        bool physics:collisionEnabled = 1
+        uniform token physics:approximation = "convexHull"
+        float physxCollision:contactOffset = 0.0012
+        float physxCollision:restOffset = 0
+        float3[] extent = [(-0.06, -0.36, 0), (0.06, -0.24, 0.808)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.06, -0.36, 0), (0.06, -0.36, 0), (0.06, -0.24, 0), (-0.06, -0.24, 0), (-0.06, -0.36, 0.808), (0.06, -0.36, 0.808), (0.06, -0.24, 0.808), (-0.06, -0.24, 0.808)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "PedestalFoot_0" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/graphite>
+        bool physics:collisionEnabled = 1
+        uniform token physics:approximation = "convexHull"
+        float physxCollision:contactOffset = 0.0012
+        float physxCollision:restOffset = 0
+        float3[] extent = [(-0.09, -0.39, 0), (0.09, -0.21, 0.028)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.09, -0.39, 0), (0.09, -0.39, 0), (0.09, -0.21, 0), (-0.09, -0.21, 0), (-0.09, -0.39, 0.028), (0.09, -0.39, 0.028), (0.09, -0.21, 0.028), (-0.09, -0.21, 0.028)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "ArmFlange_1" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/steel>
+        float3[] extent = [(-0.072, 0.228, 0.848), (0.072, 0.372, 0.852)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+        int[] faceVertexIndices = [0, 1, 33, 32, 1, 2, 34, 33, 2, 3, 35, 34, 3, 4, 36, 35, 4, 5, 37, 36, 5, 6, 38, 37, 6, 7, 39, 38, 7, 8, 40, 39, 8, 9, 41, 40, 9, 10, 42, 41, 10, 11, 43, 42, 11, 12, 44, 43, 12, 13, 45, 44, 13, 14, 46, 45, 14, 15, 47, 46, 15, 16, 48, 47, 16, 17, 49, 48, 17, 18, 50, 49, 18, 19, 51, 50, 19, 20, 52, 51, 20, 21, 53, 52, 21, 22, 54, 53, 22, 23, 55, 54, 23, 24, 56, 55, 24, 25, 57, 56, 25, 26, 58, 57, 26, 27, 59, 58, 27, 28, 60, 59, 28, 29, 61, 60, 29, 30, 62, 61, 30, 31, 63, 62, 31, 0, 32, 63, 64, 1, 0, 64, 2, 1, 64, 3, 2, 64, 4, 3, 64, 5, 4, 64, 6, 5, 64, 7, 6, 64, 8, 7, 64, 9, 8, 64, 10, 9, 64, 11, 10, 64, 12, 11, 64, 13, 12, 64, 14, 13, 64, 15, 14, 64, 16, 15, 64, 17, 16, 64, 18, 17, 64, 19, 18, 64, 20, 19, 64, 21, 20, 64, 22, 21, 64, 23, 22, 64, 24, 23, 64, 25, 24, 64, 26, 25, 64, 27, 26, 64, 28, 27, 64, 29, 28, 64, 30, 29, 64, 31, 30, 64, 0, 31, 65, 32, 33, 65, 33, 34, 65, 34, 35, 65, 35, 36, 65, 36, 37, 65, 37, 38, 65, 38, 39, 65, 39, 40, 65, 40, 41, 65, 41, 42, 65, 42, 43, 65, 43, 44, 65, 44, 45, 65, 45, 46, 65, 46, 47, 65, 47, 48, 65, 48, 49, 65, 49, 50, 65, 50, 51, 65, 51, 52, 65, 52, 53, 65, 53, 54, 65, 54, 55, 65, 55, 56, 65, 56, 57, 65, 57, 58, 65, 58, 59, 65, 59, 60, 65, 60, 61, 65, 61, 62, 65, 62, 63, 65, 63, 32]
+        point3f[] points = [(0.072, 0.3, 0.848), (0.07061654, 0.3140465, 0.848), (0.06651933, 0.3275532, 0.848), (0.05986581, 0.3400011, 0.848), (0.05091169, 0.3509117, 0.848), (0.04000106, 0.3598658, 0.848), (0.02755321, 0.3665193, 0.848), (0.0140465, 0.3706165, 0.848), (4.408728e-18, 0.372, 0.848), (-0.0140465, 0.3706165, 0.848), (-0.02755321, 0.3665193, 0.848), (-0.04000106, 0.3598658, 0.848), (-0.05091169, 0.3509117, 0.848), (-0.05986581, 0.3400011, 0.848), (-0.06651933, 0.3275532, 0.848), (-0.07061654, 0.3140465, 0.848), (-0.072, 0.3, 0.848), (-0.07061654, 0.2859535, 0.848), (-0.06651933, 0.2724468, 0.848), (-0.05986581, 0.2599989, 0.848), (-0.05091169, 0.2490883, 0.848), (-0.04000106, 0.2401342, 0.848), (-0.02755321, 0.2334807, 0.848), (-0.0140465, 0.2293835, 0.848), (-1.322619e-17, 0.228, 0.848), (0.0140465, 0.2293835, 0.848), (0.02755321, 0.2334807, 0.848), (0.04000106, 0.2401342, 0.848), (0.05091169, 0.2490883, 0.848), (0.05986581, 0.2599989, 0.848), (0.06651933, 0.2724468, 0.848), (0.07061654, 0.2859535, 0.848), (0.072, 0.3, 0.852), (0.07061654, 0.3140465, 0.852), (0.06651933, 0.3275532, 0.852), (0.05986581, 0.3400011, 0.852), (0.05091169, 0.3509117, 0.852), (0.04000106, 0.3598658, 0.852), (0.02755321, 0.3665193, 0.852), (0.0140465, 0.3706165, 0.852), (4.408728e-18, 0.372, 0.852), (-0.0140465, 0.3706165, 0.852), (-0.02755321, 0.3665193, 0.852), (-0.04000106, 0.3598658, 0.852), (-0.05091169, 0.3509117, 0.852), (-0.05986581, 0.3400011, 0.852), (-0.06651933, 0.3275532, 0.852), (-0.07061654, 0.3140465, 0.852), (-0.072, 0.3, 0.852), (-0.07061654, 0.2859535, 0.852), (-0.06651933, 0.2724468, 0.852), (-0.05986581, 0.2599989, 0.852), (-0.05091169, 0.2490883, 0.852), (-0.04000106, 0.2401342, 0.852), (-0.02755321, 0.2334807, 0.852), (-0.0140465, 0.2293835, 0.852), (-1.322619e-17, 0.228, 0.852), (0.0140465, 0.2293835, 0.852), (0.02755321, 0.2334807, 0.852), (0.04000106, 0.2401342, 0.852), (0.05091169, 0.2490883, 0.852), (0.05986581, 0.2599989, 0.852), (0.06651933, 0.2724468, 0.852), (0.07061654, 0.2859535, 0.852), (0, 0.3, 0.848), (0, 0.3, 0.852)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "PedestalLeg_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/dark_steel>
+        bool physics:collisionEnabled = 1
+        uniform token physics:approximation = "convexHull"
+        float physxCollision:contactOffset = 0.0012
+        float physxCollision:restOffset = 0
+        float3[] extent = [(-0.06, 0.24, 0), (0.06, 0.36, 0.808)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.06, 0.24, 0), (0.06, 0.24, 0), (0.06, 0.36, 0), (-0.06, 0.36, 0), (-0.06, 0.24, 0.808), (0.06, 0.24, 0.808), (0.06, 0.36, 0.808), (-0.06, 0.36, 0.808)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "PedestalFoot_1" (
+        prepend apiSchemas = ["MaterialBindingAPI", "PhysicsCollisionAPI", "PhysicsMeshCollisionAPI", "PhysxCollisionAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/graphite>
+        bool physics:collisionEnabled = 1
+        uniform token physics:approximation = "convexHull"
+        float physxCollision:contactOffset = 0.0012
+        float physxCollision:restOffset = 0
+        float3[] extent = [(-0.09, 0.21, 0), (0.09, 0.39, 0.028)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.09, 0.21, 0), (0.09, 0.21, 0), (0.09, 0.39, 0), (-0.09, 0.39, 0), (-0.09, 0.21, 0.028), (0.09, 0.21, 0.028), (0.09, 0.39, 0.028), (-0.09, 0.39, 0.028)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "LowerCrossbar" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Model/Looks/graphite>
+        float3[] extent = [(-0.04, -0.27, 0.22), (0.04, 0.27, 0.28)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 3, 2, 1, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7]
+        point3f[] points = [(-0.04, -0.27, 0.22), (0.04, -0.27, 0.22), (0.04, 0.27, 0.22), (-0.04, 0.27, 0.22), (-0.04, -0.27, 0.28), (0.04, -0.27, 0.28), (0.04, 0.27, 0.28), (-0.04, 0.27, 0.28)]
+        uniform token subdivisionScheme = "none"
+    }
+}

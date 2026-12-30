@@ -1,0 +1,455 @@
+# B-KIT-COMPLETE-01: Dual-ARX5 moving-conveyor box inspection, kitting, and lid closing.
+# A W-U14-style display screen shows the required matching kit pair (e.g. yellow
+# screw + yellow nut for size L, or blue screw + blue nut for size S).
+# Left arm opens and holds the lid via its standard centered top U-handle while right
+# arm pre-positions in parallel; right arm picks the missing complementary part and
+# places it inside in a single smooth arc while left arm tracks the 38 mm/s belt;
+# right arm smoothly retreats and left arm closes the lid cleanly.
+task_id: B-KIT-COMPLETE-01
+defaults:
+  realtime_rendering: rendering/realtime_bimanual.yaml
+  robot: robots/panda/dual.yaml
+parameters:
+  support_arm: left
+  pick_arm: right
+  box_id: box
+  lid_id: lid
+  kit_part_id: kit_part
+  spare_ids: [screw_s, screw_l, washer_s, washer_l]
+  # Box-frame (x, y) of the part already in the box and of the part to add.
+  kit_slot_box_m: [0.055, -0.05]
+  fill_slot_box_m: [-0.055, -0.04]
+  # Table (x, y) slots; the seed decides which spare lies in which slot.
+  spare_slots_m:
+  - [-0.28, 0.38]
+  - [-0.28, 0.52]
+  - [-0.17, 0.38]
+  - [-0.17, 0.52]
+  table_height_m: 0.8
+  interior_half_size_m: [0.125, 0.105]
+  floor_height_m: 0.0125
+  rim_height_m: 0.114
+  lid_open_angle_rad: 0.80
+  lid_closed_angle_rad: 0.18
+  lid_follow_lookahead_s: 1.40
+  reveal_dwell_s: 0.15
+  spare_move_tolerance_m: 0.03
+  settled_speed_m_s: 0.05
+  lost_height_m: 0.65
+  place_clearance_m: 0.06
+  place_clearance_by_kind_m: {screw: 0.080, washer: 0.095}
+  required_dwell_s: 0.5
+  belt_speed_m_s: 0.038
+  conveyor_id: conveyor
+  reach_y_m: [-0.42, 0.50]
+  window_s: 28.0
+  minimum_travel_m: 0.15
+  require_lid_support: false
+entities:
+- entity_id: table
+  role: static
+  asset_id: kit_complete/table
+  position: [0, 0, 0.775]
+  parameters:
+    reuse_prim: true
+    half_size: [0.4, 1.75, 0.025]
+    support_height_m: 0.025
+- entity_id: order_screen
+  role: static
+  position: [-0.24, -0.60, 0.80]
+  asset: ../../../../assets/dual_arm_v1/external_assets/kit_screen/v1/parameters.yaml
+  parameters:
+    initial_orientation_wxyz: [1, 0, 0, 0]
+- entity_id: box
+  role: movable_container
+  position: [0.1, -0.36, 0.842]
+  asset: ../../../../assets/dual_arm_v1/external_assets/kit_conveyor/v1/box/parameters.yaml
+  parameters:
+    initial_orientation_wxyz: [0.7071067811865476, 0, 0, -0.7071067811865476]
+    support_contacts: [conveyor]
+    robot_contact: true
+    rigid_properties:
+      enable_ccd: false
+- entity_id: lid
+  kind: hinge
+  role: mechanism
+  position: [0.1, -0.513, 0.956]
+  asset: ../../../../assets/dual_arm_v1/external_assets/kit_box/v2/lid/parameters.yaml
+  parameters:
+    hinge_parent: box
+    grasp_arm_id: left
+    initial_orientation_wxyz: [0.7071067811865476, 0, 0, -0.7071067811865476]
+    handle_offset_m: [-0.265, -0.033, 0.078]
+- entity_id: kit_part
+  role: movable
+  position: [-0.25, -0.055, 0.83]
+  asset: ../../../../assets/dual_arm_v1/external_assets/kit_parts/v3/screw_s/parameters.yaml
+  parameters:
+    support_contacts: [box]
+    robot_contact: true
+    rigid_properties:
+      enable_ccd: false
+- entity_id: screw_s
+  role: movable
+  position: [-0.3, 0.3, 0.817]
+  asset: ../../../../assets/dual_arm_v1/external_assets/kit_parts/v3/screw_s/parameters.yaml
+  parameters: &spare
+    grasp_arm_id: right
+    support_contacts: [table, box]
+    robot_contact: true
+    rigid_properties:
+      enable_ccd: false
+- entity_id: screw_l
+  role: movable
+  position: [-0.3, 0.42, 0.822]
+  asset: ../../../../assets/dual_arm_v1/external_assets/kit_parts/v3/screw_l/parameters.yaml
+  parameters: *spare
+- entity_id: washer_s
+  role: movable
+  position: [-0.16, 0.3, 0.809]
+  asset: ../../../../assets/dual_arm_v1/external_assets/kit_parts/v3/washer_s/parameters.yaml
+  parameters: *spare
+- entity_id: washer_l
+  role: movable
+  position: [-0.16, 0.42, 0.81]
+  asset: ../../../../assets/dual_arm_v1/external_assets/kit_parts/v3/washer_l/parameters.yaml
+  parameters: *spare
+expert:
+  steps:
+  - arms:
+      left:
+        steps:
+        - skill: turn_handle
+          target_id: lid
+          angle_rad: 1.18
+          keep_grasp: true
+          until:
+            name: lid_revealed
+          settings:
+            grasp_frame: hinge
+            track_hinge_during_grip: true
+            translation_reference_id: box
+            translation_prediction_s: {approach: 0.90, descend: 0.90, grip: 0.30, turn: 0.70, hold: 0.20}
+            grasp_orientation_wxyz: [0.6941152380128943, -0.13492233454214744, 0.13492233454214744,
+                0.6941152380128943]
+            grasp_height_offset_m: 0.0
+            grasp_local_offset_m: [0.0, 0.0, 0.0]
+            world_approach_offset_m: [0.0, 0.0, 0.06]
+            gripper_open_width_m: 0.055
+            angular_step_rad: 0.48
+            close_duration_s: 0.25
+            confirm_turn_step_contact: true
+          contacts:
+          - - lid
+            - [link6]
+          timeout_s: 60
+      right:
+        steps:
+        - skill: move
+          position_m: [-0.18, 0.40, 1.02]
+          orientation_wxyz: [0.8660254037844386, 0.0, 0.5, 0.0]
+          grip: 1
+          timeout_s: 20
+    timeout_s: 80
+  - repeat:
+      selector: needed_part
+      steps:
+      - arms:
+          left:
+            steps:
+            - skill: move
+              target_query: lid_follow
+              keep_orientation: true
+              linear_axis: y
+              time_scale: 1.75
+              grip: -1
+              until:
+                name: ready_to_close
+                dwell_s: 0.05
+              contacts:
+              - - lid
+                - [link5, link6, link7, link8]
+              timeout_s: 60
+          right:
+            steps:
+            - skill: grasp
+              object_id: $object_id
+              support_id: table
+              settings:
+                grasp_orientation_wxyz: [0.8660254037844386, 0, 0.5, 0]
+                grasp_tool_offset_m: [-0.07343, -2.4e-06, -0.0002436]
+                grasp_tolerance_m: 0.004
+                descent_linear_axis: z
+                descent_orientation_path_tolerance_rad: 0.06
+                approach_clearance_m: 0.04
+                lift_after_grasp: false
+                close_duration_s: 0.22
+                pre_grasp_width_m: 0.08
+                grasp_stable_dwell_s: 0.0
+                # A screw may roll about its shaft; stable bilateral contact is required.
+                grasp_stability_requires_upright: false
+              contacts:
+              - - table
+                - [link7, link8]
+              timeout_s: 40
+            - skill: move_object
+              object_id: $object_id
+              target_query: fill_above_slot
+              target_id: box
+              prediction_horizon_s: 2.0
+              keep_orientation: true
+              orientation_tolerance_rad: 0.60
+              orientation_path_tolerance_rad: 0.60
+              contacts:
+              - - table
+                - [link7, link8]
+              tolerance_m: 0.09
+              timeout_s: 25
+            - skill: move_object
+              object_id: $object_id
+              target_query: fill_slot
+              target_id: box
+              prediction_horizon_s: 0.85
+              contacts:
+              - - box
+                - [held_object, link7, link8]
+              - - lid
+                - [held_object, link4, link5, link6, link7, link8]
+              - - kit_part
+                - [held_object]
+              tolerance_m: 0.045
+              timeout_s: 20
+            - skill: set_gripper
+              width_m: 0.055
+              timeout_s: 4
+            - skill: move
+              goal:
+                joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+                positions_rad: [0.45, 1.05, 1.04, -0.62, -0.17, -0.12]
+              grip: 1
+              contacts:
+              - - box
+                - [link6, link7, link8]
+              - - lid
+                - [link4, link5, link6, link7, link8]
+              - - kit_part
+                - [link7, link8]
+              - - $object_id
+                - [link7, link8]
+              timeout_s: 15
+            - skill: wait
+              condition:
+                name: part_delivered
+                dwell_s: 0.05
+              timeout_s: 10
+        timeout_s: 120
+  - skill: turn_handle
+    robot_id: left
+    target_id: lid
+    angle_rad: 0.31
+    continue_grasp: true
+    keep_grasp: true
+    until:
+      name: lid_almost_closed
+      dwell_s: 0.0
+    settings:
+      grasp_frame: hinge
+      track_hinge_during_grip: true
+      translation_reference_id: box
+      translation_prediction_s: {turn: 0.85, hold: 0.05}
+      grasp_orientation_wxyz: [0.6941152380128943, -0.13492233454214744, 0.13492233454214744,
+          0.6941152380128943]
+      grasp_height_offset_m: 0.0
+      grasp_local_offset_m: [0.0, 0.0, 0.0]
+      gripper_open_width_m: 0.055
+      angular_step_rad: 1.10
+      confirm_turn_step_contact: true
+    contacts:
+    - - lid
+      - [link3, link4, link5, link6, link7, link8]
+    - - box
+      - [link6, link7, link8]
+    timeout_s: 60
+  - skill: set_gripper
+    robot_id: left
+    width_m: 0.088
+    timeout_s: 4
+  - skill: move
+    robot_id: left
+    target_query: left_retreat
+    keep_orientation: true
+    grip: 1
+    contacts:
+    - - lid
+      - [link5, link6, link7, link8]
+    - - box
+      - [link6, link7, link8]
+    timeout_s: 15
+  - skill: wait
+    robot_id: left
+    condition:
+      name: kit_closed
+      dwell_s: 0.90
+    timeout_s: 10
+overrides:
+  robot:
+    robots:
+    - arm_id: left
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        tool_frame: link6
+        finger_joint_names:
+        - joint7
+        - joint8
+        finger_links:
+        - link7
+        - link8
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo_compact.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 800.0
+        arm_damping: 80.0
+        arm_effort_limit: 30.0
+        gripper_stiffness: 3000.0
+        gripper_damping: 50.0
+        gripper_effort_limit: 40.0
+        collision_exclusions:
+        - - link7
+          - link8
+        fixed_base_link: base_link
+        mount_contact_entities: []
+      default_root_pos: [-0.30, -0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    - arm_id: right
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        tool_frame: link6
+        finger_joint_names:
+        - joint7
+        - joint8
+        finger_links:
+        - link7
+        - link8
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo_compact.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 800.0
+        arm_damping: 80.0
+        arm_effort_limit: 30.0
+        gripper_stiffness: 4000.0
+        gripper_damping: 80.0
+        gripper_effort_limit: 40.0
+        collision_exclusions:
+        - - link7
+          - link8
+        fixed_base_link: base_link
+        mount_contact_entities: []
+      default_root_pos: [-0.30, 0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    motion:
+      goal_timeout_s: 120
+      trajectory_iterations: 100
+      trajectory_seeds: 2
+      ik_seeds: 12
+      interpolation_dt_s: 0.01
+      settle_error_rad: 0.025
+      gripper_settle_s: 0.15
+      expert_velocity_feedforward: false
+      nearby_ik: true
+  simulation:
+    contact_sensor: true
+    physx:
+      solver_type: 1
+      min_position_iteration_count: 4
+      min_velocity_iteration_count: 1
+      enable_ccd: false
+      enable_external_forces_every_iteration: true
+  rendering:
+    settings:
+      enable_translucency: false
+  runtime:
+    expert_on_control_clock: true
+    finish_expert_after_success: true
+    max_sim_time_s: 180.0
+  camera:
+    wrist:
+      enabled: true
+      vertical_fov_degrees: 110.0
+  scene:
+    kind: warehouse
+    workcell_path: ../../resources/B-KIT-COMPLETE-01/workcell_warehouse.yaml
+    bindings:
+      table: table_support
+    entities:
+    - entity_id: conveyor
+      role: conveyor
+      asset_id: template/cuboid
+      position:
+      - 0.1
+      - 0.0
+      - 0.8200000000000001
+      parameters:
+        half_size:
+        - 0.14000000059604645
+        - 2.049999952316284
+        - 0.019999999552965164
+        reuse_prim: true
+        speed_m_s: 0.022
+        direction:
+        - 0
+        - 1
+        - 0
+        contact_geometry: triangle_mesh
+    imports:
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/LeftArmPedestal
+      position: [-0.30, -0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+      deactivate_prims:
+      - /World/Workcell/robot_pedestal
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RightArmPedestal
+      position: [-0.30, 0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: true
+variants:
+  random: {}
+
+distractors:
+  enabled: false
+  reason: Candidate spare parts and moving kit conveyor define the tabletop layout.

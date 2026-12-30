@@ -1,0 +1,99 @@
+task_id: DX-TITRATE-01
+defaults:
+  realtime_rendering: rendering/realtime_bimanual.yaml
+  robot: robots/arx5/sharpa_dual_compliant.yaml
+  scene: ../shared/dexterous/scene.yaml
+parameters:
+  required_dwell_s: 0.5
+  visual_hz: 20
+  process_config:
+    acid_concentration_mol_l: 0.003
+    base_concentration_mol_l: 0.1
+    head_offset_m: 0.12
+    initial_burette_ml: 10
+    column_inner_radius_m: 0.005
+    column_height_m: 0.26
+    max_flow_ml_s: 0.4
+    drop_volume_ml: 0.025
+    nozzle_drain_delay_s: 0.12
+    mixing_tau_s: 1.8
+  max_closed_speed_rad_s: 0.05
+  release_contact_n: 0.1
+  release_distance_m: 0.08
+  valve_friction_nm: 0.008
+  valve_inertia_kg_m2: 4.0e-06
+  receiver_initial_ml_range:
+  - 75
+  - 125
+  catch_radius_m: 0.028
+  upright_cos: 0.85
+  swirl_gain: 4.0
+  idle_mixing_tau_s: 3.5
+  held_threshold_n: 0.5
+  max_swirl_rad_s: 6.0
+  violent_swirl_s: 0.5
+  max_spill_ml: 3.0
+entities:
+- entity_id: burette
+  role: static
+  position:
+  - 0.12
+  - 0.02
+  - 0.8
+  asset: ../../../../assets/models/containers/burette_fixture/variants/slab_foot_smooth_satin_ivory/v7/parameters.yaml
+  parameters:
+    initial_orientation_wxyz:
+    - 0.7071068
+    - 0
+    - 0
+    - 0.7071068
+- entity_id: valve
+  kind: hinge
+  role: mechanism
+  position:
+  - 0.12
+  - 0.02
+  - 1.0
+  asset: ../../../../assets/models/mechanisms/burette_stopcock/variants/round_body_smooth_satin_navy/v2/parameters.yaml
+- entity_id: receiver
+  role: movable
+  position:
+  - 0.12
+  - 0.02
+  - 0.8
+  asset: ../../../../assets/dual_arm_v1/tasks/DX-TITRATE-01/dx_titrate_beaker/v1/parameters.yaml
+  parameters:
+    support_contacts: []
+    solver_position_iteration_count: 8
+    collider_contacts: false
+    solver_velocity_iteration_count: 1
+    robot_contact: false
+expert:
+  steps:
+  - skill: wait
+    condition:
+      elapsed_s: 0.1
+overrides:
+  scene:
+    kind: laboratory
+  simulation:
+    contact_sensor: true
+  runtime:
+    expert_on_control_clock: true
+    max_sim_time_s: 180.0
+    max_env_steps: 36000
+    parallel_physics_threads: 4
+  rendering:
+    settings:
+      carb_settings:
+        /rtx/translucency/worldEps: 0.0001
+variants:
+  random: {}
+  slow_mix:
+    parameters:
+      idle_mixing_tau_s: 5.0
+      swirl_gain: 6.0
+
+distractors:
+  enabled: false
+  reason: Clamped burette stand and dual-hand swirling clearance occupy the titration bench.

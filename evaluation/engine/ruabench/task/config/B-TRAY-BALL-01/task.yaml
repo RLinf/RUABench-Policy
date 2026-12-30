@@ -1,0 +1,286 @@
+task_id: B-TRAY-BALL-01
+defaults:
+  realtime_rendering: rendering/realtime_bimanual.yaml
+  robot: robots/panda/dual.yaml
+parameters:
+  arm_ids: [left, right]
+  ball_radius_m: 0.014
+  balls:
+  - entity_id: ball
+    label: amber
+    colour_rgb: [0.88, 0.36, 0.07]
+    initial_xy_m: [-0.10, -0.065]
+    start_direction_xy: [0.5, 0.8660254037844386]
+    target_xy_m: [0.10, 0.065] # diagonal amber goal
+  - entity_id: ball2
+    label: blue
+    colour_rgb: [0.035, 0.30, 0.58]
+    initial_xy_m: [-0.10, 0.065]
+    start_direction_xy: [0.5, -0.8660254037844386]
+    target_xy_m: [0.10, -0.065] # diagonal blue goal
+  initial_jitter_xy_m: [0.002, 0.002]
+  target_radius_m: 0.040
+  tray_inner_half_xy_m: [0.215, 0.158]
+  floor_height_m: 0.016
+  insert_bottom_z_m: 0.0078
+  tray_floor_half_xy_m: [0.20, 0.13]
+  insert_corner_radius_m: 0.015
+  start_depth_m: 0.002
+  start_top_half_xy_m: [0.0365, 0.015]
+  start_top_offset_m: 0.0115
+  launch_tilt_rad: 0.060
+  single_ball_capture_dwell_s: 0.35
+  start_bottom_half_xy_m: [0.009, 0.005]
+  start_top_corner_radius_m: 0.006
+  start_bottom_corner_radius_m: 0.003
+  target_depth_m: 0.006
+  target_opening_radius_m: 0.040
+  target_bottom_radius_m: 0.023
+  height_tolerance_m: 0.0015
+  settled_speed_m_s: 0.018
+  required_dwell_s: 0.75
+  lift_clearance_m: 0.045
+  level_tolerance_rad: 0.028
+  tray_angular_speed_rad_s: 0.15
+  lost_height_m: 0.79
+  grasp_loss_grace_s: 0.25
+  pickup_position_m: [0.1, 0, 0.902]
+  minimum_feed_distance_m: 0.60
+  conveyor_speed_m_s: 0.06
+  pickup_tolerance_m: 0.015
+  park_height_m: 0.08
+  approach_speed_m_s: 0.10
+  lift_speed_m_s: 0.10
+  return_speed_m_s: 0.04
+  return_support_min_n: 1.0
+  release_dwell_s: 0.35
+  robot_clearance_m: 0.06
+  outbound_distance_m: 0.30
+  grasp_points_m:
+    left: [0, -0.1705, 0.027]
+    right: [0, 0.1705, 0.027]
+  grasp_open_width_m: 0.07
+  grasp_closed_width_m: 0.002
+  grasp_closing_effort_n: 8.0
+entities:
+- entity_id: tray
+  role: movable
+  asset_id: task08/dual_ball_carrier
+  position: [0.1, -0.65, 0.902]
+  parameters:
+    usd_path: ../../../../assets/dual_arm_v1/local-assets/tray_ball/tray.usda
+    half_size: [0.234, 0.1755, 0.041]
+    mass_kg: 0.75
+    grasp_arm_id: left
+    support_contacts: [table, conveyor]
+    robot_contact: true
+    collider_contacts: true
+    rigid_properties:
+      enable_ccd: false
+      linear_damping: 0.05
+      angular_damping: 0.05
+    physics_material: {static_friction: 0.9, dynamic_friction: 0.85, restitution: 0.0}
+- entity_id: ball
+  role: movable
+  asset_id: task08/amber_ball
+  position: [0.0, -0.715, 0.9305]
+  parameters:
+    half_size: [0.014, 0.014, 0.014]
+    mass_kg: 0.015
+    support_contacts: [tray, table, conveyor]
+    usd_path: ../../../../assets/dual_arm_v1/local-assets/tray_ball/ball.usda
+    robot_contact: true
+    collider_contacts: true
+    rigid_properties:
+      enable_ccd: true
+      linear_damping: 0.12
+      angular_damping: 2.0
+    physics_material: {static_friction: 0.45, dynamic_friction: 0.4, restitution: 0.0}
+- entity_id: ball2
+  role: movable
+  asset_id: task08/blue_ball
+  position: [0.0, -0.585, 0.9305]
+  parameters:
+    half_size: [0.014, 0.014, 0.014]
+    mass_kg: 0.015
+    support_contacts: [tray, table, conveyor]
+    usd_path: ../../../../assets/dual_arm_v1/local-assets/tray_ball/ball2.usda
+    robot_contact: true
+    collider_contacts: true
+    rigid_properties:
+      enable_ccd: true
+      linear_damping: 0.12
+      angular_damping: 2.0
+    physics_material: {static_friction: 0.45, dynamic_friction: 0.4, restitution: 0.0}
+- entity_id: table
+  role: static
+  asset_id: task08/table
+  position: [0, 0, 0.75]
+  parameters:
+    reuse_prim: true
+    half_size: [0.6, 1.8, 0.05]
+    support_height_m: 0.05
+lighting: {enabled: false}
+distractors: {enabled: false}
+expert:
+  steps:
+  - skill: wait
+    timeout_s: 40
+    condition: {elapsed_s: 0.1}
+overrides:
+  robot:
+    robots:
+    - arm_id: left
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        tool_frame: link6
+        finger_joint_names:
+        - joint7
+        - joint8
+        finger_links:
+        - link7
+        - link8
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 10000.0
+        arm_damping: 1000.0
+        arm_effort_limit: 100.0
+        gripper_stiffness: 1000.0
+        gripper_damping: 100.0
+        gripper_effort_limit: 40.0
+        collision_exclusions:
+        - - base_link
+          - link2
+        - - link3
+          - link5
+        - - link4
+          - link6
+        - - link5
+          - link7
+        - - link5
+          - link8
+        - - link7
+          - link8
+      default_root_pos: [-0.30, -0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    - arm_id: right
+      robot_name: arx5
+      model_config:
+        name: arx5
+        usd_path: ../../../../assets/models/robots/arx5/v1/robot.usd
+        arm_joint_names:
+        - joint1
+        - joint2
+        - joint3
+        - joint4
+        - joint5
+        - joint6
+        tool_frame: link6
+        finger_joint_names:
+        - joint7
+        - joint8
+        finger_links:
+        - link7
+        - link8
+        gripper_max_width_m: 0.088
+        planner_file: ../../../../assets/models/robots/arx5/v1/curobo.yml
+        default_joint_positions:
+          joint1: 0.0
+          joint2: 1.08
+          joint3: 0.59
+          joint4: 0.49
+          joint5: 0.0
+          joint6: 0.0
+          joint7: 0.0225
+          joint8: 0.0225
+        arm_stiffness: 10000.0
+        arm_damping: 1000.0
+        arm_effort_limit: 100.0
+        gripper_stiffness: 1000.0
+        gripper_damping: 100.0
+        gripper_effort_limit: 40.0
+        collision_exclusions:
+        - - base_link
+          - link2
+        - - link3
+          - link5
+        - - link4
+          - link6
+        - - link5
+          - link7
+        - - link5
+          - link8
+        - - link7
+          - link8
+      default_root_pos: [-0.30, 0.24, 0.852]
+      default_root_rot: [1, 0, 0, 0]
+    motion:
+      startup_timeout_s: 600
+      goal_timeout_s: 120
+      settle_error_rad: 0.02
+  runtime:
+    expert_on_control_clock: true
+    max_sim_time_s: 80
+  simulation:
+    initial_settle_s: 0.15
+    contact_sensor: true
+    physx:
+      enable_ccd: true
+      min_position_iteration_count: 8
+      min_velocity_iteration_count: 2
+  rendering:
+    settings:
+      enable_translucency: false
+  camera:
+    wrist:
+      enabled: true
+  scene:
+    kind: warehouse
+    workcell_path: ../../resources/B-TRAY-BALL-01/workcell.yaml
+    imports:
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/LeftArmPedestal
+      position: [-0.30, -0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: false
+      deactivate_prims:
+      - /World/Workcell/robot_pedestal
+      - /World/Workcell/Station
+    - asset_path: ../../../../assets/models/furniture/wc_robot_pedestal_graphite/v2/asset.usd
+      prim_path: /World/RightArmPedestal
+      position: [-0.30, 0.24, 0.0]
+      scale: [0.72, 0.72, 1.0]
+      visual_only: false
+    bindings:
+      table: table_support
+    conveyor_width_m: 0.55
+    entities:
+    - entity_id: conveyor
+      role: conveyor
+      asset_id: template/cuboid
+      position: [0.1, 0, 0.882]
+      parameters:
+        half_size: [0.275, 2.05, 0.02]
+        reuse_prim: true
+        speed_m_s: 0.0
+        direction: [0, 1, 0]
+variants:
+  random: {}

@@ -1,0 +1,11 @@
+# OpenPI single-arm Panda contract (7 joint positions + 1 gripper width, 20 Hz).
+# Set execute_steps to the evaluation chunk for the checkpoint.
+contract:
+  action_kind: joint_abs
+  control_hz: 20
+  state_fields: [joint_positions_rad, gripper_width_m]
+  gripper_encoding: width_m
+  execute_steps: 10
+  prompt_field: instruction
+  require_wrist: true
+  clip_gripper_width: true
